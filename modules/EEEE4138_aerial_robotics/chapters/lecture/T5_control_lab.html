@@ -83,6 +83,7 @@ code{font-family:var(--f-mono);font-size:.88em}
 .w .v{font:500 11px var(--f-mono);fill:var(--val)}
 .w text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .w .dot{fill:var(--muted)}
+.w.dim polyline{stroke-opacity:.28}.w.dim text,.w.dim .dot{fill-opacity:.3;stroke-opacity:.3}
 .sum circle{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
 .sum text{font:600 12px var(--f-mono);fill:var(--ink)}
 .sum{cursor:pointer}
@@ -175,11 +176,41 @@ code{font-family:var(--f-mono);font-size:.88em}
       </ol></div>
   </section>
 
-  <!-- ============ PANEL 3 ============ -->
+  <!-- ============ PANEL 3a ============ -->
+  <section class="panel" aria-labelledby="h3a">
+    <header>
+      <h2 id="h3a">3a · The plant written as ẋ = Ax + Bu (no controller yet, T5-II sl.30–36)</h2>
+      <p class="note">State space is just bookkeeping for a diagram made of integrators. <b>The states are the integrator outputs</b> (δz, w). Each integrator's <b>input</b> is a Σ of gain-weighted wires, and those gains are the matrix entries. <b>Row i of A and B</b> = the gains on the wires into integrator i. <b>C</b> = the gains that pick what the sensor sees. A wire starting with a name (δz, w) carries that state, fed back from the integrator outputs on the right (like a Simulink From tag). A gain of 0 = no wire, drawn dimmed. Edit the matrices, or click a preset.</p>
+    </header>
+    <div class="full dia"><svg id="d3a" role="img" aria-label="state space plant as integrators and gains"></svg></div>
+    <div class="col">
+      <div class="row"><span class="lbl">Presets:</span><button data-p3a="vc" aria-pressed="true">vertical, input v_c (sl.32)</button><button data-p3a="dT">input δT, m = 2 (sl.33, Tut 5 Q3)</button>
+        <button data-p3a="drag">+ drag <span class="tag">added</span></button><button data-p3a="wonly">sensor sees w only <span class="tag">added</span></button><button data-p3a="bpos">input hits δz only <span class="tag">added</span></button></div>
+      <div class="matrow" id="ed3a"></div>
+      <div class="nums" id="in3a"></div>
+      <pre class="work" id="eq3a"></pre>
+      <div class="detail" id="det3a"></div>
+    </div>
+    <div class="col">
+      <pre class="work" id="rank3a"></pre>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px"><div class="plot sq"><canvas id="c3as"></canvas></div><div class="plot sq" style="max-width:none"><canvas id="c3ar"></canvas></div></div>
+      <p class="cap">Open loop: the poles are eig(A) = 0, 0 (a double integrator). Any input or any initial speed makes δz drift away for good. 3b adds the feedback wires that move these poles.</p>
+    </div>
+    <div class="full predict"><b>Predict first:</b> (1) Preset "input δT": B = [0; −0.5] has a zero in the δz row. Is there still a path from u to δz, so is it controllable? (2) Preset "sensor sees w only": can you work out δz from w readings? Predict both ranks, then click.
+      <details><summary>check</summary>(1) Yes. u → ×(−0.5) → ẇ → 1/s → w → ×1 → δż → 1/s → δz. One integration later the input reaches position. AB = [−0.5; 0], so [B AB] has rank 2: controllable. Controllability means "a path through the integrators reaches every state", not "every B entry is nonzero". (2) No. Speed tells you how you are moving, not where you started (δz = δz(0) + ∫w dt, and δz(0) is invisible). On the diagram, δz feeds neither y nor any integrator, because column 1 of A is zero and C₁ = 0. [C; CA] = [0 1; 0 0] has rank 1: not observable.</details></div>
+    <div class="full answer"><b>Answer shape (sl.30–36, Tut 5 Q3):</b>
+      <ol>
+        <li>Name the integrator outputs as states, position first: x = [δz, w]. Write one row per integrator input: δż = w, ẇ = (input). Read off A and B. C picks the measured wire (δz): [1 0], D = 0.</li>
+        <li>B carries the input's units: v_c → [0; 1], δT → [0; −1/m]. A is unchanged.</li>
+        <li>[B AB] and [C; CA]: rank 2 → controllable / observable. Say the path in words.</li>
+      </ol></div>
+  </section>
+
+  <!-- ============ PANEL 3b ============ -->
   <section class="panel" aria-labelledby="h3">
     <header>
-      <h2 id="h3">3 · State feedback (T5-II sl.38, 42): the same vertical loop, drawn with the state wires</h2>
-      <p class="note">The states are the <b>integrator outputs</b>, x = [δz, w] (sl.32). K = [k₁ k₂] is just two gain blocks, one on each state wire, and that is why it equals PD (sl.50). The bottom branch converts v_c back to physical thrust, putting mg back in (sl.40). The matrices on the right are the same diagram written as ẋ = Ax + Bu.</p>
+      <h2 id="h3">3b · Close the loop: u = k₁r − Kx (T5-II sl.37–44)</h2>
+      <p class="note">This is the 3a plant (the two 1/s blocks, input v_c) with the missing wires added. Each state wire gets a gain, k₁ on δz and k₂ on w, routed back to the input Σ. So the input is no longer free: v_c = k₁r − k₁δz − k₂w = k₁r − Kx. Put that into 3a's equation: ẋ = Ax + B(k₁r − Kx) = <b>(A − BK)x</b> + Bk₁r. The poles move from eig(A) = {0, 0}, which drifts, to eig(A − BK) = {p₁, p₂}, which you choose with the sliders. A PD on (r − δz) is exactly the same pair of gain blocks (sl.50). The bottom branch converts v_c back to physical thrust and puts mg back in (sl.40).</p>
     </header>
     <div class="full dia"><svg id="d3" role="img" aria-label="state feedback block diagram"></svg></div>
     <div class="col">
@@ -192,20 +223,17 @@ code{font-family:var(--f-mono);font-size:.88em}
       <div class="detail" id="det3"></div>
     </div>
     <div class="col">
-      <div class="row"><span class="lbl">B for input:</span><button data-u3="vc" aria-pressed="true">v_c (m/s²)</button><button data-u3="dT">δT (N)</button></div>
       <div class="matrow" id="mats3"></div>
-      <pre class="work" id="rank3"></pre>
       <pre class="work" id="pp3"></pre>
-      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><div class="plot sq"><canvas id="c3s"></canvas></div><div class="plot sq" style="max-width:none"><canvas id="c3r"></canvas></div></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px"><div class="plot sq"><canvas id="c3s"></canvas></div><div class="plot sq" style="max-width:none"><canvas id="c3r"></canvas></div></div>
     </div>
-    <div class="full predict"><b>Predict first:</b> with input δT, B = [0; −1/m] has a zero in the position row. On the diagram, is there still a path from the input to δz? So is position controllable (Tut 5 Q3b)?
-      <details><summary>check</summary>Yes: input → w → 1/s → δz. One integration later the input reaches position. Algebraically AB = [−1/m; 0], so [B AB] has rank 2: controllable. Controllability = "is there a path through the integrators", not "is the B entry nonzero".</details></div>
-    <div class="full answer"><b>Answer shape (sl.30–44, Tut 5 Q3–Q4):</b>
+    <div class="full predict"><b>Predict first:</b> sl.39–40 asks for poles −2, −3. What are k₁ and k₂? With δz = 0.1 m (below hover) and w = 0.2 m/s (sinking), is v_c up or down, and is T_cmd above or below mg = 14.7 N?
+      <details><summary>check</summary>(s + 2)(s + 3) = s² + 5s + 6 must equal det(sI − (A − BK)) = s² + k₂s + k₁, so K = [6 5]. v_c = 6(0) − 6(0.1) − 5(0.2) = −1.6 m/s², which is UP (z down). δT = −1.5(−1.6) = +2.4 N, so T_cmd = 14.715 + 2.4 = 17.115 N &gt; mg.</details></div>
+    <div class="full answer"><b>Answer shape (sl.37–44, Tut 5 Q4):</b>
       <ol>
-        <li>Name the integrator outputs as states, position first: x = [δz, w]. One row per integrator input: δż = w, ẇ = (input) → A, B. C picks the measured wire (δz): [1 0], D = 0.</li>
-        <li>B carries the input's units: v_c → [0; 1], δT → [0; −1/m]. A is unchanged.</li>
-        <li>[B AB] and [C; CA]: rank 2 → controllable / observable.</li>
-        <li>Gain blocks: A − BK = [0 1; −k₁ −k₂] → s² + k₂s + k₁ ↔ (s − p₁)(s − p₂). Instant: v_c = k₁(r − δz) − k₂w → δT = −m v_c → T_cmd = mg + δT.</li>
+        <li>A − BK = [0 1; −k₁ −k₂] → det(sI − (A − BK)) = s² + k₂s + k₁. Match it to (s − p₁)(s − p₂): k₁ = p₁p₂, k₂ = −(p₁ + p₂).</li>
+        <li>Instant: v_c = k₁(r − δz) − k₂w. Say the direction (negative = up).</li>
+        <li>Back to thrust: δT = −m v_c, T_cmd = mg + δT.</li>
       </ol></div>
   </section>
 
@@ -247,12 +275,12 @@ function diagram(svg,spec,onSel){
     g.addEventListener("click",()=>onSel(s.id));Sm.push({s,g})});
   spec.blocks.forEach(b=>{const g=el("g",{class:"blk "+b.cls,tabindex:0,role:"button"},svg);el("rect",{x:b.x,y:b.y,width:b.w,height:b.h,rx:6},g);
     const lines=[].concat(b.e||[]);const ty=b.y+(lines.length?b.h/2-(lines.length*13)/2+4:b.h/2+5);
-    const t=el("text",{x:b.x+b.w/2,y:ty,class:"t","text-anchor":"middle"},g);t.textContent=b.t;
+    const t=el("text",{x:b.x+b.w/2,y:ty,class:"t","text-anchor":"middle"},g);t.textContent=typeof b.t==="function"?"":b.t;
     lines.forEach((ln,i)=>{const e=el("text",{x:b.x+b.w/2,y:ty+15+i*13,class:"e","text-anchor":"middle"},g);e.textContent=ln});
     const go=()=>onSel(b.id);g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}});B.push({b,g,t})});
   (spec.texts||[]).forEach(([x,y,s,a])=>{const t=el("text",{x,y,"text-anchor":a||"start",style:"font:12px var(--f-mono);fill:var(--muted)"},svg);t.textContent=s});
-  return{update(v){W.forEach(({w,g,v:vt})=>{if(vt)vt.textContent=w.val(v);g.style.opacity=w.on&&!w.on(v)?0.3:1});
-      B.forEach(({b,g,t})=>{const on=!b.on||b.on(v);g.classList.toggle("off",!on);t.textContent=b.t+(on?"":" (off)")})},
+  return{update(v){W.forEach(({w,g,v:vt})=>{if(vt)vt.textContent=w.val(v);g.classList.toggle("dim",!!(w.on&&!w.on(v)))});
+      B.forEach(({b,g,t})=>{const on=!b.on||b.on(v);g.classList.toggle("off",!on);t.textContent=(typeof b.t==="function"?b.t(v):b.t)+(on||b.quiet?"":" (off)")})},
     select(id){B.forEach(({b,g})=>g.classList.toggle("sel",b.id===id));Sm.forEach(({s,g})=>g.querySelector("circle").style.strokeWidth=s.id===id?3:1.3)}}}
 const U=(x,n,u)=>fx(x,n)+(u?" "+u:"");
 
@@ -367,8 +395,9 @@ const D2=diagram($("d2"),{id:"b",vb:[1010,400],
     {id:"tilt",x:370,y:45,w:142,h:50,t:"Tilt map",e:"θ_d = −u_x/g (±20°)",cls:"map"},
     {id:"vert",x:640,y:40,w:250,h:60,t:"Vertical loop (panel 1)",e:["T = m(g − u_z)/cos θ","(its z, ż, θ inputs not drawn)"],cls:"map"},
     {id:"ipd",x:660,y:175,w:125,h:50,t:"Inner PD",e:"k_θ e_θ − k_dθ q",cls:"inner"},
-    {id:"J",x:875,y:178,w:60,h:44,t:"× J",e:"M = Jα",cls:"inner"},
+    {id:"J",x:875,y:178,w:60,h:44,t:"× J",e:"M = Jα",cls:"map"},
     {id:"alloc",x:865,y:305,w:140,h:54,t:"Allocation (T4)",e:"T₁,₃ = T/4 ± M_y/2l",cls:"map"},
+    {id:"R",x:330,y:297,w:100,h:36,t:"R body→NED",cls:"map"},
     {id:"pl",x:520,y:290,w:240,h:80,t:"Aircraft (T3/T4)",e:["M_y = l(T₁ − T₃),  T = ΣTᵢ","θ̈ = M_y/J,  ẍ = −(T/m) sin θ"],cls:"plant"}],
   sums:[{id:"s1",x:70,y:70,signs:[["l","+"],["b","−"]]},{id:"s2",x:560,y:200,signs:[["l","+"],["b","−"]]}],
   wires:[
@@ -383,7 +412,8 @@ const D2=diagram($("d2"),{id:"b",vb:[1010,400],
     {pts:[[865,332],[760,332]],name:"T₁ | T₃",lab:[812,332],val:v=>fx(v.T1,3)+" | "+fx(v.T3,3)},
     {pts:[[560,290],[560,212]],name:"θ",lab:[567,262,"start"],val:v=>U(v.th,4,"rad"),cls:"plant"},
     {pts:[[722,290],[722,225]],name:"q",lab:[729,262,"start"],val:v=>U(v.q,4,"rad/s"),cls:"plant"},
-    {pts:[[520,315],[212,315],[212,95]],name:"ẋ  (ė_x = −ẋ)",lab:[380,315],val:v=>U(v.xdot,4,"m/s"),cls:"plant"},
+    {pts:[[520,315],[430,315]],name:"u (body)",lab:[475,315],val:v=>U(v.ub,4,"m/s"),cls:"plant"},
+    {pts:[[330,315],[212,315],[212,95]],name:"ẋ (ė_x=−ẋ)",lab:[272,315],val:v=>U(v.xdot,4,"m/s"),cls:"plant"},
     {pts:[[520,355],[70,355],[70,82]],name:"x",lab:[300,355],val:v=>U(v.x,4,"m"),cls:"plant"}]},id=>sel2(id));
 const N2=numbers($("in2"),[["xd","x_d (m)",0.02],["x","x (m)",0],["xdot","ẋ (m/s)",0],["th","θ (rad)",0],["q","q (rad/s)",0],["m","m (kg)",1.5],
   ["kp","k_p (s⁻²)",16],["kd","k_d (s⁻¹)",6],["J","J (kg m²)",0.005],["kt","k_θ (s⁻²)",625],["kdt","k_dθ (s⁻¹)",35]],()=>run2());
@@ -396,7 +426,7 @@ document.querySelectorAll("[data-m2]").forEach(b=>b.onclick=()=>{M2=b.dataset.m2
 const TILT=20*D2R;
 function law2(G,s){const[x,z,xdot,zdot,th,q]=s,ex=G.xd-x,exd=-xdot,ux=G.kp*ex+G.kd*exd,thr=-ux/g0,thd=Math.max(-TILT,Math.min(TILT,thr)),eth=thd-th,al=G.kt*eth-G.kdt*q,M=G.J*al;
   const uz=G.kp*(0-z)-G.kd*zdot,T=Math.max(0,G.m*(g0-uz)/(G.tc?Math.max(Math.cos(th),0.5):1)),T1=T/4+M/(2*L_ARM),T3=T/4-M/(2*L_ARM);
-  return{...G,x,z,xdot,zdot,th,q,ex,exd,ux,thd,thr,eth,al,M,T,T1,T3,xdd:-(T/G.m)*Math.sin(th)}}
+  return{...G,x,z,xdot,zdot,th,q,ex,exd,ux,thd,thr,eth,al,M,T,T1,T3,ub:Math.cos(th)*xdot-Math.sin(th)*zdot,wb:Math.sin(th)*xdot+Math.cos(th)*zdot,xdd:-(T/G.m)*Math.sin(th)}}
 function G2(){const G={};["xd","x","xdot","th","q","m","kp","kd","J","kt","kdt"].forEach(n=>G[n]=N2[n].v);G.tc=$("tcmp2").checked;return G}
 function sim2(G){const wpo=Math.sqrt(Math.max(G.kp,1e-6)),wat=Math.sqrt(Math.max(G.kt,1e-6)),tmax=Math.min(30,Math.max(4,1+10/Math.min(wpo,wat/3))),dt=0.0005,n=Math.round(tmax/dt),every=Math.max(1,Math.round(n/800));
   const f=s=>{const v=law2(G,s);return{d:[s[2],s[3],v.xdd,g0-(v.T/G.m)*Math.cos(s[4]),s[5],v.M/G.J],v}};
@@ -424,6 +454,10 @@ const INFO2={
   ipd:v=>{const wo=Math.sqrt(v.kp),wi=Math.sqrt(v.kt);return["Inner PD → angular acceleration request","α_cmd = k_θ e_θ − k_dθ q   (ė_θ ≈ −q near hover)","T5-II sl.12–13, 16–17",`α = ${fx(v.kt,1)}(${fx(v.eth,4)}) − ${fx(v.kdt,2)}(${fx(v.q,4)}) = ${fx(v.al,3)} rad/s²\nk_θ = ωn² → ωn = ${fx(wi,2)} rad/s vs outer ${fx(wo,2)} (×${fx(wi/wo,1)}). The inner loop must be faster because the outer loop assumes θ ≈ θ_d.`,"M = Jdiag(:) .* (wnAtt^2 * e - 2*zeta*wnAtt * rates);"]},
   J:v=>["Mapping: angular acceleration → moment","M_y = J α   ⇔   torque gains K = J k_θ, K_d = J k_dθ","T5-II sl.13–15",`M_y = ${fx(v.J,5)} × ${fx(v.al,3)} = ${fx(v.M,4)} N m (${v.M<0?"nose-down":v.M>0?"nose-up":"zero"})\nK = ${fx(v.J*v.kt,4)} N m/rad,  K_d = ${fx(v.J*v.kdt,4)} N m s/rad`,"Jdiag(:) .* (…)  ← the J multiplied in"],
   alloc:v=>["Allocation (T4): loads → rotor thrusts","+ layout: M_y = l(T₁ − T₃), T = ΣTᵢ ⇒ T₁,₃ = T/4 ± M_y/(2l), T₂ = T₄ = T/4","T5-II sl.25–27 (l = 0.25 m added)",`T₁ (front) = ${fx(v.T1,4)} N,  T₃ (rear) = ${fx(v.T3,4)} N,  T₂ = T₄ = ${fx(v.T/4,4)} N\n${v.M<0?"nose-down moment → REAR rotor up, front down":v.M>0?"nose-up moment → FRONT rotor up":"equal"}. Then Ωᵢ = √(Tᵢ/k_T), clipped.`,"[Omega, Traw] = Allocation(cmd, A, kT, Omega_max)  (your rig is X layout)"],
+  R:v=>["Mapping: body velocity → NED velocity (your Lab 3 question)","v_NED = R(φ,θ,ψ) v_body,   R = Rz(ψ) Ry(θ) Rx(φ)  (T2)","T2 frames; Lab 3 PositionPD (vNED = (Rz*Ry*Rx)*X(4:6))",`Pitch only: ẋ = cos θ·u + sin θ·w_b = cos(${fx(v.th,4)})(${fx(v.ub,4)}) + sin(${fx(v.th,4)})(${fx(v.wb,4)}) = ${fx(v.xdot,4)} m/s
+Why it exists: the plant's state stores velocity in BODY axes (X(4:6) = u, v, w), but the position PD works in NED. So rotate before using it as ė. Near level, R ≈ I, which is why the slides skip it.
+Lab 3 bug it prevents: using body w instead of vNED(3) in the vertical PD (guide: "falls instead of climbing").
+The second rotation in Lab 3 is the reverse direction, yaw only: aForward = cos ψ·aN + sin ψ·aE turns the NED acceleration request into the nose's frame, because pitch tilts along the nose, not along North. At ψ = 0, aForward = aN.`,"vNED = (Rz*Ry*Rx) * X(4:6);   aForward = cos(psi)*aN + sin(psi)*aE;"],
   pl:v=>["Plant: rotor thrusts → motion","θ̈ = M_y/J,   ẍ = −(T/m) sin θ,   z̈ = g − (T/m) cos θ","T5-II sl.7; T3 Euler + Newton",`ẍ = −(${fx(v.T,3)}/${fx(v.m,3)}) sin(${fx(v.th,4)}) = ${fx(v.xdd,4)} m/s²\nThe integrators are inside: M → q → θ and ẍ → ẋ → x. Their outputs are the feedback wires.`,"Lab 2 RotorLoads + StateDerivative"]};
 function sel2(id,v){SEL2=id;D2.select(id);detail($("det2"),INFO2[id],v||cur2())}
 
@@ -442,7 +476,7 @@ const D3=diagram($("d3"),{id:"c",vb:[1000,320],
   wires:[
     {pts:[[14,120],[60,120]],name:"r",lab:[34,120],val:v=>U(v.r,3,"m"),cls:"outer"},
     {pts:[[120,120],[178,120]],name:"k₁r",lab:[150,120],val:v=>U(v.kr,3)},
-    {pts:[[202,120],[305,120]],name:"v_c",lab:[268,120],val:v=>U(v.vc,3,"m/s²"),cls:"outer"},
+    {pts:[[202,120],[305,120]],name:"v_c",lab:[254,120],val:v=>U(v.vc,3,"m/s²"),cls:"outer"},
     {pts:[[405,120],[485,120]],name:"a",lab:[445,120],val:v=>U(v.a,3,"m/s²"),cls:"plant"},
     {pts:[[535,120],[640,120]],name:"w",lab:[588,120],val:v=>U(v.w,4,"m/s"),cls:"plant"},
     {pts:[[690,120],[800,120]],name:"δz",lab:[728,120],val:v=>U(v.dz,4,"m"),cls:"plant"},
@@ -454,13 +488,12 @@ const D3=diagram($("d3"),{id:"c",vb:[1000,320],
     {pts:[[450,285],[520,285]],name:"δT",lab:[485,285],val:v=>U(v.dT,3,"N")},
     {pts:[[630,285],[720,285]],name:"T_cmd",lab:[675,285],val:v=>U(v.Tcmd,3,"N")}],
   texts:[[820,112,"x = [δz, w]"],[820,130,"(the integrator outputs)"]]},id=>sel3(id));
-let U3="vc",M3="inst",SEL3="s",SIM3=null;
+let M3="inst",SEL3="s",SIM3=null;
 const S3=sliders($("sl3"),[["p1","pole p₁ (s⁻¹)",-10,-0.5,0.5,-2,v=>v.toFixed(1)],["p2","pole p₂ (s⁻¹)",-10,-0.5,0.5,-3,v=>v.toFixed(1)]],()=>run3());
 const N3=numbers($("in3"),[["m","m (kg)",1.5],["r","r (m)",0],["dz","δz (m)",0.1],["w","w (m/s)",0.2]],()=>run3());
 const P3={sl39:{p1:-2,p2:-3,m:1.5,r:0,dz:.1,w:.2},sl43:{p1:-3,p2:-4,m:1,r:-.2,dz:0,w:0},t5q4:{p1:-2,p2:-5,m:2,r:-.3,dz:-.1,w:.05}};
 document.querySelectorAll("[data-p3]").forEach(b=>b.onclick=()=>{const p=P3[b.dataset.p3];S3.p1.v=p.p1;S3.p2.v=p.p2;["m","r","dz","w"].forEach(k=>N3[k].v=p[k]);press("[data-p3]",b);run3()});
 document.querySelectorAll("[data-m3]").forEach(b=>b.onclick=()=>{M3=b.dataset.m3;press("[data-m3]",b);$("tc3").hidden=M3!=="sim";show3()});
-document.querySelectorAll("[data-u3]").forEach(b=>b.onclick=()=>{U3=b.dataset.u3;press("[data-u3]",b);run3()});
 $("lag3").onchange=()=>run3();
 const TAU3=0.05;
 function G3(){const p1=S3.p1.v,p2=S3.p2.v;return{k1:p1*p2,k2:-(p1+p2),p1,p2,m:N3.m.v||1,r:N3.r.v,lag:$("lag3").checked}}
@@ -471,14 +504,12 @@ function cur3(){if(M3==="inst"){const G=G3();return law3(G,N3.dz.v,N3.w.v,NaN)}c
 const mm=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,a,k)=>s+a*B[k][j],0)));
 function rank(M,tol=1e-9){const a=M.map(r=>r.slice());let rk=0;const R=a.length,C=a[0].length;for(let c=0;c<C&&rk<R;c++){let p=rk;for(let r=rk+1;r<R;r++)if(Math.abs(a[r][c])>Math.abs(a[p][c]))p=r;if(Math.abs(a[p][c])<tol)continue;[a[rk],a[p]]=[a[p],a[rk]];for(let r=0;r<R;r++)if(r!==rk){const f=a[r][c]/a[rk][c];for(let k=c;k<C;k++)a[r][k]-=f*a[rk][k]}rk++}return rk}
 const matHTML=(name,M)=>`<span>${name} = </span><span class="mat" style="grid-template-columns:repeat(${M[0].length},auto)">${M.flat().map(v=>`<span>${(+v.toFixed(3)).toString().replace("-","−")}</span>`).join("")}</span>`;
-function run3(){const G=G3(),m=G.m;let A,B,C,lbl;
-  if(!G.lag){A=[[0,1],[0,0]];B=U3==="vc"?[[0],[1]]:[[0],[-1/m]];C=[[1,0]];lbl="x = [δz, w]"}else{A=[[0,1,0],[0,0,1],[0,0,-1/TAU3]];B=[[0],[0],[1/TAU3]];C=[[1,0,0]];lbl="x = [δz, w, a], input v_c"}
-  $("mats3").innerHTML=matHTML("A",A)+matHTML("B",B)+matHTML("C",C)+`<span>D = 0</span><span class="cap">${lbl}</span>`;
-  const n=A.length,ctr=[B];for(let k=1;k<n;k++)ctr.push(mm(A,ctr[k-1]));const Cm=A.map((_,i)=>ctr.map(c=>c[i][0]));const obs=[C];for(let k=1;k<n;k++)obs.push(mm(obs[k-1],A));const Om=obs.map(o=>o[0]);
-  const fm=M=>"["+M.map(r=>r.map(v=>fx(v,3)).join(" ")).join("; ")+"]";
-  $("rank3").textContent=`[B AB${n>2?" A²B":""}] = ${fm(Cm)} → rank ${rank(Cm)}/${n}${rank(Cm)===n?" controllable":""}\n[C; CA${n>2?"; CA²":""}] = ${fm(Om)} → rank ${rank(Om)}/${n}${rank(Om)===n?" observable":""}`;
-  $("pp3").textContent=`(s − p₁)(s − p₂) = s² + ${fx(G.k2,2)}s + ${fx(G.k1,2)} → K = [${fx(G.k1,2)}  ${fx(G.k2,2)}]\nA − BK = [0 1; ${fx(-G.k1,2)} ${fx(-G.k2,2)}]  ≡ PD k_p = ${fx(G.k1,2)}, k_d = ${fx(G.k2,2)}`+(U3==="dT"?`\nδT input: K_T = −mK = [${fx(-m*G.k1,3)}  ${fx(-m*G.k2,3)}]`:"")+(G.lag?"\nWith the lag block the loop has 3 poles, but K was placed for 2 (not on the slides). Simulate to see the effect.":"");
-  splane($("c3s"),G.lag?roots([TAU3,1,G.k2,G.k1]):[[G.p1,0],[G.p2,0]],G.lag?"actual poles (with lag)":"chosen poles");
+function run3(){const G=G3(),m=G.m;let A,B,K,lbl;
+  if(!G.lag){A=[[0,1],[0,0]];B=[[0],[1]];K=[[G.k1,G.k2]];lbl="x = [δz, w], input v_c"}else{A=[[0,1,0],[0,0,1],[0,0,-1/TAU3]];B=[[0],[0],[1/TAU3]];K=[[G.k1,G.k2,0]];lbl="x = [δz, w, a], input v_c"}
+  const BK=mm(B,K),Acl=A.map((r,i)=>r.map((x,j)=>x-BK[i][j]));
+  $("mats3").innerHTML=matHTML("A",A)+matHTML("B",B)+matHTML("K",K)+matHTML("A − BK",Acl)+`<span class="cap">${lbl}</span>`;
+  $("pp3").textContent=`Want poles p₁ = ${fx(G.p1,1)}, p₂ = ${fx(G.p2,1)}:\n(s − p₁)(s − p₂) = s² + ${fx(G.k2,2)}s + ${fx(G.k1,2)}\ndet(sI − (A − BK)) = s² + k₂s + k₁   → match → K = [${fx(G.k1,2)}  ${fx(G.k2,2)}]\n≡ PD with k_p = ${fx(G.k1,2)}, k_d = ${fx(G.k2,2)}\nIf the input is δT instead: K_T = −mK = [${fx(-m*G.k1,3)}  ${fx(-m*G.k2,3)}]`+(G.lag?"\nWith the lag block the loop has 3 poles, but K was placed for 2 (not on the slides). Simulate to see the effect.":"");
+  splane($("c3s"),G.lag?roots([TAU3,1,G.k2,G.k1]):[[G.p1,0],[G.p2,0]],G.lag?"actual poles (with lag)":"chosen poles = eig(A − BK)");
   SIM3=sim3(G);show3()}
 function show3(){const v=cur3();D3.update(v);sel3(SEL3,v);const R=SIM3.rows;
   tplot($("c3r"),{t:R.map(r=>r.t),tmax:SIM3.tmax,title:"δz from this instant, r held (up = up)",invert:true,series:[{y:R.map(r=>r.r),c:css("--ref"),dash:[4,3],lw:1.2},{y:R.map(r=>r.dz),c:css("--plant")}],minspan:0.05,cursor:M3==="sim"?v.t:undefined});
@@ -496,10 +527,71 @@ const INFO3={
   mg:v=>["Restore the equilibrium","T_cmd = mg + δT","T5-II sl.40",`T_cmd = ${fx(v.m*g0,3)} + (${fx(v.dT,3)}) = ${fx(v.Tcmd,3)} N\nForget mg and the drone falls: the linear model is about hover.`,"Tcmd = m_nom*(g - aD)  ← the g is the mg term"]};
 function sel3(id,v){SEL3=id;D3.select(id);detail($("det3"),INFO3[id],v||cur3())}
 
+/* ======================= PANEL 3a ======================= */
+const fg=x=>(+(+x).toFixed(3)).toString().replace("-","−");
+const R3A=[85,245],SN=["δz","w"],SD=["δż","ẇ"];
+const spec3a={id:"e",vb:[1000,330],blocks:[],sums:[{id:"sy",x:920,y:165,signs:[["t","+"],["b","+"]]}],
+  wires:[{pts:[[16,165],[230,165]],name:"u",lab:[110,165],val:v=>fx(v.u,3),noarrow:1,cls:"outer"},
+    {pts:[[932,165],[995,165]],name:"y",lab:[962,165],val:v=>fx(v.y,3)}],
+  texts:[[640,22,"states = integrator outputs →"]]};
+[0,1].forEach(r=>{const Y=R3A[r],i=r+1,nz=f=>v=>f(v)!==0;
+  spec3a.blocks.push(
+    {id:`a${i}1`,x:330,y:Y-70,w:60,h:30,t:v=>"×"+fg(v.A[r][0]),cls:"map",on:nz(v=>v.A[r][0]),quiet:1},
+    {id:`b${i}`,x:330,y:Y-15,w:60,h:30,t:v=>"×"+fg(v.B[r]),cls:"map",on:nz(v=>v.B[r]),quiet:1},
+    {id:`a${i}2`,x:330,y:Y+40,w:60,h:30,t:v=>"×"+fg(v.A[r][1]),cls:"map",on:nz(v=>v.A[r][1]),quiet:1},
+    {id:`i${i}`,x:580,y:Y-20,w:50,h:40,t:"1/s",cls:"plant"},
+    {id:`c${i}`,x:790,y:Y-15,w:60,h:30,t:v=>"×"+fg(v.C[r]),cls:"map",on:nz(v=>v.C[r]),quiet:1});
+  spec3a.sums.push({id:`s${i}`,x:470,y:Y,signs:[["l","+"],["t","+"],["b","+"]]});
+  spec3a.wires.push(
+    {pts:[[250,Y-55],[330,Y-55]],name:"δz",lab:[290,Y-55],val:v=>fx(v.x[0],3),on:nz(v=>v.A[r][0]),cls:"plant"},
+    {pts:[[390,Y-55],[470,Y-55],[470,Y-12]],name:"",lab:[428,Y-55],val:v=>fx(v.A[r][0]*v.x[0],3),on:nz(v=>v.A[r][0])},
+    {pts:[[230,165],[230,Y],[330,Y]],dots:r?[]:[[230,165]],on:nz(v=>v.B[r]),cls:"outer"},
+    {pts:[[390,Y],[458,Y]],name:"",lab:[424,Y],val:v=>fx(v.B[r]*v.u,3),on:nz(v=>v.B[r])},
+    {pts:[[250,Y+55],[330,Y+55]],name:"w",lab:[290,Y+55],val:v=>fx(v.x[1],3),on:nz(v=>v.A[r][1]),cls:"plant"},
+    {pts:[[390,Y+55],[470,Y+55],[470,Y+12]],name:"",lab:[428,Y+55],val:v=>fx(v.A[r][1]*v.x[1],3),on:nz(v=>v.A[r][1])},
+    {pts:[[482,Y],[580,Y]],name:SD[r],lab:[531,Y],val:v=>fx(v.xd[r],3)},
+    {pts:[[630,Y],[790,Y]],name:`${SN[r]} (state ${i})`,lab:[710,Y],val:v=>fx(v.x[r],3),cls:"plant"},
+    {pts:[[850,Y],[920,Y],[920,r?177:153]],name:"",lab:[885,Y],val:v=>fx(v.C[r]*v.x[r],3),on:nz(v=>v.C[r])})});
+const D3A=diagram($("d3a"),spec3a,id=>sel3a(id));
+function matIn(host,name,r,c,vals,onch){const wrap=document.createElement("span");wrap.className="matrow";const lb=document.createElement("span");lb.textContent=name+" =";wrap.appendChild(lb);
+  const g=document.createElement("span");g.className="mat";g.style.gridTemplateColumns=`repeat(${c},6ch)`;const ins=[];
+  for(let k=0;k<r*c;k++){const x=document.createElement("input");Object.assign(x,{type:"number",step:"any",value:vals[k]});x.setAttribute("aria-label",`${name} row ${Math.floor(k/c)+1} col ${k%c+1}`);x.addEventListener("input",onch);g.appendChild(x);ins.push(x)}
+  wrap.appendChild(g);host.appendChild(wrap);return{get v(){return ins.map(x=>+x.value||0)},set v(a){a.forEach((q,k)=>ins[k].value=q)}}}
+const EA=matIn($("ed3a"),"A",2,2,[0,1,0,0],()=>run3a()),EB=matIn($("ed3a"),"B",2,1,[0,1],()=>run3a()),EC=matIn($("ed3a"),"C",1,2,[1,0],()=>run3a());
+const N3A=numbers($("in3a"),[["dz","δz now (m)",0.1],["w","w now (m/s)",0.2],["u","u now",-1.6]],()=>run3a());
+const P3A={vc:{A:[0,1,0,0],B:[0,1],C:[1,0]},dT:{A:[0,1,0,0],B:[0,-0.5],C:[1,0]},drag:{A:[0,1,0,-0.5],B:[0,1],C:[1,0]},wonly:{A:[0,1,0,0],B:[0,1],C:[0,1]},bpos:{A:[0,1,0,0],B:[1,0],C:[1,0]}};
+document.querySelectorAll("[data-p3a]").forEach(b=>b.onclick=()=>{const p=P3A[b.dataset.p3a];EA.v=p.A;EB.v=p.B;EC.v=p.C;press("[data-p3a]",b);run3a()});
+let SEL3A="s2";
+function cur3a(){const a=EA.v,A=[[a[0],a[1]],[a[2],a[3]]],B=EB.v,C=EC.v,x=[N3A.dz.v,N3A.w.v],u=N3A.u.v;
+  const xd=[0,1].map(i=>A[i][0]*x[0]+A[i][1]*x[1]+B[i]*u);return{A,B,C,x,u,xd,y:C[0]*x[0]+C[1]*x[1]}}
+function reach(adj,start){const seen=new Set(start);let ch=true;while(ch){ch=false;for(let i=0;i<2;i++)for(let j=0;j<2;j++)if(seen.has(j)&&adj(i,j)&&!seen.has(i)){seen.add(i);ch=true}}return seen}
+function run3a(){const v=cur3a(),{A,B,C}=v;
+  $("eq3a").textContent=`ẋ = Ax + Bu, row by row (each row = one Σ):\nδż = ${fg(A[0][0])}(${fx(v.x[0],3)}) + ${fg(A[0][1])}(${fx(v.x[1],3)}) + ${fg(B[0])}(${fx(v.u,3)}) = ${fx(v.xd[0],3)}\nẇ  = ${fg(A[1][0])}(${fx(v.x[0],3)}) + ${fg(A[1][1])}(${fx(v.x[1],3)}) + ${fg(B[1])}(${fx(v.u,3)}) = ${fx(v.xd[1],3)}\ny  = ${fg(C[0])}(${fx(v.x[0],3)}) + ${fg(C[1])}(${fx(v.x[1],3)}) = ${fx(v.y,3)}`;
+  const AB=mm(A,[[B[0]],[B[1]]]),Cm=[[B[0],AB[0][0]],[B[1],AB[1][0]]],CA=mm([C],A)[0],Om=[C,CA],rc=rank(Cm),ro=rank(Om);
+  /* path check: u reaches state i if B_i≠0, or A_ij≠0 with j reached. y sees state j if C_j≠0, or A_ij≠0 with i seen. */
+  const R=reach((i,j)=>A[i][j]!==0,[0,1].filter(i=>B[i]!==0)),O=reach((j,i)=>A[i][j]!==0,[0,1].filter(j=>C[j]!==0));
+  const miss=S=>[0,1].filter(i=>!S.has(i)).map(i=>SN[i]).join(", ");
+  const fm=M=>"["+M.map(r=>r.map(q=>fx(q,3)).join(" ")).join("; ")+"]";
+  $("rank3a").textContent=`Controllable? Can u steer every state?\n[B AB] = ${fm(Cm)} → rank ${rc}/2 → ${rc===2?"YES":"NO"}\n  ${R.size===2?(rc===2?"u reaches both integrators (directly via B, or through an A wire).":"u reaches both, but not independently."):"no path from u to "+miss(R)+"."}\n\nObservable? Can y reveal every state?\n[C; CA] = ${fm(Om)} → rank ${ro}/2 → ${ro===2?"YES":"NO"}\n  ${O.size===2?(ro===2?"every state reaches y (directly via C, or by feeding a state y sees).":"both reach y, but not separably."):miss(O)+" never reaches y: no C wire, and it feeds no integrator y sees."}`;
+  const tr=A[0][0]+A[1][1],dt=A[0][0]*A[1][1]-A[0][1]*A[1][0],ev=roots([1,-tr,dt]);
+  splane($("c3as"),ev,"open-loop poles = eig(A)");
+  const rows=[],h=0.002;let x=v.x.slice();for(let k=0;k*h<=3;k++){if(k%5===0)rows.push({t:k*h,dz:x[0],w:x[1]});const d=[0,1].map(i=>A[i][0]*x[0]+A[i][1]*x[1]+B[i]*v.u);x=[x[0]+h*d[0],x[1]+h*d[1]]}
+  tplot($("c3ar"),{t:rows.map(r=>r.t),tmax:3,title:"no controller: δz (blue), w (grey), u held",series:[{y:rows.map(r=>r.dz),c:css("--plant")},{y:rows.map(r=>r.w),c:css("--ref"),dash:[5,3]}],hl:[0]});
+  $("rank3a").dataset.ev=rstr(ev);D3A.update(v);sel3a(SEL3A,v)}
+const INFO3A={};
+[0,1].forEach(r=>{const i=r+1;
+  [0,1].forEach(j=>INFO3A[`a${i}${j+1}`]=v=>[`A entry (row ${i}, col ${j+1}) = ${fg(v.A[r][j])}`,`how much ${SN[j]} feeds the input of integrator ${i} (${SD[r]})`,"T5-II sl.30–32",`${fg(v.A[r][j])} × ${fx(v.x[j],3)} = ${fx(v.A[r][j]*v.x[j],3)} into the ${SD[r]} Σ.\nRow ${i} of A = all the state wires into integrator ${i}. Column ${j+1} of A = everywhere ${SN[j]} is sent.\n${v.A[r][j]===0?"0 = there is no such wire (dimmed).":r===0&&j===1&&v.A[0][1]===1?"This is the 1 in A = [0 1; 0 0]. It just says δż = w (velocity integrates into position).":r===1&&j===1?"Nonzero here = velocity slows itself (drag): ẇ = … − c·w.":""}`,""]);
+  INFO3A[`b${i}`]=v=>[`B entry (row ${i}) = ${fg(v.B[r])}`,`how the input u enters integrator ${i}`,"T5-II sl.32–33",`${fg(v.B[r])} × ${fx(v.u,3)} = ${fx(v.B[r]*v.u,3)}\nB carries the input's units. u = v_c (m/s²) gives B = [0; 1]. u = δT (N) gives B = [0; −1/m], because ẇ = −δT/m (more thrust = up = negative z).`,""];
+  INFO3A[`s${i}`]=v=>[`Σ = row ${i} of ẋ = Ax + Bu`,`${SD[r]} = A${i}1·δz + A${i}2·w + B${i}·u`,"T5-II sl.30–32",`${SD[r]} = ${fx(v.A[r][0]*v.x[0],3)} + ${fx(v.A[r][1]*v.x[1],3)} + ${fx(v.B[r]*v.u,3)} = ${fx(v.xd[r],3)}\nOne Σ per integrator = one row of the matrix equation. The vector ẋ is just these two wires stacked.`,""];
+  INFO3A[`i${i}`]=v=>[`Integrator ${i}: its output IS state ${i}`,`${SN[r]} = ∫ ${SD[r]} dt`,"T5-II sl.30–31",`${SN[r]} = ${fx(v.x[r],3)} now, changing at ${fx(v.xd[r],3)} per second.\nA state is something with memory. An integrator output can't jump, so its value now (plus u) fixes the future. That's why the integrator outputs are the states.`,i===1?"X(1:3) position states":"X(4:6) velocity states (body axes in Lab 3)"];
+  INFO3A[`c${i}`]=v=>[`C entry (col ${i}) = ${fg(v.C[r])}`,`how much ${SN[r]} the sensor sees`,"T5-II sl.32, 36",`${fg(v.C[r])} × ${fx(v.x[r],3)} = ${fx(v.C[r]*v.x[r],3)}\nC = [1 0] means "we measure position only" (the slides' altitude sensor).`,""]});
+INFO3A.sy=v=>["Σ: measured output","y = Cx + Du, D = 0","T5-II sl.32",`y = ${fx(v.y,3)}\nObservability asks: from y over time, can you rebuild BOTH states? With C = [1 0] yes, because w shows up as the slope of y (CA = [0 1]).`,""];
+function sel3a(id,v){SEL3A=id;D3A.select(id);detail($("det3a"),INFO3A[id],v||cur3a())}
+
 /* ---------- init ---------- */
-run1();run2();run3();
-let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{run1();run2();run3()},150)});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{run1();run2();run3()});
+run1();run2();run3();run3a();
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{run1();run2();run3();run3a()},150)});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{run1();run2();run3();run3a()});
 
 /* ---------- self-test: open with #test ---------- */
 if(location.hash==="#test"){const o={};
@@ -510,7 +602,10 @@ if(location.hash==="#test"){const o={};
   document.querySelector('[data-p2="t5q2"]').click();v=cur2();o.t5q2=[v.ux,v.thd,v.thd/D2R,v.al,v.M,v.J*v.kt,v.J*v.kdt].map(x=>+x.toFixed(4));
   ["sl18","lab","slow"].forEach(k=>{document.querySelector(`[data-p2="${k}"]`).click();o["c_"+k]=$("words2").textContent});
   ["sl39","sl43","t5q4"].forEach(k=>{document.querySelector(`[data-p3="${k}"]`).click();v=cur3();o[k]=[v.k1,v.k2,v.vc,v.dT,v.Tcmd].map(x=>+x.toFixed(4))});
-  document.querySelector('[data-u3="dT"]').click();N3.m.v=2;run3();o.t5q3=$("rank3").textContent;
+  ["dT","wonly","bpos","drag"].forEach(k=>{document.querySelector(`[data-p3a="${k}"]`).click();o["ss_"+k]=$("rank3a").textContent.replace(/\n/g," | ")+" | eig "+$("rank3a").dataset.ev});
+  document.querySelector('[data-p3a="vc"]').click();o.ss_vc_eq=$("eq3a").textContent;
+  document.querySelector('[data-p3="sl39"]').click();o.mats3=$("mats3").textContent;
+  document.querySelector('[data-p2="t5q2"]').click();v=cur2();o.Rblk=[v.ub,v.xdot];
   const pre=document.createElement("pre");pre.id="testout";pre.textContent=JSON.stringify(o);document.body.appendChild(pre)}
 </script>
 </body>
