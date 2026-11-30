@@ -65,7 +65,8 @@ Why the student does this FYP, and so how we work: `chapters/notes/brief.md` §4
 
 Middle path when friction is high: the student writes the spec (what and why), the agent turns it into syntax, the student runs and checks it.
 
-- **Concepts by explain-back:** the student reads the sources and explains the idea back; the agent corrects bluntly until the concept map is right. When something clicks, one line goes into stack.md *What clicked*, in the student's words. No agent-written concept notes, no quizzes.
+- **Concepts by explain-back, from first principles:** the agent lays out the facts (never the architecture); the student works the design out flow by flow and explains it back; the agent corrects bluntly until the concept map is right. Method: [ws/README](../../modules/EEEE4077_mechatronics_proj/ws/README.md) loop step 2. One question per turn, no big dumps. When something clicks, one line goes into stack.md *What clicked*, in the student's words. After a concept pass the agent writes the session record into `chapters/notes/lessons/` (facts, the student's flows as corrected, symptom → cause, corrections caught), e.g. `M1_02`. No pre-written lectures, no quizzes.
+- **Schedule:** plan dates are suggestions. State a risk once, factually; don't press it.
 - **Depth follows stack.md's depth map:** deep at the perception ↔ control interface, competent in ROS 2 / Gazebo / Nav2, boilerplate delegated. Don't teach a Competent topic to Depth level.
 - **Running code over documents:** add process or docs only when they save more time than they cost.
 - Build first, literature just-in-time: read a source only when it changes a decision or settles a debt; log it in the register as you go. Nav2 docs, source code and tutorials count as literature (raw/thesis/thesis_guide.md).

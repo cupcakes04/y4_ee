@@ -1,12 +1,13 @@
 # Plan
 
-**Updated 2026-11-27 (wk 13).** Rewritten at the end of every session (AGENTS.md §0).
-- **Now:** working mode reset (2026-11-27): you build, the agent reviews ([brief §4](brief.md), AGENTS.md §4, [loop](../../ws/README.md)). M1 step 1 done; explain-backs on tf2, odometry, map vs odom, Nav2's shape ([What clicked](stack.md)). Active milestone file: [`M1_sim_nav2.md`](milestones/M1_sim_nav2.md); M2 queued in [`M2_harness_b0.md`](milestones/M2_harness_b0.md). Layout reshaped 2026-11-27/28: `chapters/` holds notes, research (write-ups + logs + media), audits, library, deliverables; see [chapters/README](../README.md).
-- **Next:** M1 step 2: its task card is in the milestone file. Open with your frame-tree plan (spec first), then build.
-- **Waiting on you:** commit the FYP module (the 2026-11-27 layout change moves most files; stage with `git add -A` on the module so git sees renames), plus `.agents/fyp/` and `.gitignore`. Optional: a WSL Ubuntu 24.04 distro with ROS 2 Jazzy on the PC, so FYP work isn't laptop-only. Open explain-back: why the local costmap lives in `odom` (smooth vs correct).
+**Updated 2026-11-30 (wk 14).** Rewritten at the end of every session (AGENTS.md §0).
+- **Now:** M1 step 2 concept pass done (2026-11-29/30): architecture derived from first principles as 4 flows + TF tree ([lessons/M1_02](lessons/M1_02_robot_description_and_tf_flows.md), [What clicked](stack.md)). Local-costmap-in-`odom` explain-back closed. Step 2 spec and build not started; `ws/src` empty. Learning method updated (ws/README loop step 2).
+- **Next:** step 2 spec numbers (root frame, sizes, sensor heights, camera settings, lidar noise from a datasheet) + Q4 (what each link needs), then build `fyp_description`.
+- **Waiting on you:** commit the FYP module edits from this session (milestone file, stack.md, plan.md). Optional: a WSL Ubuntu 24.04 distro with ROS 2 Jazzy on the PC, so FYP work isn't laptop-only.
 
 Rule: each milestone ends in something that **runs and produces a number**. Learn only what the next milestone needs (learn↔build, see [ws/README.md](../../ws/README.md)).
 Order is risk-first: harness and baseline before perception; critic on ground truth before fusion; C++ early because it's the biggest skill gap.
+Target dates are suggestions for pacing, not deadlines (2026-11-30). The fixed university dates are in the [module README](../../README.md).
 
 | M | Effort [E] | Target date | Done when | Learn for it | Settles |
 |---|---|---|---|---|---|

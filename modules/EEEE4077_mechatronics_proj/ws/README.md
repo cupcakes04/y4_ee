@@ -19,7 +19,13 @@ flowchart TD
 ```
 
 1. **Task card**: the agent writes it into the milestone file (`chapters/notes/milestones/`). Only the current step gets a full card.
-2. **Concept**: you read the sources and explain the idea back (chat or `chapters/notes/milestones/answer.md`); the agent corrects until your concept map is right. Your own notes go in `concepts/`.
+2. **Concept**: you explain the idea back (chat or `chapters/notes/milestones/answer.md`); the agent corrects until your concept map is right. Your own notes go in `concepts/`. For a step where the architecture matters (step 2, Nav2 bringup, the critic, the harness), use the first-principles pass that worked on 2026-11-30 ([lessons/M1_02](../chapters/notes/lessons/M1_02_robot_description_and_tf_flows.md)):
+   - **Facts first.** The agent lays out the physical/system facts in layers (bodies, motion, sensing, geometry + time, the programs involved), never the architecture itself.
+   - **Decoupled flows.** You work out the architecture one chain at a time (who produces → what → who consumes), one question per turn. A parts list of the blocks is fine; drawing the whole graph at once is where you got stuck.
+   - **Corrections.** A *you said / verdict / correction* table plus a *breaks because…* list, linked to your earlier work (step-1 runs, tutorial notes) and to analogies from your own fields (e.g. DiffDrive = a drone mixer). Where the wording is ambiguous, the agent asks for a small concrete example instead of assuming a gap.
+   - **Merge = spec base.** The agent merges the flows into one node graph + TF tree. The pass ends there; the build teaches the rest.
+   - **Record.** The agent writes the session up in `chapters/notes/lessons/M<m>_<nn>_<topic>.md` and clears `answer.md` into it.
+   - A step with little architecture (e.g. step 3, a world + an actor) skips this: go straight to the spec and let errors teach.
    - **Spec first**: before writing, say your plan in plain words (what, and why: frames, topics, parameters). The agent pushes back on anything wrong now, when it's cheap.
 3. **Build**: you write it, starting from the official example and adapting it to your spec. Ask for syntax freely: the agent gives the *pattern* (the shape of the tag or call), and you place and wire it. It never dictates code blocks to type in. Pure boilerplate (package.xml, CMake, launch skeleton) it can hand over whole.
 4. **Check + review**: you run the done-when checks; the agent reviews your code like a senior engineer (bugs, conventions, what it would do differently). A number that matters comes from an experiment (code in `experiments/<q#>_<name>/`); its logs, media and write-up go in [`chapters/research/`](../chapters/research/README.md).
