@@ -1,0 +1,443 @@
+<title>B5 Transforms Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Same graph-paper bench as the A- and B-labs */
+:root{
+  --bg:#f3f6f7; --panel:#ffffff; --ink:#18222b; --muted:#5b6872; --rule:#d9e1e5; --grid:#e8eef1;
+  --in:#0f8a7e;      /* the signal x */
+  --out:#d0661b;     /* products, rebuild, what gets dropped */
+  --sig:#6b4fc8;     /* basis functions, accent */
+  --ok:#1d8a3a; --warn:#b42318;
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --panel:#182027; --ink:#e4ecf0; --muted:#93a3ad; --rule:#2a353e; --grid:#1f2930;
+  --in:#3cc7b8; --out:#f39a52; --sig:#a993f5; --ok:#4cc46c; --warn:#ff7b6b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --panel:#182027; --ink:#e4ecf0; --muted:#93a3ad; --rule:#2a353e; --grid:#1f2930;
+  --in:#3cc7b8; --out:#f39a52; --sig:#a993f5; --ok:#4cc46c; --warn:#ff7b6b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;
+  padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--f-display);font-weight:600;font-size:1.7rem;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:600;font-size:1.2rem;margin:0 0 4px;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:600;font-size:.98rem;margin:0}
+.lede{color:var(--muted);max-width:75ch;margin:4px 0 0}
+.src{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);letter-spacing:.02em;margin:4px 0 0}
+.bar,.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.strip{display:flex;flex-direction:column;gap:6px}
+.eqline{font-family:var(--f-mono);font-size:.88rem;overflow-wrap:anywhere}
+.panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
+.panel>header{grid-column:1/-1}
+@media (max-width:820px){.panel{grid-template-columns:minmax(0,1fr)}}
+.plot{position:relative;width:100%;aspect-ratio:16/9}
+.plot.tall{aspect-ratio:auto;height:470px}
+.plot.short{aspect-ratio:16/6}
+canvas{width:100%;height:100%;display:block;border-radius:6px;background:var(--bg);touch-action:none}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sliders{display:grid;grid-template-columns:auto minmax(100px,1fr) 9ch;gap:4px 10px;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.sliders output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sig)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:.82rem;padding:5px 10px;border-radius:5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--sig);color:#fff;border-color:var(--sig)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+label.chk{display:flex;gap:6px;align-items:center;font-size:.85rem}
+.read{font-family:var(--f-mono);font-size:.84rem;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0}
+.read dt{color:var(--muted)} .read dd{margin:0;overflow-wrap:anywhere}
+.note{font-size:.88rem;color:var(--muted);max-width:70ch;margin:0}
+.note b{color:var(--ink);font-weight:600}
+.predict{border-left:3px solid var(--sig);padding:6px 10px;font-size:.9rem;background:var(--bg);border-radius:0 6px 6px 0}
+.predict summary{cursor:pointer;color:var(--sig);font-size:.85rem;margin-top:4px}
+.tag{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);border:1px dashed var(--rule);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.cap{font-size:.8rem;color:var(--muted);margin:0}
+.full{grid-column:1/-1}
+.mono{font-family:var(--f-mono);font-size:.84rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+table.t{border-collapse:collapse;font-family:var(--f-mono);font-size:.8rem;font-variant-numeric:tabular-nums;width:100%}
+table.t th,table.t td{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t tr.sel td{background:var(--bg);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.cin{color:var(--in);font-weight:500} .cout{color:var(--out);font-weight:500} .csig{color:var(--sig);font-weight:500}
+/* Haar cascade */
+.casc{display:flex;flex-direction:column;gap:10px}
+.lvl{display:flex;flex-direction:column;gap:3px}
+.lvl .lab{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.cells{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:flex;flex-direction:column;gap:2px}
+.seg .nm{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);text-align:center}
+.seg .vs{display:flex;gap:2px}
+.cell{min-width:3.6em;padding:3px 4px;text-align:center;font-family:var(--f-mono);font-size:.8rem;border:1px solid var(--rule);border-radius:4px;background:var(--bg);font-variant-numeric:tabular-nums}
+.cell.s{border-color:var(--in)}
+.cell.d.nz{background:var(--out);color:#fff;border-color:var(--out)}
+.cell.d.z{color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>B5 transforms lab</h1>
+    <p class="lede">Every transform in B5 is the same move as B2: <b>X = T x</b>, where each row of T is a fixed pattern (a <i>basis function</i>) and Xᵢ is how much x looks like row i. The transforms only differ in the patterns. Compression works when a few patterns already look like your signal.</p>
+    <p class="src">Source: EEEE3116 B5 “Discrete and Haar Transforms” sl.2–3, 12–37 (real DFT), 39–48 (Hartley, DCT, leakage), 50–63 (Haar, wavelets, Walsh–Hadamard), 64. Anything not from the slides is tagged <span class="tag">added</span>; invented signals are tagged <span class="tag">invented</span>.</p>
+  </header>
+
+  <section class="bar strip" aria-label="Key equations">
+    <div class="eqline"><b>Transform</b>: X = T x, &nbsp;Xᵢ = Σₖ Bᵢ(k) x(k) = row i · x &nbsp;(“correlation” = dot product) <span class="tag">sl.24–25</span></div>
+    <div class="eqline"><b>Real DFT rows</b>: 1, cos(2πhk/N), sin(2πhk/N) for h = 1…N/2−1, cos(πk) <span class="tag">sl.26–32</span></div>
+    <div class="eqline"><b>Amplitude/phase</b>: a = 2X_cos/N, b = 2X_sin/N, A = √(a²+b²), φ = tan⁻¹(−b/a); complex X[h] = X_cos − jX_sin <span class="tag">sl.17–21, 36</span></div>
+    <div class="eqline"><b>Inverse</b>: rows orthogonal, not unit ⇒ T Tᵀ = D (diagonal) ⇒ x = Tᵀ D⁻¹ X <span class="tag">added</span></div>
+    <div class="eqline"><b>Haar</b>: sums and differences of neighbours, repeat on the sums. <b>Walsh–Hadamard</b>: repeat on the differences too <span class="tag">sl.53–55, 62</span></div>
+    <details><summary class="cap" style="cursor:pointer">Words: slide term → what it means</summary>
+      <dl class="read" style="margin-top:6px">
+        <dt>basis function / template</dt><dd>one row of T: N fixed numbers. B2's rows of B</dd>
+        <dt>correlation</dt><dd>dot product of a row with x (same meaning as B2 sl.21; not B1's ρ)</dd>
+        <dt>coefficient Xᵢ</dt><dd>how much of row i is in x. B2's X₁, X₂</dd>
+        <dt>harmonic h</dt><dd>h whole cycles across the N samples</dd>
+        <dt>aliasing</dt><dd>harmonic h &gt; N/2 gives the same samples as N − h</dd>
+        <dt>leakage</dt><dd>a non-whole number of cycles in the window spreads over many harmonics</dd>
+        <dt>wavelet</dt><dd>a basis function that is non-zero only on part of the interval (localised)</dd>
+      </dl></details>
+  </section>
+
+  <!-- ============ PANEL 0 ============ -->
+  <section class="panel" aria-labelledby="h0p">
+    <header>
+      <h2 id="h0p">0 · What a harmonic is</h2>
+      <p class="note">A window of 8 samples. <b>Harmonic h = h whole cycles across the window.</b> Build one wave with the sliders, then see which of the 8 real-DFT rows respond when you dot them with it. <span class="tag">added</span></p>
+    </header>
+    <div class="side">
+      <div class="plot"><canvas id="c0" aria-label="Wave with h cycles across 8 samples"></canvas></div>
+      <div class="sliders">
+        <label for="s0h">h (cycles)</label><input id="s0h" type="range" min="0" max="4" step="1" value="1"><output id="o0h"></output>
+        <label for="s0A">A (size)</label><input id="s0A" type="range" min="0" max="3" step="0.25" value="1"><output id="o0A"></output>
+        <label for="s0p">φ (shift)</label><input id="s0p" type="range" min="-180" max="180" step="15" value="0"><output id="o0p"></output>
+      </div>
+      <p class="mono" id="p0x"></p>
+      <div class="predict">h = 1, φ = 0. Which row lights up? Now slide φ to −90°: same frequency, shifted a quarter cycle. Which row now?
+        <details><summary>check</summary><p class="note">φ = 0: only <b>cos 1</b> (X = 4). φ = −90°: only <b>sin 1</b> (X = 4). In between, both share it. The frequency is fixed by h; the shift decides the cos/sin split. That's why every harmonic gets two rows.</p></details></div>
+      <div class="predict">Set h = 2. Does the cos 1 row still respond?
+        <details><summary>check</summary><p class="note">No, it gives 0: the products cancel (orange stems in panel 1). A row only responds to its own harmonic. So reading X tells you which frequencies are in the signal.</p></details></div>
+    </div>
+    <div class="side">
+      <table class="t" id="t0"></table>
+      <div class="plot" style="aspect-ratio:1;max-width:280px"><canvas id="c0ab" aria-label="Cos weight against sin weight"></canvas></div>
+      <p class="cap">The harmonic's (a, b) as a point, like a B4 sample (x, y): a = cos weight, b = sin weight. Its <b>length is the size A</b>, its <b>angle is the shift φ</b>. a = 2X_cos/N, b = 2X_sin/N.</p>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 1 ============ -->
+  <section class="panel" aria-labelledby="h1p">
+    <header>
+      <h2 id="h1p">1 · Templates: each Xᵢ is a dot product</h2>
+      <p class="note">Left: the signal x (8 samples; <b>drag the dots</b> to edit). Right: one lane per row of T. In each lane, purple = the template Bᵢ, orange = the products Bᵢ(k)·x(k), bar = their sum Xᵢ. Click a lane to see its arithmetic.</p>
+    </header>
+    <div class="side">
+      <div class="row" id="p1T" role="group" aria-label="Transform"></div>
+      <div class="row" id="p1S" role="group" aria-label="Signal"></div>
+      <div class="plot"><canvas id="c1x" aria-label="Signal x, draggable"></canvas></div>
+      <div class="mono" id="p1work"></div>
+      <dl class="read" id="p1read"></dl>
+      <div class="predict">Load the <b>sl.13 signal</b> with the <b>real DFT</b>. It is dc + 1st harmonic + 3rd harmonic. Which of the 8 lanes will be non-zero?
+        <details><summary>check</summary><p class="note">dc, cos 1st, sin 1st, cos 3rd, sin 3rd: (8, 11.31, −11.31, 0, 0, 4, −6.93, 0), as sl.35. Each harmonic needs a cos <i>and</i> a sin lane because it has a phase. In the cos 2nd lane the orange products cancel exactly: that's what “orthogonal” looks like.</p></details></div>
+      <div class="predict">Load the <b>pulse</b> <span class="tag">invented</span>. Before switching: does the real DFT or Haar need fewer non-zero coefficients? Then try the <b>shifted pulse</b>.
+        <details><summary>check</summary><p class="note">Pulse: Haar 3 (16, −8, 8 on the s₃ and d₂ rows), real DFT 5. (Walsh–Hadamard needs only 2 here: this pulse happens to equal a sum of two of its rows.) Shifted pulse: Haar jumps to 6, the real DFT stays at 5. Haar's edges sit on a fixed grid (panel 4); a shift only moves energy between a DFT harmonic's cos and sin lanes.</p></details></div>
+    </div>
+    <div class="side">
+      <div class="plot tall"><canvas id="c1T" aria-label="Rows of T with products and coefficients"></canvas></div>
+      <p class="cap" id="p1orth"></p>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 2 ============ -->
+  <section class="panel" aria-labelledby="h2p">
+    <header>
+      <h2 id="h2p">2 · Real DFT: amplitude, phase, and aliasing</h2>
+      <p class="note">The sl.13 signal is dc + A₁cos(2πk/8 + φ₁) + A₂cos(2π·h·k/8 + φ₂). Move the sliders; the 8 samples (dots) feed the real DFT. Defaults are the slides': 1, 4, π/4, h = 3, 2, π/3.</p>
+    </header>
+    <div class="side">
+      <div class="plot"><canvas id="c2" aria-label="Continuous signal and its 8 samples"></canvas></div>
+      <div class="legend"><span><i class="sw" style="background:var(--in)"></i>signal and samples</span><span><i class="sw" style="background:var(--muted)"></i>components</span><span><i class="sw" style="background:var(--out)"></i>alias N − h (same samples)</span></div>
+      <div class="sliders">
+        <label for="s2dc">dc</label><input id="s2dc" type="range" min="-3" max="3" step="0.25" value="1"><output id="o2dc"></output>
+        <label for="s2A1">A₁</label><input id="s2A1" type="range" min="0" max="5" step="0.25" value="4"><output id="o2A1"></output>
+        <label for="s2p1">φ₁</label><input id="s2p1" type="range" min="-180" max="180" step="15" value="45"><output id="o2p1"></output>
+        <label for="s2h">h (2nd)</label><input id="s2h" type="range" min="2" max="7" step="1" value="3"><output id="o2h"></output>
+        <label for="s2A2">A₂</label><input id="s2A2" type="range" min="0" max="5" step="0.25" value="2"><output id="o2A2"></output>
+        <label for="s2p2">φ₂</label><input id="s2p2" type="range" min="-180" max="180" step="15" value="60"><output id="o2p2"></output>
+      </div>
+      <div class="predict">Change only φ₁. Which numbers move: the X values, A₁ or the energy |X[1]|?
+        <details><summary>check</summary><p class="note">X_cos and X_sin trade off (a = A cos φ, b = −A sin φ), but A = √(a² + b²) and |X[1]| stay fixed. Phase is the split between the cos lane and the sin lane.</p></details></div>
+      <div class="predict">Set <b>h = 5</b>. The real DFT has no 5th-harmonic row. Where does it go, and what happens to φ₂?
+        <details><summary>check</summary><p class="note">Into the 3rd-harmonic rows. cos(5πk/4) = cos(3πk/4) and sin(5πk/4) = −sin(3πk/4) at every sample, so the orange 3rd-harmonic curve passes through the same dots. The sin part flips sign, so the readout shows φ = −60° (sl.33: aliasing).</p></details></div>
+      <div class="predict">Set <b>h = 4</b> and φ₂ = 90°. What does the cos 4th row see?
+        <details><summary>check</summary><p class="note">Nothing: cos(πk + 90°) = 0 at every sample. There is no sin 4th row (sin(πk) = 0 always), so a 4th harmonic in pure sine phase is invisible at 8 samples (sl.33).</p></details></div>
+    </div>
+    <div class="side">
+      <table class="t" id="t2"></table>
+      <dl class="read" id="r2"></dl>
+      <p class="cap">Complex DFT = what MATLAB <code>fft</code> prints. Its h and 8 − h entries are conjugates (sl.16: “negative frequencies”).</p>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 3 ============ -->
+  <section class="panel" aria-labelledby="h3p">
+    <header>
+      <h2 id="h3p">3 · Compression: keep the k biggest coefficients</h2>
+      <p class="note">N = 32. Each transform keeps its k largest coefficients (after scaling each row to unit length, so they compare fairly <span class="tag">added</span>), drops the rest, and rebuilds. The table shows the energy lost by every transform at the same k.</p>
+    </header>
+    <div class="side">
+      <div class="row" id="p3S" role="group" aria-label="Signal"></div>
+      <div class="sliders">
+        <label for="s3k">keep k</label><input id="s3k" type="range" min="1" max="32" step="1" value="5"><output id="o3k"></output>
+        <label for="s3f" id="l3f">cycles f</label><input id="s3f" type="range" min="1" max="6" step="0.05" value="3"><output id="o3f"></output>
+        <label for="s3sh">shift</label><input id="s3sh" type="range" min="0" max="7" step="1" value="0"><output id="o3sh"></output>
+      </div>
+      <div class="plot"><canvas id="c3x" aria-label="Signal and rebuild"></canvas></div>
+      <div class="legend"><span><i class="sw" style="background:var(--in)"></i>x</span><span><i class="sw" style="background:var(--out)"></i>rebuilt from k coefficients</span></div>
+      <div class="predict"><b>Smooth wave</b> (the sl.13 signal on 32 samples). What k gives zero error for the real DFT? For Haar?
+        <details><summary>check</summary><p class="note">Real DFT: k = 5 (dc + a cos/sin pair per harmonic). Haar needs 17 to get under 1 %: its step shapes don't look like a smooth wave. (Hartley gets 4 here: φ₁ = 45° happens to line up with a single cas row.)</p></details></div>
+      <div class="predict"><b>Two pulses</b> <span class="tag">invented</span>, like sl.50. Which wins now? Then move <b>shift</b>.
+        <details><summary>check</summary><p class="note">Haar is exact at a small k when the edges land on its block grid. The DFT needs many harmonics for sharp edges (sl.50's long spectrum). Shifting costs Haar extra fine-scale rows; the DFT's energy spread doesn't change with a shift.</p></details></div>
+      <div class="predict"><b>Cosine, f cycles</b>. Try f = 3 then f = 3.5 with the real DFT. Watch the spectrum on the right.
+        <details><summary>check</summary><p class="note">f = 3: one coefficient (the cos 3 row; zero phase, so the sin 3 row is empty). f = 3.5: k = 24 for the real DFT to get under 1 %. The energy spreads over many harmonics — the window doesn't hold a whole number of cycles, so the periodic copy has a jump. That's sl.48's leakage. DCT-II needs only 5 because its even (mirror) extension has no jump (sl.45).</p></details></div>
+    </div>
+    <div class="side">
+      <div class="row" id="p3T" role="group" aria-label="Transform"></div>
+      <div class="plot short"><canvas id="c3c" aria-label="Sorted coefficient energy"></canvas></div>
+      <p class="cap">Bars: share of energy in each coefficient, largest first. Solid = kept, faint = dropped.</p>
+      <table class="t" id="t3"></table>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 4 ============ -->
+  <section class="panel" aria-labelledby="h4p">
+    <header>
+      <h2 id="h4p">4 · Haar = sums and differences, step by step</h2>
+      <p class="note">8 samples go through sl.53–55's recipe: add and subtract neighbours, then repeat on the sums. Orange cells are non-zero differences: an edge at that place and scale. Tick the box to also repeat on the differences: that's Walsh–Hadamard (sl.62).</p>
+    </header>
+    <div class="side">
+      <div class="row" id="p4S" role="group" aria-label="Signal"></div>
+      <div class="sliders">
+        <label for="s4e">edge at</label><input id="s4e" type="range" min="1" max="7" step="1" value="4"><output id="o4e"></output>
+      </div>
+      <div class="plot short"><canvas id="c4x" aria-label="Signal, draggable"></canvas></div>
+      <label class="chk"><input type="checkbox" id="k4wh"> also process the differences (Walsh–Hadamard)</label>
+      <div class="predict"><b>Step</b>, edge at 4 (between samples 3 and 4, counting from 0). Which differences are non-zero? Now move the edge to 3.
+        <details><summary>check</summary><p class="note">Edge at 4: only d₃ (the half-vs-half row). Edge at 3: d₃, one d₂ and one d₁ light up, all in the left half. The <i>positions</i> of the orange cells tell you where the edge is; the <i>level</i> tells you its scale (sl.57–61). A DFT coefficient can't do this: every row spans all 8 samples.</p></details></div>
+      <div class="predict">Tick Walsh–Hadamard on the edge-at-3 step. More or fewer non-zero cells?
+        <details><summary>check</summary><p class="note">More. Its rows all span the full 8 samples (sl.62: “not a wavelet”), so one local edge leaks into many of them.</p></details></div>
+    </div>
+    <div class="side">
+      <div class="casc" id="casc"></div>
+      <dl class="read" id="r4"></dl>
+      <details><summary class="cap" style="cursor:pointer">Note: the same rows as filters (sl.58–61) <span class="tag">added sign note</span></summary>
+        <p class="note" style="margin-top:6px">d₁ uses h[n] = [1 −1], i.e. y[n] = x[n] − x[n−1] (MATLAB <code>diff</code>, sl.52), kept at every second n. Up to sign: Haar's d₁ = a − b = x[n−1] − x[n]. d₂ uses [1 1 −1 −1]: the same edge detector on a twice-longer scale. Short filters = fine time placement, poor frequency resolution; long ones the reverse (sl.62's boxes).</p></details>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=(v,d=2)=>{if(Math.abs(v)<5e-10)v=0;let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace("-","−")};
+const fp=(v,d)=>{const s=fmt(v,d);return s.startsWith("−")?"("+s+")":s};
+const TAU=2*Math.PI;
+
+/* ---------- transforms: rows + labels ---------- */
+function realDFT(N){const R=[],L=[];const k=[...Array(N).keys()];
+  R.push(k.map(()=>1));L.push("dc");
+  for(let h=1;h<N/2;h++){R.push(k.map(n=>Math.cos(TAU*h*n/N)));L.push("cos "+h);R.push(k.map(n=>Math.sin(TAU*h*n/N)));L.push("sin "+h);}
+  R.push(k.map(n=>Math.cos(Math.PI*n)));L.push("cos "+N/2);return{R,L};}
+function dct(N){const R=[],L=[];for(let k=0;k<N;k++){R.push([...Array(N).keys()].map(n=>Math.cos(Math.PI/N*(n+.5)*k)));L.push("k="+k);}return{R,L};}
+function hartley(N){const R=[],L=[];for(let k=0;k<N;k++){R.push([...Array(N).keys()].map(n=>Math.cos(TAU*n*k/N)+Math.sin(TAU*n*k/N)));L.push("cas "+k);}return{R,L};}
+function haar(N){const R=[Array(N).fill(1)],L=["s"+Math.log2(N)];
+  for(let b=N,lev=Math.log2(N);b>=2;b/=2,lev--){for(let j=0;j<N/b;j++){const r=Array(N).fill(0);for(let i=0;i<b;i++)r[j*b+i]=i<b/2?1:-1;R.push(r);L.push("d"+lev+(N/b>1?"("+(j+1)+")":""));}}
+  return{R,L};}
+function wh(N){let H=[[1]];while(H.length<N){H=[...H.map(r=>[...r,...r]),...H.map(r=>[...r,...r.map(v=>-v)])];}return{R:H,L:H.map((_,i)=>"w"+i)};}
+const TR={dft:["Real DFT",realDFT],dct:["DCT-II",dct],dht:["Hartley",hartley],haar:["Haar",haar],wh:["Walsh–Hadamard",wh]};
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const nz=(X,R)=>X.filter((v,i)=>Math.abs(v)/Math.sqrt(dot(R[i],R[i]))>1e-6).length;
+
+/* ---------- canvas helpers ---------- */
+function setup(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);return{g,w:r.width,h:r.height};}
+function stems(g,vals,x0,x1,y0,ymid,scale,col,dotR=3,lw=1.5){const n=vals.length,dx=(x1-x0)/n;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw;
+  vals.forEach((v,i)=>{const x=x0+dx*(i+.5),y=ymid-v*scale;g.beginPath();g.moveTo(x,ymid);g.lineTo(x,y);g.stroke();g.beginPath();g.arc(x,y,dotR,0,TAU);g.fill();});}
+function hline(g,x0,x1,y,col){g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();}
+function buttons(el,items,cur,on){el.innerHTML="";items.forEach(([k,lab])=>{const b=document.createElement("button");b.textContent=lab;b.dataset.k=k;b.setAttribute("aria-pressed",k===cur);b.onclick=()=>{[...el.children].forEach(c=>c.setAttribute("aria-pressed",c===b));on(k);};el.appendChild(b);});}
+function draggable(c,getX,setV,range){let drag=-1;
+  const idx=e=>{const r=c.getBoundingClientRect();const n=getX().length;return Math.min(n-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*n)));};
+  const val=e=>{const r=c.getBoundingClientRect();const pad=16;const v=range-(e.clientY-r.top-pad)/(r.height-2*pad)*2*range;return Math.round(Math.max(-range,Math.min(range,v))*4)/4;};
+  c.addEventListener("pointerdown",e=>{drag=idx(e);c.setPointerCapture(e.pointerId);setV(drag,val(e));});
+  c.addEventListener("pointermove",e=>{if(drag>=0)setV(drag,val(e));});
+  c.addEventListener("pointerup",()=>drag=-1);}
+
+/* ============ PANEL 0 ============ */
+["h","A","p"].forEach(k=>document.getElementById("s0"+k).oninput=draw0);
+function draw0(){
+  const h=+document.getElementById("s0h").value,A=+document.getElementById("s0A").value,pd=+document.getElementById("s0p").value,p=pd*Math.PI/180;
+  document.getElementById("o0h").textContent=h;document.getElementById("o0A").textContent=fmt(A);document.getElementById("o0p").textContent=pd+"°";
+  const f=t=>A*Math.cos(TAU*h*t/8+p),x=[...Array(8).keys()].map(f);
+  {const {g,w,h:H}=setup(document.getElementById("c0"));const pad=14,sc=(H/2-pad)/3,mid=H/2,X=t=>pad+t/8*(w-2*pad);
+   for(let k=0;k<=8;k++){g.strokeStyle=css("--grid");g.beginPath();g.moveTo(X(k),0);g.lineTo(X(k),H);g.stroke();}
+   hline(g,0,w,mid,css("--muted"));
+   g.strokeStyle=css("--in");g.lineWidth=2;g.beginPath();for(let i=0;i<=400;i++){const t=i/400*8;i?g.lineTo(X(t),mid-f(t)*sc):g.moveTo(X(t),mid-f(t)*sc);}g.stroke();
+   g.fillStyle=css("--in");x.forEach((v,k)=>{g.beginPath();g.arc(X(k),mid-v*sc,5,0,TAU);g.fill();});
+   g.fillStyle=css("--muted");g.font="11px "+css("--f-mono");for(let k=0;k<8;k++)g.fillText("k="+k,X(k)-10,H-3);
+   g.fillText(h===0?"flat: 0 cycles (dc)":h+" cycle"+(h>1?"s":"")+" across the window",pad,14);}
+  document.getElementById("p0x").textContent="samples x = ["+x.map(v=>fmt(v)).join(", ")+"]";
+  const {R,L}=realDFT(8),X=R.map(r=>dot(r,x));
+  document.getElementById("t0").innerHTML="<tr><th>row</th><th>X = row · x</th><th></th></tr>"+L.map((l,i)=>{const on=Math.abs(X[i])>1e-9;return `<tr class="${on?"sel":""}"><td>${l==="dc"?"dc (h=0)":l}</td><td>${fmt(X[i])}</td><td>${on?"◀ responds":""}</td></tr>`;}).join("");
+  // (a,b) plane
+  let a=0,b=0,note="";
+  if(h===0){a=X[0]/8;note="dc: no sin row";}else if(h===4){a=X[7]/8;note="h = 4: no sin row, φ is lost";}else{a=2*X[2*h-1]/8;b=2*X[2*h]/8;}
+  {const {g,w,h:H}=setup(document.getElementById("c0ab"));const c=w/2,sc=(w/2-18)/3;
+   hline(g,0,w,c,css("--rule"));g.strokeStyle=css("--rule");g.beginPath();g.moveTo(c,0);g.lineTo(c,H);g.stroke();
+   g.strokeStyle=css("--grid");g.setLineDash([4,4]);g.beginPath();g.arc(c,c,A*sc,0,TAU);g.stroke();g.setLineDash([]);
+   g.strokeStyle=css("--sig");g.lineWidth=2;g.beginPath();g.moveTo(c,c);g.lineTo(c+a*sc,c-b*sc);g.stroke();
+   g.fillStyle=css("--sig");g.beginPath();g.arc(c+a*sc,c-b*sc,5,0,TAU);g.fill();
+   g.fillStyle=css("--muted");g.font="11px "+css("--f-mono");g.fillText("a (cos)",w-52,c-6);g.fillText("b (sin)",c+6,12);
+   g.fillStyle=css("--ink");g.fillText(`a=${fmt(a)} b=${fmt(b)}`,6,H-22);g.fillText(`√(a²+b²)=${fmt(Math.hypot(a,b))}`+(note?"  "+note:""),6,H-7);}
+}
+
+/* ============ PANEL 1 ============ */
+const P1={T:"dft",x:null,sel:2};
+const sl13=[...Array(8).keys()].map(k=>1+4*Math.cos(TAU*k/8+Math.PI/4)+2*Math.cos(TAU*3*k/8+Math.PI/3));
+const P1S={sl13:["sl.13 signal",()=>sl13.slice()],pulse:["pulse",()=>[0,0,4,4,4,4,0,0]],shift:["shifted pulse",()=>[0,0,0,4,4,4,4,0]],ramp:["ramp",()=>[0,1,2,3,4,5,6,7].map(v=>v-3.5)],cos2:["cos 2nd",()=>[...Array(8).keys()].map(k=>3*Math.cos(TAU*2*k/8))]};
+P1.x=P1S.sl13[1]();
+buttons(document.getElementById("p1T"),Object.entries(TR).map(([k,v])=>[k,v[0]]),P1.T,k=>{P1.T=k;draw1();});
+buttons(document.getElementById("p1S"),Object.entries(P1S).map(([k,v])=>[k,v[0]]),"sl13",k=>{P1.x=P1S[k][1]();draw1();});
+const c1x=document.getElementById("c1x"),c1T=document.getElementById("c1T");
+draggable(c1x,()=>P1.x,(i,v)=>{P1.x[i]=v;draw1();},6);
+c1T.addEventListener("click",e=>{const r=c1T.getBoundingClientRect();P1.sel=Math.min(7,Math.floor((e.clientY-r.top)/r.height*8));draw1();});
+function draw1(){
+  const {R,L}=TR[P1.T][1](8),x=P1.x,X=R.map(r=>dot(r,x));
+  // signal
+  {const {g,w,h}=setup(c1x);const pad=16,mid=h/2,sc=(h/2-pad)/6;
+   for(let v=-6;v<=6;v+=2)hline(g,0,w,mid-v*sc,css("--grid"));hline(g,0,w,mid,css("--muted"));
+   stems(g,x,0,w,0,mid,sc,css("--in"),5,2);
+   g.fillStyle=css("--muted");g.font="11px "+css("--f-mono");x.forEach((v,i)=>g.fillText("k="+i,(i+.5)*w/8-12,h-3));}
+  // lanes
+  {const {g,w,h}=setup(c1T);const lh=h/8,labW=58,bw=(w-labW)*0.36,pw=(w-labW)*0.36,xw=w-labW-bw-pw-8;
+   const Xmax=Math.max(1,...X.map(Math.abs)),pmax=Math.max(1e-9,...R.flatMap(r=>r.map((v,k)=>Math.abs(v*x[k]))));
+   R.forEach((r,i)=>{const y0=i*lh,mid=y0+lh/2;
+     if(i===P1.sel){g.fillStyle=css("--grid");g.fillRect(0,y0,w,lh);}
+     g.fillStyle=css("--ink");g.font="12px "+css("--f-mono");g.fillText("B"+(i+1),4,mid-2);g.fillStyle=css("--muted");g.font="10px "+css("--f-mono");g.fillText(L[i],4,mid+11);
+     hline(g,labW,labW+bw,mid,css("--rule"));hline(g,labW+bw+4,labW+bw+4+pw,mid,css("--rule"));
+     const rm=Math.max(...r.map(Math.abs));stems(g,r,labW,labW+bw,0,mid,(lh/2-5)/rm,css("--sig"),2.5,1.2);
+     stems(g,r.map((v,k)=>v*x[k]),labW+bw+4,labW+bw+4+pw,0,mid,(lh/2-5)/pmax,css("--out"),2.5,1.2);
+     const bx0=labW+bw+pw+12,bmid=bx0+xw/2,bl=X[i]/Xmax*(xw/2-4);
+     hline(g,bx0,bx0+xw,mid,css("--rule"));g.fillStyle=Math.abs(X[i])<1e-9?css("--muted"):css("--ink");g.fillRect(Math.min(bmid,bmid+bl),mid-6,Math.abs(bl),12);
+     g.font="11px "+css("--f-mono");g.fillStyle=css("--ink");g.fillText(fmt(X[i]),bx0+2,y0+12);});
+   g.fillStyle=css("--muted");g.font="10px "+css("--f-body");}
+  // arithmetic of selected lane
+  const i=P1.sel,r=R[i],terms=r.map((v,k)=>[v,x[k]]).filter(([v])=>Math.abs(v)>1e-9);
+  document.getElementById("p1work").innerHTML=`<b>X${i+1}</b> (${L[i]}) = `+terms.map(([v,xv])=>fp(v,3)+"·"+fp(xv,2)).join(" + ")+"<br>= "+terms.map(([v,xv])=>fp(v*xv,2)).join(" + ")+` = <b>${fmt(X[i])}</b>`;
+  const D=R.map(r=>dot(r,r));
+  document.getElementById("p1read").innerHTML=`<dt>X = Tx</dt><dd>(${X.map(v=>fmt(v)).join(", ")})</dd><dt>non-zero</dt><dd>${nz(X,R)} of 8</dd><dt>row lengths²</dt><dd>${D.map(v=>fmt(v,1)).join(", ")} → x = Tᵀ D⁻¹ X <span class="tag">added</span></dd>`;
+  let off=0;for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)off=Math.max(off,Math.abs(dot(R[a],R[b])));
+  document.getElementById("p1orth").textContent=`Largest dot product between two different rows: ${fmt(off,6)} → the rows are orthogonal (sl.37, 44, 47).`;
+}
+
+/* ============ PANEL 2 ============ */
+const ids2=["dc","A1","p1","h","A2","p2"],S2={};ids2.forEach(k=>{S2[k]=document.getElementById("s2"+k);S2[k].oninput=draw2;});
+const c2=document.getElementById("c2");
+function draw2(){
+  const dc=+S2.dc.value,A1=+S2.A1.value,p1=+S2.p1.value*Math.PI/180,h=+S2.h.value,A2=+S2.A2.value,p2=+S2.p2.value*Math.PI/180;
+  document.getElementById("o2dc").textContent=fmt(dc);document.getElementById("o2A1").textContent=fmt(A1);document.getElementById("o2A2").textContent=fmt(A2);
+  document.getElementById("o2p1").textContent=S2.p1.value+"°";document.getElementById("o2p2").textContent=S2.p2.value+"°";document.getElementById("o2h").textContent=h;
+  const f=t=>dc+A1*Math.cos(TAU*t/8+p1)+A2*Math.cos(TAU*h*t/8+p2);
+  const x=[...Array(8).keys()].map(f);
+  {const {g,w,h:H}=setup(c2);const pad=14,ymax=Math.max(4,...x.map(Math.abs),Math.abs(dc)+A1+A2),sc=(H/2-pad)/ymax,mid=H/2,X=t=>pad+t/8*(w-2*pad);
+   hline(g,0,w,mid,css("--muted"));
+   const curve=(fn,col,lw,dash)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();for(let i=0;i<=400;i++){const t=i/400*8;i?g.lineTo(X(t),mid-fn(t)*sc):g.moveTo(X(t),mid-fn(t)*sc);}g.stroke();g.setLineDash([]);};
+   curve(t=>A1*Math.cos(TAU*t/8+p1),css("--grid"),1.2);curve(t=>A2*Math.cos(TAU*h*t/8+p2),css("--grid"),1.2);
+   if(h>4){const ha=8-h;curve(t=>dc+A1*Math.cos(TAU*t/8+p1)+A2*Math.cos(TAU*ha*t/8-p2),css("--out"),1.6,[5,4]);}
+   curve(f,css("--in"),2);
+   g.fillStyle=css("--in");x.forEach((v,k)=>{g.beginPath();g.arc(X(k),mid-v*sc,5,0,TAU);g.fill();});
+   g.fillStyle=css("--muted");g.font="11px "+css("--f-mono");for(let k=0;k<8;k++)g.fillText("k="+k,X(k)-10,H-3);}
+  const {R,L}=realDFT(8),Xr=R.map(r=>dot(r,x));
+  const rows=[["dc",0,null],["1st",1,2],["2nd",3,4],["3rd",5,6],["4th",7,null]];
+  let t=`<tr><th>harm.</th><th>X_cos</th><th>X_sin</th><th>a</th><th>b</th><th>A</th><th>φ</th></tr>`;
+  rows.forEach(([nm,ic,is])=>{const xc=Xr[ic],xs=is==null?0:Xr[is];const edge=is==null;const a=edge?xc/8:2*xc/8,b=edge?0:2*xs/8,A=Math.hypot(a,b),ph=Math.atan2(-b,a)*180/Math.PI;
+    t+=`<tr><td>${nm}</td><td>${fmt(xc)}</td><td>${is==null?"—":fmt(xs)}</td><td>${fmt(a)}</td><td>${is==null?"—":fmt(b)}</td><td>${fmt(A)}</td><td>${A<1e-9?"—":fmt(ph,0)+"°"}</td></tr>`;});
+  document.getElementById("t2").innerHTML=t;
+  const cx=[...Array(8).keys()].map(p=>{let re=0,im=0;x.forEach((v,n)=>{re+=v*Math.cos(TAU*n*p/8);im-=v*Math.sin(TAU*n*p/8);});return[re,im];});
+  document.getElementById("r2").innerHTML=`<dt>real X = Tx</dt><dd>(${Xr.map(v=>fmt(v)).join(", ")})</dd><dt>complex X[p]</dt><dd>${cx.map(([re,im],p)=>`p=${p}: ${fmt(re)} ${im<-5e-10?"−":"+"} ${fmt(Math.abs(im))}j`).join("<br>")}</dd><dt>|X[1]|·2/N</dt><dd>${fmt(Math.hypot(...cx[1])*2/8)} = A₁ (dc row: ÷N, not 2/N)</dd>`;
+}
+
+/* ============ PANEL 3 ============ */
+const N3=32,P3={sig:"wave",T:"dft"};
+const P3S={wave:"smooth wave",pulses:"two pulses",cosf:"cosine, f cycles",ramp:"ramp"};
+buttons(document.getElementById("p3S"),Object.entries(P3S),P3.sig,k=>{P3.sig=k;draw3();});
+buttons(document.getElementById("p3T"),Object.entries(TR).map(([k,v])=>[k,v[0]]),P3.T,k=>{P3.T=k;draw3();});
+["k","f","sh"].forEach(k=>document.getElementById("s3"+k).oninput=draw3);
+const BASES32={};Object.keys(TR).forEach(k=>BASES32[k]=TR[k][1](N3));
+function sig3(){const n=[...Array(N3).keys()],f=+document.getElementById("s3f").value,sh=+document.getElementById("s3sh").value;
+  switch(P3.sig){case"wave":return n.map(k=>1+4*Math.cos(TAU*k/N3+Math.PI/4)+2*Math.cos(TAU*3*k/N3+Math.PI/3));
+    case"pulses":return n.map(k=>{const m=(k-sh+N3)%N3;return (m>=4&&m<12)||(m>=16&&m<28)?4:0;});
+    case"cosf":return n.map(k=>3*Math.cos(TAU*f*k/N3));
+    case"ramp":return n.map(k=>(k-15.5)/4);}}
+function compress(R,x,k){const nrm=R.map(r=>Math.sqrt(dot(r,r))),c=R.map((r,i)=>dot(r,x)/nrm[i]);
+  const order=c.map((v,i)=>i).sort((a,b)=>Math.abs(c[b])-Math.abs(c[a])),keep=new Set(order.slice(0,k));
+  const E=c.reduce((s,v)=>s+v*v,0)||1;let lost=0;c.forEach((v,i)=>{if(!keep.has(i))lost+=v*v;});
+  const xr=Array(x.length).fill(0);keep.forEach(i=>R[i].forEach((v,n)=>xr[n]+=c[i]/nrm[i]*v));
+  let need=R.length,acc=0;for(let j=0;j<order.length;j++){acc+=c[order[j]]**2;if(E-acc<=0.01*E+1e-12){need=j+1;break;}}
+  return{c,order,keep,lost:lost/E*100,xr,E,need};}
+function draw3(){
+  const k=+document.getElementById("s3k").value;document.getElementById("o3k").textContent=k;
+  document.getElementById("o3f").textContent=fmt(+document.getElementById("s3f").value);document.getElementById("o3sh").textContent=document.getElementById("s3sh").value;
+  document.getElementById("s3f").disabled=P3.sig!=="cosf";document.getElementById("s3sh").disabled=P3.sig!=="pulses";
+  const x=sig3(),res=compress(BASES32[P3.T].R,x,k);
+  {const {g,w,h}=setup(document.getElementById("c3x"));const pad=12,ymax=Math.max(1,...x.map(Math.abs),...res.xr.map(Math.abs)),sc=(h/2-pad)/ymax,mid=h/2,dx=w/N3;
+   hline(g,0,w,mid,css("--muted"));stems(g,x,0,w,0,mid,sc,css("--in"),3,1.5);
+   g.strokeStyle=css("--out");g.lineWidth=2;g.beginPath();res.xr.forEach((v,i)=>{const X=dx*(i+.5),Y=mid-v*sc;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();}
+  {const {g,w,h}=setup(document.getElementById("c3c"));const bw=w/N3,sh=res.order.map(i=>res.c[i]**2/res.E);
+   const col=css("--sig");sh.forEach((s,j)=>{g.globalAlpha=j<k?1:.25;g.fillStyle=col;const bh=s*(h-14);g.fillRect(j*bw+1,h-bh,bw-2,bh);});g.globalAlpha=1;
+   g.fillStyle=css("--muted");g.font="10px "+css("--f-mono");g.fillText("largest share "+fmt(sh[0]*100,1)+" %",4,11);}
+  let t=`<tr><th>transform</th><th>energy lost at k=${k}</th><th>k for &lt;1 % loss</th></tr>`;
+  Object.entries(TR).forEach(([key,[nm]])=>{const r=key===P3.T?res:compress(BASES32[key].R,x,k);t+=`<tr class="${key===P3.T?"sel":""}"><td>${nm}</td><td>${fmt(r.lost,2)} %</td><td>${r.need}</td></tr>`;});
+  document.getElementById("t3").innerHTML=t;
+}
+
+/* ============ PANEL 4 ============ */
+const P4={x:null,sig:"step"};
+const stepAt=e=>[...Array(8).keys()].map(k=>k>=e?4:0);
+const P4S={step:"step",pulse:"pulse",sl13:"sl.13 signal",custom:"drag your own"};
+P4.x=stepAt(4);
+buttons(document.getElementById("p4S"),Object.entries(P4S),"step",k=>{P4.sig=k;if(k==="step")P4.x=stepAt(+document.getElementById("s4e").value);if(k==="pulse")P4.x=[0,0,4,4,4,4,0,0];if(k==="sl13")P4.x=sl13.map(v=>Math.round(v*4)/4);draw4();});
+document.getElementById("s4e").oninput=()=>{P4.sig="step";[...document.getElementById("p4S").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k==="step"));P4.x=stepAt(+document.getElementById("s4e").value);draw4();};
+document.getElementById("k4wh").onchange=draw4;
+const c4x=document.getElementById("c4x");
+draggable(c4x,()=>P4.x,(i,v)=>{P4.x[i]=v;draw4();},6);
+function sd(v){const s=[],d=[];for(let i=0;i<v.length;i+=2){s.push(v[i]+v[i+1]);d.push(v[i]-v[i+1]);}return[s,d];}
+function draw4(){
+  document.getElementById("o4e").textContent=document.getElementById("s4e").value;
+  const x=P4.x,WH=document.getElementById("k4wh").checked;
+  {const {g,w,h}=setup(c4x);const pad=12,sc=(h/2-pad)/6,mid=h/2;hline(g,0,w,mid,css("--muted"));stems(g,x,0,w,0,mid,sc,css("--in"),5,2);
+   g.fillStyle=css("--muted");g.font="11px "+css("--f-mono");x.forEach((v,i)=>g.fillText(i,(i+.5)*w/8-3,h-2));}
+  // levels: list of segments {name, vals, kind}
+  let segs=[{nm:"x",v:x.slice(),k:"s"}];const levels=[["input",segs]];
+  for(let L=1;L<=3;L++){const nx=[];segs.forEach(sg=>{
+      if(sg.k==="s"||(WH&&sg.v.length>1)){const[s,d]=sd(sg.v);const base=sg.nm==="x"?"":sg.nm;
+        if(WH){nx.push({nm:(base?base+"·":"")+"s",v:s,k:sg.k==="s"?"s":"d"});nx.push({nm:(base?base+"·":"")+"d",v:d,k:"d"});}
+        else{nx.push({nm:"s"+L,v:s,k:"s"});nx.push({nm:"d"+L,v:d,k:"d"});}}
+      else nx.push(sg);});
+    segs=nx;levels.push(["step "+L,segs]);}
+  const box=document.getElementById("casc");box.innerHTML="";
+  levels.forEach(([lab,sg])=>{const lv=document.createElement("div");lv.className="lvl";lv.innerHTML=`<span class="lab">${lab}</span>`;const cells=document.createElement("div");cells.className="cells";
+    sg.forEach(s=>{const e=document.createElement("div");e.className="seg";e.innerHTML=`<div class="vs">${s.v.map(v=>`<span class="cell ${s.k} ${s.k==="d"?(Math.abs(v)>1e-9?"nz":"z"):""}">${fmt(v,2).replace(/\.00$/,"")}</span>`).join("")}</div><span class="nm">${s.nm}</span>`;cells.appendChild(e);});
+    lv.appendChild(cells);box.appendChild(lv);});
+  const final=levels[3][1].flatMap(s=>s.v),dftX=realDFT(8).R.map(r=>dot(r,x));
+  document.getElementById("r4").innerHTML=`<dt>${WH?"WH":"Haar"} output</dt><dd>(${final.map(v=>fmt(v,2).replace(/\.00$/,"")).join(", ")})${WH?"":" = T x in sl.57's row order"}</dd><dt>non-zero</dt><dd>${final.filter(v=>Math.abs(v)>1e-9).length} of 8 &nbsp;(real DFT of the same x: ${dftX.filter(v=>Math.abs(v)>1e-9).length} of 8)</dd>${WH?`<dt>order</dt><dd>same rows as sl.62's T, listed in a different order <span class="tag">added</span></dd>`:""}`;
+}
+
+function all(){draw0();draw1();draw2();draw3();draw4();}
+all();
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(all,80);});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",all);
+</script>

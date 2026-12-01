@@ -1,6 +1,6 @@
 # EEEE4138 progress
 
-Plan: learn each topic, then do the CW slice it unlocks. T1+T2 → T3 → T4 → **CW Task 1** → T5 → **CW Task 2** → **CW Task 3** → T6.
+Plan: learn each topic, then do the CW slice it unlocks. T1+T2 → T3 → T4 → **CW Task 1** → T5 → **CW Task 2** → **CW Task 3** → T6 + T7.
 CW1 is due **2026-12-20 23:59** (40%). The exam is 60%, 2 h, all topics (T1 P1 sl.6).
 
 | Topic | Files | Understanding | Worked steps |
@@ -10,7 +10,7 @@ CW1 is due **2026-12-20 23:59** (40%). The exam is 60%, 2 h, all topics (T1 P1 s
 | T3 kinematics/dynamics | `T3_dynamics_lab.html` + `T3_dynamics.md` | ✓ enough (2026-11-28): panel 2 landed; panel 3 tumble skipped (student's call). Keep: ω̇ line, Tut 2 Q3 plug-in, coupling dropped near hover (T5-II sl.8) | ☐ |
 | T4 forces/moments | `T4_forces_lab.html` + `T4_forces.md` | probe done (2026-11-28): gap = thrust-position → roll/pitch vs spin → yaw; why invert A. Lab built; predicts ✓ → **understood enough** | ☐ |
 | T5 flight control I/II | `T5_control_lab.html` + `T5_control.md` | built (2026-11-28). Read and ask. Started before CW Task 1, which is still open | ☐ |
-| T6 trajectories | — | later | — |
+| T6 trajectories + T7 sensors (joined) | `T6_T7_lab.html` + `T6_T7.md` | built (2026-12-01), no probe (student's call). Tut 6 (= T6-I) + **Tut 7 (= T6-II, not Sensors)** worked in. Read and ask | ☐ |
 
 ## What to watch in T2
 - Order: R_vᵇ = Rx(φ)Ry(θ)Rz(ψ), rightmost first. Yaw-then-pitch ≠ pitch-then-yaw (lab panel 1).

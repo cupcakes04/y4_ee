@@ -92,6 +92,7 @@ That last step is where Section A comes back: the best rotation is the eigenvect
 | B2 | data, vectors, transformations: rows of R (or B) = basis vectors, coefficient Xᵢ = Bᵢ·x, rebuild with Bᵀ, keep M of N for compression | A3's d = Xᵀb (with rows instead of columns), A1's RᵀR = I, A4's truncation |
 | B3 | Gram–Schmidt: u₂ = v₂ − αu₁, α = u₁·v₂ / u₁·u₁; QR via Gram–Schmidt (Q = the u's, R = QᵀA) | A2's QR, a third route after Givens and Householder |
 | B4 | PCA: rows of A = eigenvectors of S, Y = AX, S_y = A S_x Aᵀ = diag(λ); MATLAB `pca` / `cov` / `eig`; whitening; scree threshold | B1 Part 3 again (same 5 points, same 41.5°) + B2 compression; A3's X K Xᵀ |
+| B5 | fixed-basis transforms: X = Tx with T's rows = sampled cos/sin (real DFT), cas (Hartley), half-cycle cosines (DCT-II), sums/differences (Haar, Walsh–Hadamard); amplitude/phase; aliasing, leakage; wavelets = localised rows | B2's X = Bx with a fixed B instead of PCA's data-driven one; rows orthogonal but not unit, so x = Tᵀ D⁻¹ X |
 
 B2 and B3 are really one lecture (25 + 22 slides). B2 says *what* an orthonormal basis does for data, and B3 says *how to build one*.
 
@@ -105,6 +106,7 @@ B2 and B3 are really one lecture (25 + 22 slides). B2 says *what* an orthonormal
 | B2 | basis vectors, transform coefficients, rebuild, compression | probe 2026-11-24: ✓ coefficient = reading in the rotated frame; ✓ B ↔ A3's X, Bᵀ = B⁻¹ (gap: thought basis vectors must be eigenvectors); ½ merged rotate (free) with drop (lossy); ✗ meaning of Bᵢ·x ("correlation" = dot product, a terminology gap) | [`B23_basis_gs.md`](B23_basis_gs.md) Parts 1–3, **to do** | `B23_basis_lab.html` panels 1–2, **to do** |
 | B3 | Gram–Schmidt (2D and 3D), QR via Gram–Schmidt, practical Q1 (CDMA) | ½ αu₁ = the shadow/perpendicular ✓, but thought ⟂ comes "like eigen" (it comes from the construction); ✗ CDMA leak | B23_basis_gs.md Parts 4–6, **to do** | lab panels 3–5 (4 = 3D GS, 5 = CDMA), **to do** |
 | B4 | PCA: cov (N−1), MATLAB outputs, S_y = A S_x Aᵀ, whitening, scree, 3D | probe 2026-11-24: ✓ 5/4 scales λ only, share unchanged; ✓ coeff = axes; ½ score (per point, not per PC); ✗ latent (= λ); ½ eig column (right column; reason: ascending order + sign flip); ✗ S_x vs S_y (thought S_x was diagonal); ✗ whitening step 4 (÷√λ), merged z-score with decorrelation; ✓ keep PC2 (99.5 %) | [`B4_pca.md`](B4_pca.md) Parts 1–7 + E1–E4 (invented), **to do** | `B4_pca_lab.html` panels 1–2, **to do** |
+| B5 | real DFT (8-pt T, X = Tx, a/b → A, φ, complex link), aliasing, Hartley, DCT-II, leakage, Haar, wavelets/filters, Walsh–Hadamard, PCA storage | no probe (student, 2026-12-01: content first) | [`B5_transforms.md`](B5_transforms.md) Parts 1–11 (8–10 invented numbers), **to do** | `B5_transforms_lab.html` panels 1–4, **to do** |
 
 ### What clicked for B2/B3 (2026-11-24)
 - B's rows are the new axes (B₁, B₂). X₁ and X₂ are x's **coordinates** along them: the shadows, like A3's d. They are **not** eigenvalues.
@@ -123,6 +125,21 @@ B2 and B3 are really one lecture (25 + 22 slides). B2 says *what* an orthonormal
 - B3 sl.10–12: α = 19/29 = 0.6552 and u₂ = (−2.276, 5.690), with u₁·u₂ = 0 ✓. sl.16–21: α₁₂ = 2, α₁₃ = 4, α₂₃ = 6, R = [1 2 4; 0 3 6; 0 0 5] ✓.
 - Practical Q1 (CDMA): c₁·c₂ = 2, so the codes are not orthogonal. With the plain correlator, z₁ = −1/2, which decodes A's +1 as **−1 (wrong)**, and z₂ = −5/2, which decodes B correctly as −1. Gram–Schmidt gives α = 1/2, u₂ = (½, ½, ½, −3/2) and |u₂|² = 3, so R = [2 1; 0 √3] and Qᵀr = (−1, −3√3). Back-substituting gives s = (1, −3), which is **both bits exactly**.
 - Rendered slides checked: no typos. One note: B3 sl.17 defines QR for a square m×m A with QQᵀ = I. In the practical, C is 4×2 (tall), so QᵀQ = I but QQᵀ ≠ I (the same economy form as A4).
+
+### B5 facts checked (numpy, 2026-12-01)
+- sl.13–14 signal = 1 + 4cos(2πk/8 + π/4) + 2cos(2π·3k/8 + π/3); x matches sl.14 ✓.
+- sl.35 X = Tx = (8, 11.3137, −11.3137, 0, 0, 4, −6.9282, 0) ✓; `fft` matches sl.36 ✓ (X[h] = X_cos − jX_sin).
+- sl.17–18: A = 1, 4, 2 and φ = π/4, π/3 ✓ via a = 2X_cos/N, b = 2X_sin/N, φ = tan⁻¹(−b/a).
+- T Tᵀ = diag(8, 4, 4, 4, 4, 4, 4, 8): orthogonal rows, not unit length. Inverse x = Tᵀ D⁻¹ X (added).
+- sl.44 4-pt Hartley ✓ (same rows as sl.62's Walsh–Hadamard, different order). sl.47 DCT-II(3), (4) ✓, rows orthogonal.
+- Haar 4-pt T (sl.55–56) ✓; 8-pt rows from sl.57's picture; T Tᵀ = diag(8, 8, 4, 4, 2, 2, 2, 2).
+- No practical or example sheet for B5 in the repo (sl.33 cites "Ex Sheet Qu 10"; sl.57 "Example sheet"). Ask the student for it.
+
+**Slide issues (flag only; your call on each):**
+| Slide | Slide says | Note |
+|---|---|---|
+| sl.31, 32, 35 | B7 (sin 3rd) = [0 0.707 −1 0.707 0 −0.707 **−1** −0.707] | k = 6 entry should be **+1** (sin(18π/4) = sin(π/2)). The slide's X7 = −6.93 only comes out with +1; with −1 it'd be −11.12 and the row isn't orthogonal |
+| sl.11 | 2 PCs: "48 + 64 = 112" | 2 PCs × 16 samples = 32, so 32 + 64 = **96**. The 48 is the 3-PC basis count |
 
 ### B4 facts checked (numpy, 2026-11-24)
 - No practical for B4 exists in `drills/`. The slides mention PCA Tutorials #1 and #2 on Moodle, but they aren't in the repo.

@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>T6 T7 Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f6f7; --panel:#ffffff; --ink:#18222b; --muted:#5b6872; --rule:#d9e1e5; --grid:#e8eef1;
+  --t6:#0f766e; --t7:#c2570c; --plant:#2563eb; --map:#5b6872; --ref:#7b8790; --ok:#1d8a3a; --warn:#b42318; --sig:#6b4fc8;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --panel:#182027; --ink:#e4ecf0; --muted:#93a3ad; --rule:#2a353e; --grid:#1f2930;
+  --t6:#2dd4bf; --t7:#f39a52; --plant:#6ea8ff; --map:#93a3ad; --ref:#93a3ad; --ok:#4cc46c; --warn:#ff7b6b; --sig:#a993f5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --panel:#182027; --ink:#e4ecf0; --muted:#93a3ad; --rule:#2a353e; --grid:#1f2930;
+  --t6:#2dd4bf; --t7:#f39a52; --plant:#6ea8ff; --map:#93a3ad; --ref:#93a3ad; --ok:#4cc46c; --warn:#ff7b6b; --sig:#a993f5; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;padding:24px 16px 48px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--f-display);font-weight:600;font-size:1.7rem;margin:0}
+h2{font-family:var(--f-display);font-weight:600;font-size:1.2rem;margin:0 0 4px}
+h3{font-family:var(--f-display);font-weight:600;font-size:.95rem;margin:0 0 6px}
+.part{font-family:var(--f-display);font-size:1.35rem;margin:8px 0 -6px;padding-left:10px;border-left:5px solid var(--c)}
+.lede{color:var(--muted);max-width:84ch;margin:4px 0 0}
+.src{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);margin:4px 0 0}
+.bar,.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
+.panel>header,.full{grid-column:1/-1}
+@media (max-width:820px){.panel{grid-template-columns:minmax(0,1fr)}}
+.dia{overflow-x:auto;background:var(--bg);border-radius:8px}
+.dia svg{display:block;width:100%;min-width:760px;height:auto}
+.plot{position:relative;width:100%;aspect-ratio:2.4}.plot.sq{aspect-ratio:1;max-width:420px}
+canvas{width:100%;height:100%;display:block;border-radius:6px;background:var(--bg)}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sliders{display:grid;grid-template-columns:auto minmax(90px,1fr) 9ch;gap:4px 10px;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.sliders output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sig)}
+input[type=number]{font:inherit;font-family:var(--f-mono);font-size:.8rem;width:100%;padding:2px 4px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+input[type=number]:disabled{opacity:.45}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px 10px;font-family:var(--f-mono);font-size:.78rem}
+.nums label{display:flex;flex-direction:column;color:var(--muted)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:.82rem;padding:5px 10px;border-radius:5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--sig);color:#fff;border-color:var(--sig)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.lbl{font-size:.8rem;color:var(--muted);margin-right:4px}
+.chk{font-size:.85rem;display:flex;gap:6px;align-items:center}
+.note{font-size:.88rem;color:var(--muted);max-width:86ch;margin:0}
+.note b{color:var(--ink);font-weight:600}
+.cap{font-size:.8rem;color:var(--muted);margin:0}
+.tag{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);border:1px dashed var(--rule);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.work{font-family:var(--f-mono);font-size:.8rem;font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:var(--bg);padding:8px 10px;border-radius:6px}
+.answer{border-left:3px solid var(--ok);padding:8px 12px;background:var(--bg);border-radius:0 6px 6px 0;font-size:.88rem}
+.answer ol{margin:4px 0 0;padding-left:20px}.answer li{margin:2px 0}
+.predict{border-left:3px solid var(--sig);padding:6px 10px;font-size:.9rem;background:var(--bg);border-radius:0 6px 6px 0}
+.predict summary{cursor:pointer;color:var(--sig);font-size:.85rem;margin-top:4px}
+.words{font-size:.9rem;background:var(--bg);border-radius:6px;padding:8px 10px}
+.good{color:var(--ok);font-weight:500}.bad{color:var(--warn);font-weight:500}
+table{border-collapse:collapse;font-size:.84rem;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:4px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--f-display);font-weight:600;color:var(--muted);font-size:.8rem}
+td code{color:var(--ink)}
+tr.hot td{background:color-mix(in srgb,var(--t7) 10%,transparent)}
+.tw{overflow-x:auto}
+.ladder{display:grid;grid-template-columns:auto repeat(7,auto);gap:4px 10px;align-items:center;font-family:var(--f-mono);font-size:.9rem;justify-content:start;overflow-x:auto}
+.ladder .q{font-weight:600;font-size:1rem}
+.ladder .a6{color:var(--t6)}.ladder .a7{color:var(--t7)}
+code{font-family:var(--f-mono);font-size:.88em}
+[hidden]{display:none!important}
+.blk{cursor:pointer}.blk rect{fill:var(--panel);stroke-width:1.6}
+.blk .t{font:600 13px var(--f-display);fill:var(--ink)}.blk .e{font:11px var(--f-mono);fill:var(--muted)}
+.blk:hover rect{stroke-width:2.8}
+.wl{fill:none;stroke:var(--muted);stroke-width:1.4}
+.wn{font:500 11px var(--f-mono);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#test{font-family:var(--f-mono);font-size:.8rem;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>T6 + T7 lab: what goes into the loop, what comes back out</h1>
+    <p class="lede">T6 makes the <b>reference</b> the controller chases (x_d, v_d, a_d). T7 is about the <b>measurements</b> on the feedback wire. They sit at the two ends of the T5 loop and use the same derivative ladder x ⇄ v ⇄ a ⇄ j, run in opposite directions. Click a coloured block to jump to its part.</p>
+    <p class="src">Source: EEEE4138 Topic 6 Trajectory Generation I and II, Topic 7 Sensors, Tutorial 6 (= T6-I) and Tutorial 7 (= T6-II, <b>not</b> T7) solutions. The slides have no printed numbers, so p = PDF page. No tutorial covers T7 Sensors yet. Not from these: <span class="tag">added</span>.</p>
+  </header>
+
+  <section class="bar" aria-label="Where T6 and T7 sit">
+    <h3>Where they sit (T6-II p25 loop, with the T7 feedback side drawn in)</h3>
+    <div class="dia"><svg viewBox="0 0 1000 200" role="img" aria-label="loop: reference generator, controller, allocation, aircraft, sensors, estimation">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+      <g class="blk" data-go="partA"><rect x="10" y="22" width="160" height="54" rx="6" stroke="var(--t6)" stroke-width="2.4"/><text class="t" x="90" y="45" text-anchor="middle">Reference generator</text><text class="e" x="90" y="63" text-anchor="middle">T6 · x₀ + Δx·S(s)</text></g>
+      <path class="wl" d="M170,49 H238" marker-end="url(#ah)"/><text class="wn" x="204" y="40" text-anchor="middle">x_d v_d a_d</text>
+      <circle cx="252" cy="49" r="13" fill="var(--panel)" stroke="var(--ink)"/><text x="252" y="54" text-anchor="middle" style="font:600 12px var(--f-mono);fill:var(--ink)">Σ</text>
+      <path class="wl" d="M265,49 H298" marker-end="url(#ah)"/><text class="wn" x="281" y="40" text-anchor="middle">e ė</text>
+      <g class="blk" data-go="pA4"><rect x="300" y="22" width="150" height="54" rx="6" stroke="var(--map)"/><text class="t" x="375" y="45" text-anchor="middle">PD + feedforward</text><text class="e" x="375" y="63" text-anchor="middle">T5 / T6-II p26</text></g>
+      <path class="wl" d="M450,49 H508" marker-end="url(#ah)"/><text class="wn" x="479" y="40" text-anchor="middle">u → T, M</text>
+      <g><rect x="510" y="22" width="130" height="54" rx="6" fill="var(--panel)" stroke="var(--map)" stroke-width="1.6"/><text class="t" x="575" y="45" text-anchor="middle" style="font:600 13px var(--f-display);fill:var(--ink)">Allocation</text><text x="575" y="63" text-anchor="middle" style="font:11px var(--f-mono);fill:var(--muted)">T4</text></g>
+      <path class="wl" d="M640,49 H698" marker-end="url(#ah)"/><text class="wn" x="669" y="40" text-anchor="middle">rotors</text>
+      <g><rect x="700" y="22" width="130" height="54" rx="6" fill="var(--panel)" stroke="var(--plant)" stroke-width="1.6"/><text x="765" y="45" text-anchor="middle" style="font:600 13px var(--f-display);fill:var(--ink)">Aircraft</text><text x="765" y="63" text-anchor="middle" style="font:11px var(--f-mono);fill:var(--muted)">T3 (true states)</text></g>
+      <path class="wl" d="M830,49 H900 V150 H762" marker-end="url(#ah)"/><text class="wn" x="895" y="100" text-anchor="end">true x, v, a, θ, q</text>
+      <g class="blk" data-go="partB"><rect x="600" y="124" width="160" height="54" rx="6" stroke="var(--t7)" stroke-width="2.4"/><text class="t" x="680" y="147" text-anchor="middle">Sensors</text><text class="e" x="680" y="165" text-anchor="middle">T7 · y = kx + b + n</text></g>
+      <path class="wl" d="M600,151 H492" marker-end="url(#ah)"/><text class="wn" x="546" y="142" text-anchor="middle">y (measured)</text>
+      <g><rect x="340" y="124" width="150" height="54" rx="6" fill="var(--panel)" stroke="var(--map)" stroke-width="1.4" stroke-dasharray="5 4"/><text x="415" y="147" text-anchor="middle" style="font:600 13px var(--f-display);fill:var(--ink)">Estimation</text><text x="415" y="165" text-anchor="middle" style="font:11px var(--f-mono);fill:var(--muted)">"later" (T7 p2)</text></g>
+      <path class="wl" d="M340,151 H252 V64" marker-end="url(#ah)"/><text class="wn" x="296" y="142" text-anchor="middle">x̂, v̂</text>
+    </svg></div>
+    <div class="ladder" style="margin-top:10px">
+      <span></span><span class="q">x</span><span>⇄</span><span class="q">v</span><span>⇄</span><span class="q">a</span><span>⇄</span><span class="q">j</span>
+      <span class="a6">T6 →</span><span class="a6" style="grid-column:2/9">a plan x_d(t) is <b>known</b>, so differentiate it. Each step adds <b>× 1/D</b>: v = Δx S′/D, a = Δx S″/D², j = Δx S‴/D³ (longer move = gentler)</span>
+      <span class="a7">T7 ←</span><span class="a7" style="grid-column:2/9">a sensor gives a or q, so you must integrate. Each step adds <b>× t</b> to a constant bias b: v error bt, then x error ½bt² (errors grow)</span>
+    </div>
+    <p class="cap" style="margin-top:6px">Pairing T6 and T7 like this is <span class="tag">added</span>. The slides support it: T6-II p25 ("Feedback uses the estimated aircraft motion") and T7 p3 ("Estimation uses these measurements to infer the states").</p>
+  </section>
+
+  <!-- ================= PART A ================= -->
+  <h2 class="part" id="partA" style="--c:var(--t6)">Part A · T6 Trajectory generation: build the reference</h2>
+
+  <section class="bar">
+    <h3>T6 terms (the names, one line each)</h3>
+    <div class="tw"><table>
+      <tr><th>Term</th><th>Symbol</th><th>What it is</th><th>Slide</th></tr>
+      <tr><td>path vs trajectory</td><td></td><td>path = where (the geometry). Trajectory = where <b>at what time</b>. Same path in 2 s or 4 s = two trajectories</td><td>I p2</td></tr>
+      <tr><td>global time / local time</td><td>t, τ = t − t₀</td><td>global clock vs a stopwatch reset at this segment's start. A segment runs τ = 0 → D</td><td>I p15, II p5</td></tr>
+      <tr><td>duration</td><td>D = t_f − t₀</td><td>length of this segment in seconds</td><td>I p15</td></tr>
+      <tr><td>normalised time</td><td>s = τ/D</td><td>fraction of the <b>time</b> used up (0 → 1). Not a distance</td><td>I p16</td></tr>
+      <tr><td>timing function</td><td>S(s) = 10s³ − 15s⁴ + 6s⁵</td><td>fraction of the <b>displacement</b> done. x = x₀ + Δx·S(s)</td><td>I p35</td></tr>
+      <tr><td>S′, S″, S‴</td><td>d/ds</td><td>shape only, <b>dimensionless</b>. They are not v, a, j until multiplied by Δx/D, Δx/D², Δx/D³</td><td>I p36–38</td></tr>
+      <tr><td>boundary conditions</td><td></td><td>endpoint values you require. Count them: 4 → cubic, 6 → quintic (n+1 coefficients for degree n)</td><td>I p13–14</td></tr>
+      <tr><td>C⁰ / C¹ / C²</td><td></td><td>at a join: x matches / x, v match / x, v, a match</td><td>II p6</td></tr>
+      <tr><td>stop vs fly-through</td><td></td><td>waypoint with v = 0 / with equal nonzero v on both sides</td><td>II p12</td></tr>
+      <tr><td>feedforward</td><td>a_d (= ẍ_d)</td><td>the planned acceleration added straight into the command, so the controller doesn't wait for an error</td><td>II p25–26</td></tr>
+    </table></div>
+  </section>
+
+  <!-- A1 -->
+  <section class="panel" id="pA1" aria-labelledby="hA1">
+    <header>
+      <h2 id="hA1">A1 · "Go 2 m in 2 s": from a straight line to the quintic, in 6 steps</h2>
+      <p class="note">T6-I tells one story: try the simplest move, see what breaks, fix it, repeat. It uses the same example all the way through, and so does this panel: the drone hovers at x = 0, must arrive at x = 2 m two seconds later, and hovers there. <b>Grey = hovering (still).</b></p>
+    </header>
+    <div class="full row" id="st_nav"><button data-st="0">1 · the job</button><button data-st="1">2 · straight line</button><button data-st="2">3 · cubic</button><button data-st="3">4 · quintic</button><button data-st="4">5 · one shape S(s)</button><button data-st="5">6 · speed: ÷D</button>
+      <button id="st_next" style="margin-left:auto">next →</button></div>
+    <div class="col">
+      <div class="words" id="st_text"></div>
+      <div class="sliders">
+        <div id="sr_t" style="display:contents"><span>t [s]</span><input type="range" id="s_t" min="0" max="1000" value="500"><output id="s_to"></output></div>
+        <div id="sr_dx" style="display:contents"><span>distance Δx [m]</span><input type="range" id="s_dx" min="-4" max="4" step="0.5" value="2"><output id="s_dxo"></output></div>
+        <div id="sr_D" style="display:contents"><span>time D [s]</span><input type="range" id="s_D" min="0.5" max="6" step="0.25" value="2"><output id="s_Do"></output></div>
+      </div>
+      <pre class="work" id="st_read"></pre>
+      <div class="predict" id="st_q"></div>
+    </div>
+    <div class="col">
+      <div class="plot" id="st_w0"><canvas id="st_c0"></canvas></div>
+      <div class="plot" id="st_w1"><canvas id="st_c1"></canvas></div>
+      <div class="plot" id="st_w2"><canvas id="st_c2"></canvas></div>
+    </div>
+    <details class="full" id="a_calc"><summary style="cursor:pointer;color:var(--sig)"><b>Calculator for tutorial questions</b> (any shape, any numbers, Tut 6 presets, D from limits). Use it after the steps.</summary>
+    <div class="panel" style="border:0;padding:12px 0 0">
+      <p class="note full">● = the value jumps where the move meets the hover. ↑ = the next quantity is then an infinite spike.</p>
+    <div class="col">
+      <div class="row"><span class="lbl">Shape:</span><button data-k="lin">linear</button><button data-k="cub">cubic</button><button data-k="qui" aria-pressed="true">quintic</button>
+        <label class="chk" style="margin-left:8px"><input type="checkbox" id="ghost"> ghost: same move with 2D</label></div>
+      <div class="nums">
+        <label>t₀ [s]<input type="number" id="a_t0" value="0" step="0.5"></label>
+        <label>x₀ [m]<input type="number" id="a_x0" value="0" step="0.5"></label>
+        <label>x_f [m]<input type="number" id="a_xf" value="2" step="0.5"></label>
+        <label>D [s]<input type="number" id="a_D" value="2" step="0.25" min="0.1"></label>
+      </div>
+      <div class="sliders"><span>t</span><input type="range" id="a_t" min="0" max="1000" value="500"><output id="a_to"></output></div>
+      <div class="row"><span class="lbl">Presets:</span>
+        <button data-pa="p17">I p17 linear</button><button data-pa="p23">I p23 cubic</button><button data-pa="p26">I p26–28 cubic</button>
+        <button data-pa="p40">I p40–41 quintic</button><button data-pa="p45">I p45–46 climb</button><button data-pa="p15">I p15–16 local time</button>
+        <button data-pa="q2">Tut 6 Q2</button><button data-pa="q3">Tut 6 Q3</button><button data-pa="q4a">Tut 6 Q4 D = 4</button><button data-pa="q4b">Q4 D = 8</button></div>
+      <pre class="work" id="a_coef"></pre>
+    </div>
+    <div class="col">
+      <pre class="work" id="a_work"></pre>
+      <div class="words" id="a_words"></div>
+    </div>
+    <div class="full g4">
+      <div class="plot"><canvas id="cAx"></canvas></div><div class="plot"><canvas id="cAv"></canvas></div>
+      <div class="plot"><canvas id="cAa"></canvas></div><div class="plot"><canvas id="cAj"></canvas></div>
+    </div>
+    <div class="full" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+      <div class="col">
+        <h3>Pick D from limits (quintic, II p19–21)</h3><p class="cap">For a 2-D/3-D straight move, L = ‖r_f − r₀‖ (Tut 7 Q2: √(3² + 4²) = 5, not 3 or 4). Report D rounded <b>up</b>.</p>
+        <div class="nums">
+          <label>L [m]<input type="number" id="b_L" value="3" step="0.5"></label>
+          <label>v_lim [m/s]<input type="number" id="b_v" value="1.5" step="0.1"></label>
+          <label>a_lim [m/s²]<input type="number" id="b_a" value="2" step="0.1"></label>
+          <label>j_lim [m/s³] (blank = none)<input type="number" id="b_j" value="" step="0.5"></label>
+        </div>
+        <div class="row"><button id="b_p21">II p21 example</button><button id="b_t7">Tut 7 Q2: (0,0) → (3,4)</button><button id="b_use">use this D in A1 →</button></div>
+      </div>
+      <pre class="work" id="b_work"></pre>
+    </div>
+    <div class="full predict"><b>Predict first:</b> (1) Tut 6 Q2 is a cubic that starts and ends at rest. Is a(0) zero? (2) Tick "ghost 2D". At the same s, by what factor does v drop, and a, and j? (3) On the climb preset, which sign is ż at the midpoint, and which way is that?
+      <details><summary>check</summary>(1) No. a(0) = 2c₂ = 6 m/s². The cubic only fixes x and v, so a jumps from 0 (hold) to 6: the red ● on the a plot (I p24 "Endpoint acceleration was not constrained"). (2) ÷2, ÷4, ÷8: one 1/D per derivative (I p37). (3) ż = (Δz/D)S′ = (−3/3)(1.875) = −1.875 m/s. z is down, so negative = <b>climbing</b> (I p45–46).</details></div>
+    <div class="full answer"><b>Answer shape (I p35–41, Tut 6 Q3–Q4):</b>
+      <ol>
+        <li>Count the conditions → degree (4 → cubic, 6 → quintic). Write them: x(0) = x₀, v(0) = 0, (a(0) = 0), x(D) = x_f, …</li>
+        <li>Δx = x_f − x₀ (keep its sign: z down, so a climb has Δz &lt; 0).</li>
+        <li>Coefficients: cubic c₂ = 3Δx/D², c₃ = −2Δx/D³. Quintic c₃ = 10Δx/D³, c₄ = −15Δx/D⁴, c₅ = 6Δx/D⁵.</li>
+        <li>At a time t: τ = t − t₀, s = τ/D, then S, S′, S″ → x = x₀ + ΔxS, v = (Δx/D)S′, a = (Δx/D²)S″. Say the direction in words.</li>
+      </ol></div>
+    </div></details>
+  </section>
+
+  <!-- A2 -->
+  <section class="panel" id="pA2" aria-labelledby="hA2">
+    <header>
+      <h2 id="hA2">A2 · Waypoints: two quintics joined at B (II p4–15)</h2>
+      <p class="note">A → B → C, starting and finishing at rest. Each segment is a quintic built from its own six end values (II p13–14), so <b>you choose v and a at B</b>: the "two free choices" (II p15: 12 coefficients − 10 conditions = 2). Untick "same on both sides" to give segment 2 a different start, and watch the join drop from C² to C¹ to C⁰.</p>
+    </header>
+    <div class="col">
+      <div class="nums">
+        <label>x_A [m]<input type="number" id="w_xa" value="0" step="0.5"></label>
+        <label>x_B [m]<input type="number" id="w_xb" value="2" step="0.5"></label>
+        <label>x_C [m]<input type="number" id="w_xc" value="3.5" step="0.5"></label>
+        <label>D₁ [s]<input type="number" id="w_d1" value="2" step="0.5" min="0.2"></label>
+        <label>D₂ [s]<input type="number" id="w_d2" value="3" step="0.5" min="0.2"></label>
+      </div>
+      <div class="nums">
+        <label>v₁(D₁) [m/s]<input type="number" id="w_v1" value="0" step="0.25"></label>
+        <label>a₁(D₁) [m/s²]<input type="number" id="w_a1" value="0" step="0.25"></label>
+        <label>v₂(0) [m/s]<input type="number" id="w_v2" value="0" step="0.25"></label>
+        <label>a₂(0) [m/s²]<input type="number" id="w_a2" value="0" step="0.25"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="w_link" checked> same v, a on both sides of B</label>
+      <div class="row"><span class="lbl">Presets:</span><button data-pw="stop">II p12 stop at B</button><button data-pw="fly">fly-through C²</button>
+        <button data-pw="c0">II p7 velocity jump (C⁰)</button><button data-pw="c1">II p10 a mismatch (C¹)</button><button data-pw="c2">II p11 fixed (C²)</button><button data-pw="t7a">Tut 7 Q1 (C¹)</button><button data-pw="t7c">Tut 7 Q1c fixed</button></div>
+    </div>
+    <div class="col"><pre class="work" id="w_work"></pre><div class="words" id="w_words"></div></div>
+    <div class="full g4" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="plot"><canvas id="cWx"></canvas></div><div class="plot"><canvas id="cWv"></canvas></div><div class="plot"><canvas id="cWa"></canvas></div>
+    </div>
+    <p class="full cap">The p7/p10/p11 and Tut 7 Q1 presets copy only the <b>end values at B</b> (p10: v 2.50/2.50, a 0.50 vs 1.00. Tut 7 Q1: v 1/1, a −1 vs +0.5 → fix b₂ = −0.5 so a₂(0) = −1). The source segments are cubics; here they are quintics with the same end values, and x_C, D₂ are <span class="tag">added</span> so segment 2 has an end.</p>
+  </section>
+
+  <!-- A3 -->
+  <section class="panel" id="pA3" aria-labelledby="hA3">
+    <header>
+      <h2 id="hA3">A3 · Circle: why a constant-speed turn still needs acceleration (II p23–24)</h2>
+      <p class="note">N = R cos α, E = R sin α (top view, north up). <b>Rα̇²</b> always points <b>inward</b> (it turns the velocity). <b>Rα̈</b> is <b>tangential</b> (it speeds the aircraft up or slows it down). Velocity and acceleration arrows have separate scales; read the sizes from the numbers.</p>
+    </header>
+    <div class="col">
+      <div class="sliders">
+        <span>R [m]</span><input type="range" id="c_R" min="0.5" max="30" step="0.5" value="2"><output id="c_Ro"></output>
+        <span>α [°]</span><input type="range" id="c_al" min="0" max="360" step="1" value="0"><output id="c_alo"></output>
+        <span>α̇ [rad/s]</span><input type="range" id="c_ad" min="-1" max="1" step="0.005" value="0.5"><output id="c_ado"></output>
+        <span>α̈ [rad/s²]</span><input type="range" id="c_add" min="-0.5" max="0.5" step="0.005" value="0"><output id="c_addo"></output>
+      </div>
+      <div class="row"><span class="lbl">Presets:</span><button data-pc="p23">II p23 α = 0 <span class="tag">R, α̇ added</span></button><button data-pc="spd">speeding up</button><button data-pc="t7">Tut 7 Q3 (R 3, ω 0.4)</button><button data-pc="lab4">Lab 4 Case A peak <span class="tag">AI-derived</span></button>
+      <div class="nums" style="margin-top:6px"><label>inward limit a_lim [m/s²]<input type="number" id="c_lim" value="0.3" step="0.05"></label></div></div>
+      <pre class="work" id="c_work"></pre>
+    </div>
+    <div class="col"><div class="plot sq"><canvas id="cC"></canvas></div></div>
+  </section>
+
+  <!-- A4 -->
+  <section class="panel" id="pA4" aria-labelledby="hA4">
+    <header>
+      <h2 id="hA4">A4 · The reference enters the loop: feedforward + PD (II p25–28)</h2>
+      <p class="note">This tracks the move set in <b>A1's calculator</b> (default: quintic 0 → 2 m in 2 s), with the ideal plant ẍ = u (T5's 1/s²). u = <b>a_d</b> + k_p(x_d − x) + k_d(<b>v_d</b> − ẋ). Switch the bold terms off to see what each one buys. The "actuator lag τ" is a first-order delay on u <span class="tag">added</span>: it stands in for the motor lag on II p29.</p>
+    </header>
+    <div class="col">
+      <div class="row"><span class="lbl">Law:</span><button data-tm="0">PD on x only (Lab 3 style, ė = −ẋ)</button><button data-tm="1">+ v_d</button><button data-tm="2" aria-pressed="true">+ v_d + a_d (II p26)</button></div>
+      <div class="sliders">
+        <span>ωn [rad/s]</span><input type="range" id="k_wn" min="0.5" max="10" step="0.1" value="4"><output id="k_wno"></output>
+        <span>ζ</span><input type="range" id="k_z" min="0.3" max="1.5" step="0.05" value="0.75"><output id="k_zo"></output>
+        <span>lag τ [s]</span><input type="range" id="k_tau" min="0" max="0.3" step="0.005" value="0"><output id="k_tauo"></output>
+        <span>start error e₀ [m]</span><input type="range" id="k_e0" min="-1" max="1" step="0.05" value="0"><output id="k_e0o"></output>
+      </div>
+      <pre class="work" id="k_work"></pre>
+    </div>
+    <div class="col">
+      <h3>One instant (II p27–28, Tut 7 Q4)</h3>
+      <div class="row"><button data-pi="p27">II p27</button><button data-pi="t7">Tut 7 Q4</button></div>
+      <div class="nums">
+        <label>z_d<input type="number" id="i_zd" value="-2" step="0.1"></label><label>ż_d<input type="number" id="i_vd" value="-0.3" step="0.1"></label><label>z̈_d<input type="number" id="i_ad" value="-0.6" step="0.1"></label>
+        <label>z<input type="number" id="i_z" value="-1.9" step="0.1"></label><label>ż<input type="number" id="i_v" value="-0.2" step="0.1"></label>
+        <label>k_p<input type="number" id="i_kp" value="4" step="0.5"></label><label>k_d<input type="number" id="i_kd" value="3" step="0.5"></label><label>m [kg]<input type="number" id="i_m" value="1.5" step="0.1"></label>
+      </div>
+      <pre class="work" id="i_work"></pre>
+    </div>
+    <div class="full g4" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="plot"><canvas id="cKx"></canvas></div><div class="plot"><canvas id="cKe"></canvas></div>
+    </div>
+    <div class="full predict"><b>Predict first:</b> with all three terms on and e₀ = 0, how big is the tracking error? Now set the lag to 0.1 s: does cubic or quintic (A1) track better, and why?
+      <details><summary>check</summary>With e(0) = ė(0) = 0 the error equation ë + k_d ė + k_p e = 0 (II p26) has the solution e ≡ 0: perfect tracking on the ideal plant <span class="tag">AI-derived</span>. With lag, u can't jump. The cubic's a_d jumps at both ends, so the lagged u misses it and an error appears. The quintic's a_d is continuous, so the error is smaller. A linear move needs an infinite a at the ends, so even feedforward can't supply it.</details></div>
+  </section>
+
+  <!-- ================= PART B ================= -->
+  <h2 class="part" id="partB" style="--c:var(--t7)">Part B · T7 Sensors: what comes back is a measurement, not a state</h2>
+
+  <section class="bar">
+    <h3>Measured directly vs what you actually want (T7 p3, p10, p17, p22, p25, p28, p31, p33)</h3>
+    <div class="tw"><table>
+      <tr><th>Sensor</th><th>Measures directly</th><th>Does <b>not</b> measure</th><th>Gets to a state via</th></tr>
+      <tr class="hot"><td>gyro (3 axes)</td><td>body rates <b>p, q, r</b> [rad/s]</td><td>attitude angles φ, θ, ψ</td><td>integrate (and p, q, r ≠ Euler-angle rates, T2's E matrix)</td></tr>
+      <tr class="hot"><td>accelerometer (3 axes)</td><td><b>specific force f = a − g</b>, in body axes</td><td>speed or distance. Not even a alone: it reads −9.81 on z at rest</td><td>add g back, then integrate twice (drifts: B2)</td></tr>
+      <tr><td>magnetometer</td><td>magnetic field vector in sensor axes</td><td>heading, directly</td><td>calibrate (hard/soft iron), correct for tilt, add declination</td></tr>
+      <tr><td>barometer</td><td>absolute pressure</td><td>height, or distance to the ground</td><td>model ΔP ≈ −ρgΔh</td></tr>
+      <tr><td>pitot-static</td><td>P_t − P_s (differential)</td><td>ground speed</td><td>V_air = √(2ΔP/ρ). Ground = air + wind</td></tr>
+      <tr><td>GNSS</td><td>signal travel times → pseudoranges</td><td>exact ranges (they include the clock error)</td><td>solve for x, y, z + clock (4 unknowns → ≥ 4 satellites)</td></tr>
+      <tr><td>camera / lidar / ultrasound</td><td>image features / range (time of flight)</td><td>motion or depth (camera), on its own</td><td>further processing</td></tr>
+      <tr><td>IMU vs AHRS</td><td>IMU = accelerometer + gyro (+ magnetometer) measurements</td><td></td><td>AHRS = IMU + an attitude-estimation algorithm → estimated attitude (p10)</td></tr>
+    </table></div>
+    <p class="cap" style="margin-top:6px">The highlighted rows are the two you swapped in the T1+T2 probe: gyro read as "attitude", accelerometer read as "distance/speed".</p>
+  </section>
+
+  <!-- B1 -->
+  <section class="panel" id="pB1" aria-labelledby="hB1">
+    <header>
+      <h2 id="hB1">B1 · Measurement model y = kx + b + n (T7 p5–9)</h2>
+      <p class="note">k = scale (stretches), b = bias (shifts the <b>average</b>), n = noise (the <b>spread</b>, σ). Calibration finds k and b; it can't remove n (p5). Bias = an accuracy problem, noise = a repeatability problem (p6).</p>
+    </header>
+    <div class="col">
+      <div class="sliders">
+        <span>true x</span><input type="range" id="m_x" min="-2" max="2" step="0.05" value="0"><output id="m_xo"></output>
+        <span>k (scale)</span><input type="range" id="m_k" min="0.8" max="1.2" step="0.01" value="1"><output id="m_ko"></output>
+        <span>b (bias)</span><input type="range" id="m_b" min="-0.5" max="0.8" step="0.01" value="0.4"><output id="m_bo"></output>
+        <span>σ (noise)</span><input type="range" id="m_s" min="0" max="0.4" step="0.01" value="0.1"><output id="m_so"></output>
+      </div>
+      <div class="row"><button id="m_new">new noise</button><button id="m_p6">p6 picture (true 0)</button></div>
+      <pre class="work" id="m_work"></pre>
+    </div>
+    <div class="col">
+      <div class="plot"><canvas id="cM"></canvas></div>
+      <h3>Two-point calibration (p7–8)</h3>
+      <div class="nums">
+        <label>known x₁<input type="number" id="cl_x1" value="0" step="0.1"></label><label>read y₁<input type="number" id="cl_y1" value="0.2" step="0.01"></label>
+        <label>known x₂<input type="number" id="cl_x2" value="2" step="0.1"></label><label>read y₂<input type="number" id="cl_y2" value="2.28" step="0.01"></label>
+        <label>new reading y<input type="number" id="cl_y" value="1.24" step="0.01"></label>
+      </div>
+      <pre class="work" id="cl_work"></pre>
+    </div>
+  </section>
+
+  <!-- B2 -->
+  <section class="panel" id="pB2" aria-labelledby="hB2">
+    <header>
+      <h2 id="hB2">B2 · Integrating a measurement: the bias climbs the ladder (T7 p16, p19–20)</h2>
+      <p class="note">This is T6's ladder run backwards. A constant bias b in a gives a velocity error <b>bt</b>, then a position error <b>½bt²</b>. A gyro bias gives an angle error <b>b_q t</b>. The thin wiggly line adds noise σ (a random walk <span class="tag">added</span>). Bias dominates over a long time.</p>
+    </header>
+    <div class="col">
+      <div class="row"><span class="lbl">Sensor:</span><button data-sn="acc" aria-pressed="true">accelerometer → v → x</button><button data-sn="gyr">gyro → θ</button></div>
+      <div class="sliders">
+        <span id="n_bl">bias b</span><input type="range" id="n_b" min="-1" max="1" step="0.01" value="0.1"><output id="n_bo"></output>
+        <span>noise σ</span><input type="range" id="n_s" min="0" max="1" step="0.01" value="0"><output id="n_so"></output>
+        <span>time T [s]</span><input type="range" id="n_T" min="1" max="120" step="1" value="10"><output id="n_To"></output>
+      </div>
+      <div class="row"><span class="lbl">Presets:</span><button data-pn="p16">p16 b = 0.10 m/s², 10 s</button><button data-pn="p20">p20 b = 0.5 °/s, 60 s</button><button id="n_new">new noise</button></div>
+      <pre class="work" id="n_work"></pre>
+    </div>
+    <div class="col"><div class="plot"><canvas id="cN1"></canvas></div><div class="plot" id="cN2w"><canvas id="cN2"></canvas></div></div>
+  </section>
+
+  <!-- B3 -->
+  <section class="panel" id="pB3" aria-labelledby="hB3">
+    <header>
+      <h2 id="hB3">B3 · Accelerometer: f = a − g, and using it as a tilt sensor (T7 p12–15)</h2>
+      <p class="note">Side view: north/forward to the right, <b>down is down</b> (NED). Set the true pitch θ (nose-up +) and the true acceleration a. The sensor reports f = a − g in <b>body</b> axes. The tilt estimate θ̂ = atan2(f_x, −f_z) (p15) is right only when a = 0.</p>
+    </header>
+    <div class="col">
+      <div class="sliders">
+        <span>θ [°]</span><input type="range" id="f_th" min="-45" max="45" step="1" value="0"><output id="f_tho"></output>
+        <span>a_N fwd [m/s²]</span><input type="range" id="f_aN" min="-5" max="5" step="0.05" value="0"><output id="f_aNo"></output>
+        <span>a_D down [m/s²]</span><input type="range" id="f_aD" min="-5" max="10" step="0.01" value="0"><output id="f_aDo"></output>
+      </div>
+      <div class="row"><span class="lbl">Presets:</span><button data-pf="rest">p13 rest / hover</button><button data-pf="ff">p13 free fall</button><button data-pf="p14">p14 f_z = −11.81</button><button data-pf="p15">p15 θ = 30°</button><button data-pf="fool">fwd accel fools tilt (p35 Q2)</button></div>
+      <pre class="work" id="f_work"></pre>
+    </div>
+    <div class="col"><div class="plot sq"><canvas id="cF"></canvas></div></div>
+    <div class="full predict"><b>Predict first:</b> (1) A level drone hovering steadily: what does f_z read, 0 or −9.81? (2) Free fall: f_z? (3) Level, but accelerating forward at 2 m/s²: what pitch does the accelerometer think it has, and which way?
+      <details><summary>check</summary>(1) −9.81 m/s². a = 0 but f = −g (p13). "No change in velocity does not imply zero accelerometer output." (2) 0: a = g, so f = a − g = 0. (3) f_x = +2, f_z = −9.81 → θ̂ = atan2(2, 9.81) = +11.5°, i.e. it reads <b>nose-up</b> while level. Translation looks like tilt (p15, p35–36 Q2).</details></div>
+  </section>
+
+  <!-- B4 -->
+  <section class="panel" id="pB4" aria-labelledby="hB4">
+    <header>
+      <h2 id="hB4">B4 · The rest: one formula each (T7 p26–32)</h2>
+      <p class="note">Each sensor measures something physical, and a <b>model</b> turns it into the quantity you want. Watch the signs: h is <b>up</b> here (T7 p26), unlike z in NED.</p>
+    </header>
+    <div class="col">
+      <h3>Barometer (p26–27)</h3>
+      <div class="nums"><label>ΔP [Pa]<input type="number" id="p_dP" value="-100" step="10"></label><label>ρ [kg/m³]<input type="number" id="p_rho" value="1.2" step="0.01"></label></div>
+      <pre class="work" id="p_work"></pre>
+      <h3>Pitot-static (p28–29)</h3>
+      <div class="nums"><label>P_t − P_s [Pa]<input type="number" id="v_dP" value="60" step="5"></label><label>ρ [kg/m³]<input type="number" id="v_rho" value="1.2" step="0.01"></label><label>wind along path [m/s] (+ tail, − head)<input type="number" id="v_w" value="-3" step="1"></label></div>
+      <pre class="work" id="v_work"></pre>
+    </div>
+    <div class="col">
+      <h3>GNSS timing (p31–32)</h3>
+      <div class="nums"><label>timing error Δt [ns]<input type="number" id="g_dt" value="10" step="1"></label></div>
+      <pre class="work" id="g_work"></pre>
+      <h3>Magnetometer (p22–24), words only</h3>
+      <div class="words">Declination δ = angle between true north and magnetic north. Inclination = the field's angle above or below the horizontal. <b>Hard-iron</b> = a fixed offset (the data circle shifts off the origin). <b>Soft-iron</b> = a distortion (the circle becomes an ellipse). Calibrate by rotating through many orientations. Changing interference (motor current) stays.</div>
+    </div>
+    <div class="full predict"><b>Diagnose (p35–36):</b> for each, name the sensor limitation and one check. (1) Stationary, the integrated pitch slowly grows. (2) Accelerometer pitch changes during forward acceleration. (3) Heading changes when motor current rises. (4) Baro height changes on the table. (5) GPS jumps near a building.
+      <details><summary>check</summary>(1) gyro bias integrating → look at the stationary rate readings. (2) specific force includes translation → test tilt while stationary. (3) current-related magnetic interference → compare the field with the current. (4) pressure/temperature/reference change → inspect the raw pressure and conditions. (5) reflection or obstruction → compare signal quality with a clear-sky location. Slide's takeaway: inspect the raw measurements before blaming the controller.</details></div>
+  </section>
+
+  <div id="test" hidden></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f=(v,p=4)=>{if(!isFinite(v))return v>0?'∞':'−∞';if(Math.abs(v)<1e-12)return '0';const a=Math.abs(v);let s=(a>=1e5||a<1e-3)?v.toExponential(2):String(+v.toPrecision(p));return s.replace('-','−')};
+const sg=v=>(v<0?'(':'')+f(v)+(v<0?')':'');
+const num=id=>parseFloat($(id).value);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function press(sel,el){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b===el?'true':'false'))}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+
+/* ---------- generic plot ---------- */
+function ticks(a,b,n=4){const st=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const r=(b-a)/n/st;const m=r<1.5?1:r<3?2:r<7?5:10;const step=m*st;const o=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+step*1e-6;v+=step)o.push(+v.toFixed(10));return o}
+function plot(cv,o){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const L=46,R=10,T=20,B=22,pw=W-L-R,ph=H-T-B;const [x0,x1]=o.x;let y0,y1;
+  if(o.y){[y0,y1]=o.y}else{let lo=Infinity,hi=-Infinity;o.series.forEach(s=>s.ys.forEach(v=>{if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));(o.incl||[0]).forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});if(!isFinite(lo)){lo=-1;hi=1}if(hi-lo<1e-9){lo-=1;hi+=1}const p=(hi-lo)*.12;y0=lo-p;y1=hi+p}
+  const X=x=>L+(x-x0)/(x1-x0)*pw,Y=y=>T+(1-(y-y0)/(y1-y0))*ph;
+  g.font='10.5px IBM Plex Mono, monospace';
+  (o.shade||[]).forEach(([a,b])=>{g.fillStyle=css('--grid');g.fillRect(Math.max(L,X(a)),T,Math.min(L+pw,X(b))-Math.max(L,X(a)),ph)});
+  g.strokeStyle=css('--rule');g.lineWidth=1;g.strokeRect(L,T,pw,ph);
+  g.fillStyle=css('--muted');g.textAlign='right';g.textBaseline='middle';
+  ticks(y0,y1).forEach(v=>{const y=Y(v);g.fillText(f(v,3),L-4,y);g.strokeStyle=css('--grid');g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke()});
+  if(y0<0&&y1>0){g.strokeStyle=css('--muted');g.lineWidth=.8;g.beginPath();g.moveTo(L,Y(0));g.lineTo(L+pw,Y(0));g.stroke()}
+  g.textAlign='center';g.textBaseline='top';ticks(x0,x1,5).forEach(v=>g.fillText(f(v,3),X(v),T+ph+4));
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=css('--ink');g.font='600 11.5px IBM Plex Mono, monospace';g.fillText(o.title||'',L+2,T-6);
+  g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();
+  (o.vlines||[]).forEach(v=>{g.strokeStyle=v.c||css('--muted');g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(X(v.x),T);g.lineTo(X(v.x),T+ph);g.stroke();g.setLineDash([])});
+  o.series.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=s.w||2;g.setLineDash(s.dash||[]);g.globalAlpha=s.alpha||1;
+    if(s.dots){g.fillStyle=s.c;s.xs.forEach((x,i)=>{g.beginPath();g.arc(X(x),Y(s.ys[i]),2.6,0,7);g.fill()})}
+    else{g.beginPath();let pen=false;s.xs.forEach((x,i)=>{const v=s.ys[i];if(!isFinite(v)){pen=false;return}const px=X(x),py=Y(v);if(pen&&!s.gapAt?.(i))g.lineTo(px,py);else g.moveTo(px,py);pen=true});g.stroke()}
+    g.setLineDash([]);g.globalAlpha=1});
+  (o.marks||[]).forEach(m=>{g.fillStyle=m.c;g.beginPath();g.arc(X(m.x),Y(m.y),4.2,0,7);g.fill()});
+  (o.spikes||[]).forEach(m=>{const x=X(m.x);g.strokeStyle=m.c;g.fillStyle=m.c;g.lineWidth=2;const ya=Y(0),yb=m.up?T+4:T+ph-4;g.beginPath();g.moveTo(x,ya);g.lineTo(x,yb);g.stroke();g.beginPath();const d=m.up?1:-1;g.moveTo(x,yb);g.lineTo(x-5,yb+8*d);g.lineTo(x+5,yb+8*d);g.fill()});
+  (o.cursor!=null)&&(g.strokeStyle=css('--sig'),g.lineWidth=1.2,g.beginPath(),g.moveTo(X(o.cursor),T),g.lineTo(X(o.cursor),T+ph),g.stroke());
+  (o.pts||[]).forEach(m=>{g.fillStyle=m.c;g.beginPath();g.arc(X(m.x),Y(m.y),3.4,0,7);g.fill()});
+  (o.notes||[]).forEach(n=>{g.fillStyle=n.c;g.font='600 11.5px IBM Plex Sans, sans-serif';g.textAlign=n.align||'left';g.textBaseline='middle';const dx=n.align==='right'?-8:n.align==='center'?0:8;g.strokeStyle=css('--bg');g.lineWidth=4;g.lineJoin='round';g.strokeText(n.text,X(n.x)+dx,clamp(Y(n.y),T+8,T+ph-8));g.fillText(n.text,X(n.x)+dx,clamp(Y(n.y),T+8,T+ph-8));g.textAlign='left';g.textBaseline='alphabetic'});
+  g.restore();
+  if(o.legend){g.textAlign='right';g.font='10.5px IBM Plex Mono, monospace';let yy=T-6;o.legend.slice().reverse().forEach(([t,c],i)=>{g.fillStyle=c;const w=g.measureText(t).width;g.fillText(t,L+pw-2-(i? o.legend.slice(o.legend.length-i).reduce((s,[tt])=>s+g.measureText(tt).width+14,0):0),yy)})}
+  return{X,Y}
+}
+
+/* ---------- A1: one move ---------- */
+const SH={
+  lin:{S:s=>s,S1:s=>1,S2:s=>0,S3:s=>0,name:'linear',deg:1},
+  cub:{S:s=>3*s*s-2*s**3,S1:s=>6*s-6*s*s,S2:s=>6-12*s,S3:s=>-12,name:'cubic',deg:3},
+  qui:{S:s=>10*s**3-15*s**4+6*s**5,S1:s=>30*s*s-60*s**3+30*s**4,S2:s=>60*s-180*s*s+120*s**3,S3:s=>60-360*s+360*s*s,name:'quintic',deg:5}};
+function prof(k,x0,xf,D,tau){const h=SH[k],dx=xf-x0;if(tau<0)return[x0,0,0,0];if(tau>D)return[xf,0,0,0];const s=tau/D;return[x0+dx*h.S(s),dx/D*h.S1(s),dx/D**2*h.S2(s),dx/D**3*h.S3(s)]}
+const A={k:'qui'};
+function aRead(){A.t0=num('a_t0');A.x0=num('a_x0');A.xf=num('a_xf');A.D=Math.max(.05,num('a_D'));A.Dm=$('ghost').checked?2*A.D:A.D;A.ta=A.t0-.2*A.Dm;A.tb=A.t0+1.2*A.Dm;A.t=A.ta+(A.tb-A.ta)*$('a_t').value/1000}
+function setT(t){aRead();$('a_t').value=Math.round(clamp((t-A.ta)/(A.tb-A.ta),0,1)*1000)}
+function endStatus(k,x0,xf,D){// for each level 0..3, at start and end: 0 smooth,1 jump,2 spike
+  const h=SH[k],dx=xf-x0,ins0=[x0,dx/D*h.S1(0),dx/D**2*h.S2(0),dx/D**3*h.S3(0)],ins1=[xf,dx/D*h.S1(1),dx/D**2*h.S2(1),dx/D**3*h.S3(1)];
+  const st=[[],[]];[ins0,ins1].forEach((ins,e)=>{let bad=false;for(let l=0;l<4;l++){if(bad){st[e][l]=2;continue}const hold=l===0?(e?xf:x0):0;if(Math.abs(ins[l]-hold)>1e-9*Math.max(1,Math.abs(dx))){st[e][l]=1;bad=true}else st[e][l]=0}});return{st,ins0,ins1}}
+function drawA(){
+  aRead();const {k,t0,x0,xf,D,ta,tb,t}=A,dx=xf-x0,h=SH[k],N=600,ts=[],ser=[[],[],[],[]],gh=[[],[],[],[]],gh2=$('ghost').checked;
+  for(let i=0;i<=N;i++){const tt=ta+(tb-ta)*i/N;ts.push(tt);const p=prof(k,x0,xf,D,tt-t0);p.forEach((v,l)=>ser[l].push(v));if(gh2){const q=prof(k,x0,xf,2*D,tt-t0);q.forEach((v,l)=>gh[l].push(v))}}
+  const {st}=endStatus(k,x0,xf,D),C6=css('--t6'),CR=css('--ref'),CW=css('--warn');
+  const names=['x [m]','v = ẋ [m/s]','a = ẍ [m/s²]','j = d³x/dt³ [m/s³]'],cv=['cAx','cAv','cAa','cAj'];
+  const cur=prof(k,x0,xf,D,t-t0);
+  cv.forEach((id,l)=>{const marks=[],spikes=[];[[t0,0],[t0+D,1]].forEach(([tx,e])=>{if(st[e][l]===1){marks.push({x:tx,y:l===0?(e?xf:x0):(e?endStatus(k,x0,xf,D).ins1[l]:endStatus(k,x0,xf,D).ins0[l]),c:CW});marks.push({x:tx,y:0,c:CW})}
+      if(st[e][l]===2){const prev=(e?endStatus(k,x0,xf,D).ins1:endStatus(k,x0,xf,D).ins0)[l-1];const jumpUp=e?(0-prev)>0:(prev-0)>0;spikes.push({x:tx,c:CW,up:l===2||st[e][l-1]===1?jumpUp:true})}});
+    const series=[];if(gh2)series.push({xs:ts,ys:gh[l],c:CR,dash:[5,4],w:1.6});series.push({xs:ts,ys:ser[l],c:C6,w:2.2,gapAt:i=>Math.abs(ts[i]-t0)<(tb-ta)/N*.6||Math.abs(ts[i]-t0-D)<(tb-ta)/N*.6});
+    plot($(id),{x:[ta,tb],series,title:names[l],shade:[[ta,t0],[t0+D,tb]],marks,spikes,cursor:t,pts:[{x:t,y:cur[l],c:css('--sig')}],incl:[0]})});
+  $('a_to').value=f(t,3)+' s';
+  const tau=t-t0,s=clamp(tau/D,0,1),inside=tau>=0&&tau<=D;
+  const co=k==='lin'?[x0,dx/D]:k==='cub'?[x0,0,3*dx/D**2,-2*dx/D**3]:[x0,0,0,10*dx/D**3,-15*dx/D**4,6*dx/D**5];
+  const poly=co.map((c,i)=>i===0?f(c):(Math.abs(c)<1e-12?null:(c<0?' − ':' + ')+f(Math.abs(c))+'τ'+(i>1?['','','²','³','⁴','⁵'][i]:''))).filter(x=>x!==null).join('');
+  const Sform={lin:'S = s',cub:'S = 3s² − 2s³',qui:'S = 10s³ − 15s⁴ + 6s⁵'}[k];
+  $('a_coef').textContent=`${h.name}: ${co.length} coefficients, degree ${h.deg}\nΔx = x_f − x₀ = ${f(xf)} − ${sg(x0)} = ${f(dx)} m\n`+
+   (k==='lin'?`c₁ = Δx/D = ${f(co[1])} m/s`:k==='cub'?`c₂ = 3Δx/D² = ${f(co[2])} m/s²\nc₃ = −2Δx/D³ = ${f(co[3])} m/s³`:`c₃ = 10Δx/D³ = ${f(co[3])}\nc₄ = −15Δx/D⁴ = ${f(co[4])}\nc₅ = 6Δx/D⁵ = ${f(co[5])}`)+
+   `\nx(τ) = ${poly}\n${Sform}`;
+  const SS=[h.S(s),h.S1(s),h.S2(s),h.S3(s)];
+  $('a_work').textContent=(inside?`t = ${f(t,4)} s → τ = t − t₀ = ${f(tau,4)} s → s = τ/D = ${f(s,4)}\nS = ${f(SS[0],5)}   S′ = ${f(SS[1],5)}   S″ = ${f(SS[2],5)}   S‴ = ${f(SS[3],5)}\n`+
+    `x = x₀ + Δx·S      = ${f(x0)} + ${sg(dx)}(${f(SS[0],5)}) = ${f(cur[0],5)} m\nv = (Δx/D)·S′      = (${f(dx)}/${f(D)})(${f(SS[1],5)}) = ${f(cur[1],5)} m/s\n`+
+    `a = (Δx/D²)·S″     = (${f(dx)}/${f(D*D)})(${f(SS[2],5)}) = ${f(cur[2],5)} m/s²\nj = (Δx/D³)·S‴     = (${f(dx)}/${f(D**3)})(${f(SS[3],5)}) = ${f(cur[3],5)} m/s³`
+   :`t = ${f(t,4)} s is outside the move (τ = ${f(tau,4)}): this is a hold. x = ${f(cur[0])}, v = a = j = 0 (I p47).`)+
+   (()=>{let vm=0,am=0,jm=0;for(let i=0;i<=400;i++){const q=prof(k,x0,xf,D,D*i/400);vm=Math.max(vm,Math.abs(q[1]));am=Math.max(am,Math.abs(q[2]));jm=Math.max(jm,Math.abs(q[3]))}return`\n\npeaks inside the move: |v| ${f(vm)}  |a| ${f(am)}  |j| ${f(jm)}`})();
+  const lvl=['x','v','a','j'],jumps=lvl.filter((_,l)=>st[0][l]===1||st[1][l]===1);
+  const cls=k==='lin'?'C⁰':k==='cub'?'C¹':'C²';
+  $('a_words').innerHTML=`At the joins with the holds, the ${h.name} matches ${lvl.slice(0,lvl.indexOf(jumps[0])).join(', ')||'nothing'}, so it is <b>${dx===0?'—':cls}</b>. <span class="bad">${jumps[0]||''}</span> jumps there${jumps[0]==='v'?', so a is an infinite spike: the aircraft can\'t do it (I p18)':jumps[0]==='a'?': the thrust request would step (I p24–25)':jumps[0]==='j'?': allowed, "jerk need not match" (I p42)':''}.`+
+    (dx<0?` Δx &lt; 0: if this is z (down), the move is a <b>climb</b> and negative v = going up.`:'');
+  drawK();
+}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{A.k=b.dataset.k;press('[data-k]',b);drawA()});
+['a_t0','a_x0','a_xf','a_D'].forEach(id=>$(id).oninput=drawA);$('a_t').oninput=drawA;$('ghost').onchange=drawA;
+const PA={p17:['lin',0,0,2,2,1],p23:['cub',0,0,2,2,2],p26:['cub',0,1,4,3,1.5],p40:['qui',0,0,2,2,1],p45:['qui',0,-1,-4,3,1.5],p15:['qui',5,0,2,3,6],q2:['cub',0,-1,3,2,1],q3:['qui',0,-2,-5,4,2],q4a:['qui',0,0,2,4,3],q4b:['qui',0,0,2,8,6]};
+function presetA(k){const [sh,t0,x0,xf,D,t]=PA[k];A.k=sh;press('[data-k]',document.querySelector(`[data-k="${sh}"]`));$('a_t0').value=t0;$('a_x0').value=x0;$('a_xf').value=xf;$('a_D').value=D;$('ghost').checked=false;setT(t);drawA()}
+document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>presetA(b.dataset.pa));
+
+function drawB(){const L=Math.abs(num('b_L')),vl=num('b_v'),al=num('b_a'),jl=num('b_j'),out=[];
+  const Dv=vl>0?15/8*L/vl:NaN,Da=al>0?Math.sqrt(10*Math.sqrt(3)/3*L/al):NaN,Dj=jl>0?Math.cbrt(60*L/jl):NaN;
+  out.push('peak shapes: S′max = 15/8 at s = 0.5;  |S″|max = 10√3/3 = 5.774 at s = (3 ± √3)/6;  |S‴|max = 60 at s = 0, 1');
+  if(isFinite(Dv))out.push(`speed:  D ≥ (15/8)L/v_lim = (1.875)(${f(L)})/${f(vl)} = ${f(Dv)} s`);
+  if(isFinite(Da))out.push(`accel:  D ≥ √[(10√3/3)L/a_lim] = √[5.774·${f(L)}/${f(al)}] = ${f(Da)} s`);
+  if(isFinite(Dj))out.push(`jerk:   D ≥ ∛(60L/j_lim) = ∛(60·${f(L)}/${f(jl)}) = ${f(Dj)} s`);
+  const all=[Dv,Da,Dj].filter(isFinite),D=Math.max(...all);B.D=D;
+  if(all.length){out.push(`choose the LARGEST: D = ${f(D)} s  (report rounded up: ${(Math.ceil(D*100-1e-9)/100).toFixed(2)} s)`);out.push(`check at D: v_peak = ${f(15/8*L/D)}, a_peak = ${f(10*Math.sqrt(3)/3*L/D/D)}`+(isFinite(Dj)?`, j_peak = ${f(60*L/D**3)}`:''));
+    const act=D===Dv?'speed':D===Da?'acceleration':'jerk';out.push(`active limit: ${act}`)}
+  $('b_work').textContent=out.join('\n')}
+const B={};['b_L','b_v','b_a','b_j'].forEach(id=>$(id).oninput=drawB);
+$('b_p21').onclick=()=>{$('b_L').value=3;$('b_v').value=1.5;$('b_a').value=2;$('b_j').value='';drawB()};
+$('b_t7').onclick=()=>{$('b_L').value=5;$('b_v').value=2;$('b_a').value=1;$('b_j').value='';drawB()};
+$('b_use').onclick=()=>{if(!isFinite(B.D))return;A.k='qui';press('[data-k]',document.querySelector('[data-k="qui"]'));$('a_t0').value=0;$('a_x0').value=0;$('a_xf').value=num('b_L');$('a_D').value=+B.D.toFixed(3);setT(B.D/2);drawA();$('pA1').scrollIntoView({behavior:'smooth'})};
+
+
+/* ---------- A1 steps ---------- */
+const STP=[
+ {sh:null,pl:['x'],sl:[],
+  text:`<b>The job</b> (I p2, p17). A <b>path</b> only says "from 0 to 2". A <b>trajectory</b> also says <b>where the drone is at each moment</b>, and that is what the controller needs. In the grey parts the drone hovers: x is fixed, v = 0, a = 0. We need a formula for the middle 2 s.`,
+  q:`Apart from x = 0, what else is true of the drone at the instant the move starts?`,
+  a:`It's still (v = 0), and it isn't speeding up (a = 0). Whatever we draw in the middle has to start and end matching that, or something jumps.`},
+ {sh:'lin',pl:['x','v'],sl:['t'],
+  text:`<b>Try a straight line</b> (I p17–18): x = 1·t, a steady 1 m/s. Position looks fine. Now look at velocity: it goes 0 → 1 m/s <b>in no time</b> at the start, and 1 → 0 at the end. A jump in velocity needs infinite acceleration, which no drone can do.`,
+  q:`Which of step 1's start facts does the straight line break?`,
+  a:`v = 0. The line has v = 1 everywhere inside, so v jumps at both ends. I p18: "We need a position formula whose velocity can start and finish at zero."`},
+ {sh:'cub',prev:'lin',pl:['x','v','a'],sl:['t'],
+  text:`<b>Fix 1: also demand v = 0 at both ends.</b> That makes 4 demands: x(0) = 0, x(2) = 2, v(0) = 0, v(2) = 0. Each demand fixes one number, so we need a formula with 4 adjustable numbers: x = c₀ + c₁t + c₂t² + c₃t³, a <b>cubic</b> (I p14, p19). Solving the 4 demands gives x = 1.5t² − 0.5t³ (I p20–23). Velocity is now smooth. But acceleration starts at 3 m/s² instantly (I p24). Faint dashed = step 2's line.`,
+  q:`Acceleration jumps 0 → 3 m/s² at t = 0. What would that ask of the motors?`,
+  a:`A sudden step in force (F = ma goes from 0 to 3m in an instant). Motors can't step: they lag (T5-I sl.39). The cubic only fixed x and v, so a was free to be anything at the ends. I p24: "Zero endpoint velocity does not imply zero endpoint acceleration."`},
+ {sh:'qui',prev:'cub',pl:['x','v','a'],sl:['t'],
+  text:`<b>Fix 2: also demand a = 0 at both ends.</b> That makes 6 demands → 6 numbers → x = c₀ + c₁t + … + c₅t⁵, a <b>quintic</b> (degree 5, I p29). Solving gives x = 2.5t³ − 1.875t⁴ + 0.375t⁵ (I p40). Now x, v and a all join the hover with no jump. (Jerk, the next one up, still jumps; the slides accept that, I p42.) It's also the <b>minimum-jerk</b> move: the smoothest possible for these 6 demands (I p43–44). Faint dashed = step 3's cubic.`,
+  q:`6 demands, so why degree 5 and not 6?`,
+  a:`A degree-n polynomial has n + 1 numbers (c₀ … cₙ). 6 numbers → n = 5 (I p14). Same counting as before: 2 demands → straight line, 4 → cubic.`},
+ {sh:'qui',pl:['x','S'],sl:['t','dx','D'],
+  text:`<b>Shortcut: it's always the same shape</b> (I p35). Move the distance and time sliders: the curve only stretches, taller for more distance and wider for more time. So the slides write the shape once, in fractions. <b>s = t/D</b> is the fraction of the <b>time</b> used (0 → 1). <b>S(s)</b> is the fraction of the <b>distance</b> done (0 → 1). Any move is then x = x₀ + Δx·S(s), with S(s) = 10s³ − 15s⁴ + 6s⁵. The lower plot is S itself: it never changes.`,
+  q:`Tut 6 Q3: z goes from −2 to −5 m in 4 s. Where is it at t = 2 s?`,
+  a:`s = 2/4 = 0.5, and S(0.5) = 0.5 (halfway in time = halfway in distance for this shape). Δz = −5 − (−2) = −3, so z = −2 + (−3)(0.5) = −3.5 m.`},
+ {sh:'qui',pl:['v','a'],sl:['t','D'],ghost:true,
+  text:`<b>Speed from the shape</b> (I p36–37). S′(s) is the slope of the shape plot. It has no units, so it isn't a speed yet. To turn it into m/s, multiply by distance ÷ time: <b>v = (Δx/D)·S′</b>. Acceleration gets one more ÷D: <b>a = (Δx/D²)·S″</b>. So taking twice as long halves the speed and quarters the acceleration. Faint dashed = the original 2 s move.`,
+  q:`Tut 6 Q4: Δx = 2 m. At s = 0.75, S′ = 1.0547 and S″ = −5.625. Find v and a for D = 4 s.`,
+  a:`v = (2/4)(1.0547) = 0.527 m/s and a = (2/16)(−5.625) = −0.703 m/s². It's still moving forward, but slowing down. This happens at t = 0.75 × 4 = 3 s.`}];
+const SX={i:0};
+const POLY={lin:'x = 1·t        v = 1        a = 0   (inside the move)',cub:'x = 1.5t² − 0.5t³\nv = 3t − 1.5t²\na = 3 − 3t',qui:'x = 2.5t³ − 1.875t⁴ + 0.375t⁵\nv = 7.5t² − 7.5t³ + 1.875t⁴\na = 15t − 22.5t² + 7.5t³'};
+function goStep(i){SX.i=clamp(i,0,STP.length-1);const st=STP[SX.i];press('[data-st]',document.querySelector(`[data-st="${SX.i}"]`));
+  $('st_text').innerHTML=st.text;$('st_q').innerHTML=`<b>Question:</b> ${st.q}<details><summary>check</summary>${st.a}</details>`;
+  if(!st.sl.includes('dx'))$('s_dx').value=2;if(!st.sl.includes('D'))$('s_D').value=2;
+  $('s_t').value=SX.i===5?Math.round(1000*(1.5+1)/5):500;$('st_next').disabled=SX.i===STP.length-1;drawS()}
+function drawS(){const st=STP[SX.i];['t','dx','D'].forEach(k=>$('sr_'+k).hidden=!st.sl.includes(k));
+  const dx=num('s_dx'),D=num('s_D'),tA=-1,tB=SX.i===4?7:Math.max(D,2)+1,t=tA+(tB-tA)*$('s_t').value/1000,N=500,ts=[];
+  $('s_to').value=f(t,3)+' s';$('s_dxo').value=f(dx)+' m';$('s_Do').value=f(D)+' s';
+  for(let i=0;i<=N;i++)ts.push(tA+(tB-tA)*i/N);
+  const C6=css('--t6'),CR=css('--ref'),CW=css('--warn'),CO=css('--ok'),L={x:0,v:1,a:2};
+  const name={x:'position x [m]',v:'velocity v [m/s]',a:'acceleration a [m/s²]'};
+  st.pl.concat([null,null,null]).slice(0,3).forEach((q,ci)=>{$('st_w'+ci).hidden=!q;if(!q)return;const cv=$('st_c'+ci);
+    if(q==='S'){const ss=[],Ss=[];for(let i=0;i<=200;i++){ss.push(i/200);Ss.push(SH.qui.S(i/200))}const s=clamp(t/D,0,1);
+      plot(cv,{x:[0,1],y:[-.1,1.1],series:[{xs:ss,ys:Ss,c:C6}],title:'the shape S(s): s = fraction of time, S = fraction of distance',pts:[{x:s,y:SH.qui.S(s),c:css('--sig')}],vlines:[{x:.5}]});return}
+    const l=L[q];
+    if(!st.sh){const ys=ts.map(tt=>tt<0?0:tt>2?2:NaN);plot(cv,{x:[tA,tB],y:[-.3,2.4],series:[{xs:ts,ys,c:C6,w:3}],title:name.x,shade:[[tA,0],[2,tB]],notes:[{x:1,y:1,text:'? the move',c:CW,align:'center'}],pts:[{x:0,y:0,c:C6},{x:2,y:2,c:C6}]});return}
+    const series=[];
+    if(st.prev)series.push({xs:ts,ys:ts.map(tt=>prof(st.prev,0,dx,D,tt)[l]),c:CR,dash:[5,4],w:1.4});
+    if(st.ghost)series.push({xs:ts,ys:ts.map(tt=>prof(st.sh,0,dx,2,tt)[l]),c:CR,dash:[5,4],w:1.4});
+    series.push({xs:ts,ys:ts.map(tt=>prof(st.sh,0,dx,D,tt)[l]),c:C6,w:2.4});
+    const in0=prof(st.sh,0,dx,D,0)[l],in1=prof(st.sh,0,dx,D,D)[l],marks=[],notes=[];let ok=true;
+    if(l>0&&Math.abs(in0)>1e-9){ok=false;marks.push({x:0,y:0,c:CW},{x:0,y:in0,c:CW});notes.push({x:0,y:in0/2,text:`jumps 0 → ${f(in0)} instantly`,c:CW})}
+    if(l>0&&Math.abs(in1)>1e-9){ok=false;marks.push({x:D,y:0,c:CW},{x:D,y:in1,c:CW});notes.push({x:D,y:in1/2,text:`${f(in1)} → 0 instantly`,c:CW,align:'right'})}
+    plot(cv,{x:[tA,tB],y:SX.i===4&&l===0?[-4.4,4.4]:undefined,series,title:name[q]+(l===0?'':ok?'   ✓ no jumps':'   ✗ jumps'),shade:[[tA,0],[D,tB]],marks,notes,incl:[0],cursor:t,pts:[{x:t,y:prof(st.sh,0,dx,D,t)[l],c:css('--sig')}]})});
+  const p=st.sh?prof(st.sh,0,dx,D,t):null,inside=t>=0&&t<=D,s=clamp(t/D,0,1);let r='';
+  if(SX.i===0)r='start (t = 0): x = 0, v = 0, a = 0\nend   (t = 2): x = 2, v = 0, a = 0';
+  else if(SX.i<=3)r=POLY[st.sh]+`\n\nat t = ${f(t,3)} s: `+(inside?`x = ${f(p[0])} m   v = ${f(p[1])} m/s   a = ${f(p[2])} m/s²`:'hovering: x fixed, v = 0, a = 0');
+  else if(SX.i===4)r=inside?`s = t/D = ${f(t,3)}/${f(D)} = ${f(s)}   (fraction of the time used)\nS(s) = 10s³ − 15s⁴ + 6s⁵ = ${f(SH.qui.S(s))}   (fraction of the distance done)\nx = x₀ + Δx·S = 0 + ${sg(dx)}(${f(SH.qui.S(s))}) = ${f(p[0])} m`:'hovering (outside 0 ≤ t ≤ D)';
+  else r=inside?`s = ${f(s)}   S′ = ${f(SH.qui.S1(s))}   S″ = ${f(SH.qui.S2(s))}   (no units)\nv = (Δx/D)·S′ = (2/${f(D)})(${f(SH.qui.S1(s))}) = ${f(p[1])} m/s\na = (Δx/D²)·S″ = (2/${f(D*D)})(${f(SH.qui.S2(s))}) = ${f(p[2])} m/s²\npeak speed (s = 0.5): (2/${f(D)})(1.875) = ${f(3.75/D)} m/s`:'hovering (outside 0 ≤ t ≤ D)';
+  $('st_read').textContent=r}
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>goStep(+b.dataset.st));$('st_next').onclick=()=>goStep(SX.i+1);
+['s_t','s_dx','s_D'].forEach(id=>$(id).oninput=drawS);$('a_calc').addEventListener('toggle',()=>{drawA();drawB()});
+/* ---------- A2: waypoints ---------- */
+function quintic(x0,v0,a0,xf,vf,af,D){const c0=x0,c1=v0,c2=a0/2;const M=[[D**3,D**4,D**5],[3*D*D,4*D**3,5*D**4],[6*D,12*D*D,20*D**3]],r=[xf-c0-c1*D-c2*D*D,vf-c1-2*c2*D,af-2*c2];
+  const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  const d=det(M),sol=[0,1,2].map(j=>det(M.map((row,i)=>row.map((v,jj)=>jj===j?r[i]:v)))/d);return[c0,c1,c2,...sol]}
+const pv=(c,t)=>[c.reduce((s,ci,i)=>s+ci*t**i,0),c.reduce((s,ci,i)=>i?s+i*ci*t**(i-1):s,0),c.reduce((s,ci,i)=>i>1?s+i*(i-1)*ci*t**(i-2):s,0)];
+function drawW(){
+  const link=$('w_link').checked;['w_v2','w_a2'].forEach(id=>$(id).disabled=link);if(link){$('w_v2').value=$('w_v1').value;$('w_a2').value=$('w_a1').value}
+  const xa=num('w_xa'),xb=num('w_xb'),xc=num('w_xc'),D1=Math.max(.1,num('w_d1')),D2=Math.max(.1,num('w_d2')),v1=num('w_v1'),a1=num('w_a1'),v2=num('w_v2'),a2=num('w_a2');
+  const c1=quintic(xa,0,0,xb,v1,a1,D1),c2=quintic(xb,v2,a2,xc,0,0,D2),Tt=D1+D2,ta=-.15*Tt,tb=1.15*Tt,N=600,ts=[],S=[[],[],[]];
+  for(let i=0;i<=N;i++){const t=ta+(tb-ta)*i/N;ts.push(t);const p=t<0?[xa,0,0]:t<=D1?pv(c1,t):t<=Tt?pv(c2,t-D1):[xc,0,0];p.forEach((v,l)=>S[l].push(v))}
+  const C6=css('--t6'),CW=css('--warn'),e1=pv(c1,D1),s2=pv(c2,0),ok=[Math.abs(e1[0]-s2[0])<1e-9,Math.abs(e1[1]-s2[1])<1e-9,Math.abs(e1[2]-s2[2])<1e-9];
+  ['cWx','cWv','cWa'].forEach((id,l)=>{const marks=ok[l]?[]:[{x:D1,y:e1[l],c:CW},{x:D1,y:s2[l],c:CW}];
+    plot($(id),{x:[ta,tb],series:[{xs:ts,ys:S[l],c:C6,gapAt:i=>!ok[l]&&Math.abs(ts[i]-D1)<(tb-ta)/N*.6}],title:['x [m]','v [m/s]','a [m/s²]'][l],shade:[[ta,0],[Tt,tb]],vlines:[{x:D1}],marks,incl:[0],pts:l===0?[{x:0,y:xa,c:C6},{x:D1,y:xb,c:css('--sig')},{x:Tt,y:xc,c:C6}]:[]})});
+  const cls=!ok[1]?'C⁰':!ok[2]?'C¹':'C²';
+  const fc=c=>c.map((v,i)=>`c${'₀₁₂₃₄₅'[i]}=${f(v)}`).join('  ');
+  $('w_work').textContent=`segment 1 (τ₁ = t, D₁ = ${f(D1)}):  ${fc(c1)}\nsegment 2 (τ₂ = t − ${f(D1)}, D₂ = ${f(D2)}):  ${fc(c2)}\n\nat B:          x        v        a\nseg 1 end   ${f(e1[0]).padStart(6)}   ${f(e1[1]).padStart(6)}   ${f(e1[2]).padStart(6)}\nseg 2 start ${f(s2[0]).padStart(6)}   ${f(s2[1]).padStart(6)}   ${f(s2[2]).padStart(6)}\n            ${ok.map(o=>o?'  same':' DIFF ').join('   ')}\n\nc₀ = x₀, c₁ = v₀, c₂ = a₀/2 from the start; c₃..c₅ from the 3 end equations (II p13–14).`;
+  $('w_words').innerHTML=`Join at B is <b>${cls}</b>`+(cls==='C²'?(Math.abs(v1)<1e-12?' and a <b>stop</b> (v = 0 both sides).':` and a <b>fly-through</b> at ${f(v1)} m/s.`):cls==='C¹'?': x and v match, a <span class="bad">steps</span> (II p10). Fix: set a₂(0) = a₁(D₁), i.e. b₂ = a/2 (II p11).':': only x matches, v <span class="bad">jumps</span>, so a is an infinite spike: a kink in the x plot (II p7).');
+}
+['w_xa','w_xb','w_xc','w_d1','w_d2','w_v1','w_a1','w_v2','w_a2'].forEach(id=>$(id).oninput=drawW);$('w_link').onchange=drawW;
+const PW={stop:[0,2,3.5,2,3,0,0,0,0,1],fly:[0,2,3.5,2,3,.6,0,.6,0,1],c0:[0,2,4,2,1,1,0,2,0,0],c1:[0,3,8,2,2,2.5,.5,2.5,1,0],c2:[0,3,8,2,2,2.5,.5,2.5,.5,1],t7a:[0,2,5,2,2,1,-1,1,.5,0],t7c:[0,2,5,2,2,1,-1,1,-1,1]};
+document.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{const p=PW[b.dataset.pw];['w_xa','w_xb','w_xc','w_d1','w_d2','w_v1','w_a1','w_v2','w_a2'].forEach((id,i)=>$(id).value=p[i]);$('w_link').checked=!!p[9];drawW()});
+
+/* ---------- A3: circle ---------- */
+function arrow(g,x,y,dx,dy,c,lab){const L=Math.hypot(dx,dy);if(L<1)return;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=2.2;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y+dy);g.stroke();const ux=dx/L,uy=dy/L;g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx-9*ux+4.5*uy,y+dy-9*uy-4.5*ux);g.lineTo(x+dx-9*ux-4.5*uy,y+dy-9*uy+4.5*ux);g.fill();if(lab){g.font='600 11px IBM Plex Mono, monospace';g.fillText(lab,x+dx+5*ux+3,y+dy+5*uy+4)}}
+function drawC(){
+  const R=num('c_R'),al=num('c_al')*Math.PI/180,ad=num('c_ad'),add=num('c_add');
+  $('c_Ro').value=f(R);$('c_alo').value=num('c_al')+'°';$('c_ado').value=f(ad);$('c_addo').value=f(add);
+  const ca=Math.cos(al),sa=Math.sin(al),N=R*ca,E=R*sa,Nd=-R*sa*ad,Ed=R*ca*ad,Nin=-R*ca*ad*ad,Ein=-R*sa*ad*ad,Nt=-R*sa*add,Et=R*ca*add,Ndd=Nin+Nt,Edd=Ein+Et;
+  const cv=$('cC'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2,sc=Math.min(W,H)*.3/R,P=(n,e)=>[cx+e*sc,cy-n*sc];
+  g.strokeStyle=css('--rule');g.lineWidth=1;g.beginPath();g.moveTo(cx,10);g.lineTo(cx,H-10);g.moveTo(10,cy);g.lineTo(W-10,cy);g.stroke();
+  g.fillStyle=css('--muted');g.font='11px IBM Plex Mono, monospace';g.fillText('N',cx+4,18);g.fillText('E',W-18,cy-4);g.fillText('S',cx+4,H-12);
+  g.strokeStyle=css('--t6');g.setLineDash([4,4]);g.beginPath();g.arc(cx,cy,R*sc,0,7);g.stroke();g.setLineDash([]);
+  const [px,py]=P(N,E);g.fillStyle=css('--ink');g.beginPath();g.arc(px,py,5,0,7);g.fill();
+  g.strokeStyle=css('--muted');g.setLineDash([2,3]);g.beginPath();g.moveTo(cx,cy);g.lineTo(px,py);g.stroke();g.setLineDash([]);
+  const vs=Math.hypot(Nd,Ed),as=Math.max(Math.hypot(Nin,Ein),Math.hypot(Nt,Et),Math.hypot(Ndd,Edd)),Lp=R*sc*.75;
+  if(vs>1e-9)arrow(g,px,py,Ed/vs*Lp,-Nd/vs*Lp,css('--plant'),'v');
+  if(as>1e-9){arrow(g,px,py,Ein/as*Lp,-Nin/as*Lp,css('--t7'),'Rα̇² (in)');arrow(g,px,py,Et/as*Lp,-Nt/as*Lp,css('--sig'),'Rα̈ (tang)')}
+  const dir=(n,e)=>{if(Math.hypot(n,e)<1e-9)return'—';const b=(Math.atan2(e,n)*180/Math.PI+360)%360;return['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8]+` (bearing ${f(b,3)}°)`};
+  $('c_work').textContent=`N = R cos α = ${f(N)}   E = R sin α = ${f(E)}\nṄ = −R sin α·α̇ = ${f(Nd)}   Ė = R cos α·α̇ = ${f(Ed)}   → v heads ${dir(Nd,Ed)}\nN̈ = −R cos α·α̇² − R sin α·α̈ = ${f(Nin)} + ${sg(Nt)} = ${f(Ndd)}\nË = −R sin α·α̇² + R cos α·α̈ = ${f(Ein)} + ${sg(Et)} = ${f(Edd)}\n\nspeed R|α̇| = ${f(R*Math.abs(ad))} m/s\ninward Rα̇² = ${f(R*ad*ad)} m/s² → points ${dir(Nin,Ein)}\ntangential Rα̈ = ${f(R*add)} m/s²\n\nlimit: Rα̇² ≤ a_lim → α̇ ≤ √(a_lim/R) = √(${f(num('c_lim'))}/${f(R)}) = ${f(Math.sqrt(num('c_lim')/R))} rad/s, speed there R·α̇ = ${f(Math.sqrt(num('c_lim')*R))} m/s`;C3.max=Math.sqrt(num('c_lim')/R);C3.v=R*Math.abs(ad);C3.a=R*ad*ad;
+}
+const C3={};['c_R','c_al','c_ad','c_add','c_lim'].forEach(id=>$(id).oninput=drawC);
+const PC={p23:[2,0,.5,0],spd:[2,45,.5,.2],lab4:[25,180,.0982,0],t7:[3,0,.4,0]};
+document.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const p=PC[b.dataset.pc];['c_R','c_al','c_ad','c_add'].forEach((id,i)=>$(id).value=p[i]);drawC()});
+
+/* ---------- A4: tracking ---------- */
+let TM=2;
+function track(mode,wn,z,tau,e0){aRead();const {k,t0,x0,xf,D,ta,tb}=A,kp=wn*wn,kd=2*z*wn,n=6000,dt=(tb-ta)/n;let r=prof(k,x0,xf,D,ta-t0),x=r[0]-e0,v=0,ua=0;const ts=[],xs=[],xds=[],es=[];
+  for(let i=0;i<=n;i++){const t=ta+i*dt;r=prof(k,x0,xf,D,t-t0);ts.push(t);xs.push(x);xds.push(r[0]);es.push(r[0]-x);
+    const u=(mode>=2?r[2]:0)+kp*(r[0]-x)+kd*((mode>=1?r[1]:0)-v);ua=tau>0?ua+(u-ua)*(1-Math.exp(-dt/tau)):u;v+=ua*dt;x+=v*dt}
+  return{ts,xs,xds,es,kp,kd}}
+function drawK(){const wn=num('k_wn'),z=num('k_z'),tau=num('k_tau'),e0=num('k_e0');$('k_wno').value=f(wn);$('k_zo').value=f(z);$('k_tauo').value=f(tau);$('k_e0o').value=f(e0);
+  const r=track(TM,wn,z,tau,e0),{ta,tb,t0,D}=A;
+  plot($('cKx'),{x:[ta,tb],series:[{xs:r.ts,ys:r.xds,c:css('--ref'),dash:[5,4],w:1.8},{xs:r.ts,ys:r.xs,c:css('--t6')}],title:'x_d (dashed) vs x',shade:[[ta,t0],[t0+D,tb]]});
+  plot($('cKe'),{x:[ta,tb],series:[{xs:r.ts,ys:r.es,c:css('--warn')}],title:'error e = x_d − x [m]',shade:[[ta,t0],[t0+D,tb]],incl:[0,-.02,.02]});
+  let em=0;r.ts.forEach((t,i)=>{if(t>=t0&&t<=t0+D)em=Math.max(em,Math.abs(r.es[i]))});
+  $('k_work').textContent=`k_p = ωn² = ${f(r.kp)} s⁻²   k_d = 2ζωn = ${f(r.kd)} s⁻¹\nu = ${TM>=2?'a_d + ':''}k_p(x_d − x) + k_d(${TM>=1?'v_d':'0'} − ẋ)\nmax |e| during the move: ${f(em)} m   final e: ${f(r.es[r.es.length-1])} m\nreference: A1's ${SH[A.k].name}, ${f(A.x0)} → ${f(A.xf)} m in ${f(A.D)} s`}
+document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{TM=+b.dataset.tm;press('[data-tm]',b);drawK()});
+['k_wn','k_z','k_tau','k_e0'].forEach(id=>$(id).oninput=drawK);
+function drawI(){const zd=num('i_zd'),vd=num('i_vd'),ad=num('i_ad'),z=num('i_z'),v=num('i_v'),kp=num('i_kp'),kd=num('i_kd'),m=num('i_m'),e=zd-z,ed=vd-v,u=ad+kp*e+kd*ed,T=m*(9.81-u);
+  $('i_work').textContent=`e  = z_d − z = ${f(zd)} − ${sg(z)} = ${f(e)} m\nė  = ż_d − ż = ${f(vd)} − ${sg(v)} = ${f(ed)} m/s\nu_z = z̈_d + k_p e + k_d ė = ${f(ad)} + ${f(kp)}${sg(e)} + ${f(kd)}${sg(ed)} = ${f(u)} m/s²\nT  = m(g − u_z) = ${f(m)}[9.81 − ${sg(u)}] = ${f(T,5)} N   (mg = ${f(m*9.81,5)} N)\n→ ${e<0?'aircraft is BELOW the target (z down)':e>0?'aircraft is ABOVE the target':'on target'}; u_z ${u<0?'< 0: accelerate UP, T > mg':u>0?'> 0: accelerate DOWN, T < mg':'= 0'}\ncheck: z̈ = g − T/m = ${f(9.81-T/m)} = u_z ✓\nzero errors (on plan): u_z = z̈_d alone → T = ${f(m*(9.81-ad),5)} N. That is the feedforward's job.`;I.u=u;I.T=T;I.T0=m*(9.81-ad)}
+const PI={p27:[-2,-.3,-.6,-1.9,-.2,4,3,1.5],t7:[-3,-.4,-.5,-2.8,-.1,4,3,2]};
+document.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{PI[b.dataset.pi].forEach((v,i)=>$(['i_zd','i_vd','i_ad','i_z','i_v','i_kp','i_kd','i_m'][i]).value=v);drawI()});
+const I={};['i_zd','i_vd','i_ad','i_z','i_v','i_kp','i_kd','i_m'].forEach(id=>$(id).oninput=drawI);
+
+/* ---------- B1: measurement model ---------- */
+let mSeed=7;
+function drawM(){const x=num('m_x'),k=num('m_k'),b=num('m_b'),s=num('m_s');['m_x','m_k','m_b','m_s'].forEach(id=>$(id+'o').value=f(num(id)));
+  const r=rng(mSeed),n=30,is=[],ys=[];for(let i=0;i<n;i++){is.push(i);ys.push(k*x+b+s*gauss(r))}
+  const mean=ys.reduce((a,c)=>a+c,0)/n,sd=Math.sqrt(ys.reduce((a,c)=>a+(c-mean)**2,0)/(n-1));
+  plot($('cM'),{x:[-1,n],series:[{xs:[-1,n],ys:[x,x],c:css('--ink'),w:1.6},{xs:[-1,n],ys:[mean,mean],c:css('--t7'),dash:[5,4],w:1.6},{xs:is,ys,c:css('--t7'),dots:true}],title:'readings y (dots), true x (solid), mean (dashed)',incl:[0,x]});
+  $('m_work').textContent=`y = kx + b + n = ${f(k)}·${sg(x)} + ${sg(b)} + n = ${f(k*x+b)} + n\nsample mean = ${f(mean)}  (vs true ${f(x)}: offset ${f(mean-x)})\nsample spread σ̂ = ${f(sd)}  (set σ = ${f(s)})\n→ ${Math.abs(mean-x)>2*sd/Math.sqrt(n)?'inaccurate: the average is shifted (bias/scale)':'accurate on average'}; ${s>0.15?'poor repeatability (large spread)':'good repeatability'}`}
+$('m_new').onclick=()=>{mSeed++;drawM()};$('m_p6').onclick=()=>{$('m_x').value=0;$('m_k').value=1;$('m_b').value=.4;$('m_s').value=.1;drawM()};
+['m_x','m_k','m_b','m_s'].forEach(id=>$(id).oninput=drawM);
+function drawCl(){const x1=num('cl_x1'),y1=num('cl_y1'),x2=num('cl_x2'),y2=num('cl_y2'),y=num('cl_y'),k=(y2-y1)/(x2-x1),b=y1-k*x1,xh=(y-b)/k;
+  $('cl_work').textContent=`k = (y₂ − y₁)/(x₂ − x₁) = (${f(y2)} − ${sg(y1)})/(${f(x2)} − ${sg(x1)}) = ${f(k)}\nb = y₁ − k·x₁ = ${f(b)}${x1===0?'   (zero input reads the bias directly)':''}\nx̂ = (y − b)/k = (${f(y)} − ${sg(b)})/${f(k)} = ${f(xh)}\ncheck: k·x̂ + b = ${f(k*xh+b)}  ✓   subtract the offset first, then divide by the scale`;CL.k=k;CL.b=b;CL.x=xh}
+const CL={};['cl_x1','cl_y1','cl_x2','cl_y2','cl_y'].forEach(id=>$(id).oninput=drawCl);
+
+/* ---------- B2: integrating errors ---------- */
+let SN='acc',nSeed=3;
+function drawN(){const b=num('n_b'),s=num('n_s'),T=num('n_T');$('n_bo').value=f(b)+(SN==='acc'?' m/s²':' °/s');$('n_so').value=f(s);$('n_To').value=T+' s';$('n_bl').textContent=SN==='acc'?'bias b':'bias b_q';
+  const n=600,dt=T/n,r=rng(nSeed),ts=[],e1=[],e2=[],b1=[],b2=[];let v=0,x=0;
+  for(let i=0;i<=n;i++){const t=i*dt;ts.push(t);b1.push(b*t);b2.push(.5*b*t*t);e1.push(v);e2.push(x);const m=b+s*gauss(r);x+=v*dt+.5*m*dt*dt;v+=m*dt}
+  $('cN2w').hidden=SN!=='acc';
+  if(SN==='acc'){plot($('cN1'),{x:[0,T],series:[{xs:ts,ys:b1,c:css('--t7')},...(s>0?[{xs:ts,ys:e1,c:css('--muted'),w:1}]:[])],title:'velocity error [m/s] = bt'});
+    plot($('cN2'),{x:[0,T],series:[{xs:ts,ys:b2,c:css('--t7')},...(s>0?[{xs:ts,ys:e2,c:css('--muted'),w:1}]:[])],title:'position error [m] = ½bt²'});
+    $('n_work').textContent=`a_measured = a + b (gravity already removed, p16)\nv error = ∫b dt = b·t = ${f(b)}·${T} = ${f(b*T)} m/s\nx error = ∫bt dt = ½b·t² = 0.5·${f(b)}·${T}² = ${f(.5*b*T*T)} m\n×t twice: doubling T doubles the v error and ×4 the x error.`}
+  else{plot($('cN1'),{x:[0,T],series:[{xs:ts,ys:b1,c:css('--t7')},...(s>0?[{xs:ts,ys:e1,c:css('--muted'),w:1}]:[])],title:'angle error [°] = b_q t'});
+    $('n_work').textContent=`q_m = q + b_q + n_q (p19). Stationary: q = 0.\nθ_k ≈ θ_(k−1) + q_m·Δt  (one step at q_m = 10 °/s, Δt = 0.1 s → 1°)\nangle error = b_q·t = ${f(b)}·${T} = ${f(b*T)} °\nOne integration, so linear growth. A stationary drone "appears to rotate" (p20).`}}
+document.querySelectorAll('[data-sn]').forEach(bt=>bt.onclick=()=>{SN=bt.dataset.sn;press('[data-sn]',bt);drawN()});
+['n_b','n_s','n_T'].forEach(id=>$(id).oninput=drawN);$('n_new').onclick=()=>{nSeed++;drawN()};
+const PN={p16:['acc',.1,0,10],p20:['gyr',.5,0,60]};
+document.querySelectorAll('[data-pn]').forEach(bt=>bt.onclick=()=>{const [sn,b,s,T]=PN[bt.dataset.pn];SN=sn;press('[data-sn]',document.querySelector(`[data-sn="${sn}"]`));$('n_b').value=b;$('n_s').value=s;$('n_T').value=T;drawN()});
+
+/* ---------- B3: accelerometer ---------- */
+const G=9.81;
+function accel(th,aN,aD){const t=th*Math.PI/180,c=Math.cos(t),s=Math.sin(t),fN=aN,fD=aD-G,fx=fN*c-fD*s,fz=fN*s+fD*c;return{fN,fD,fx,fz,est:Math.atan2(fx,-fz)*180/Math.PI}}
+function drawF(){const th=num('f_th'),aN=num('f_aN'),aD=num('f_aD');$('f_tho').value=th+'°';$('f_aNo').value=f(aN);$('f_aDo').value=f(aD);
+  const r=accel(th,aN,aD),t=th*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  const cv=$('cF'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const cx=W*.45,cy=H*.45,sc=Math.min(W,H)*.032,P=(n,d)=>[n*sc,d*sc];
+  g.strokeStyle=css('--rule');g.setLineDash([3,4]);g.beginPath();g.moveTo(10,cy);g.lineTo(W-10,cy);g.stroke();g.setLineDash([]);
+  g.fillStyle=css('--muted');g.font='11px IBM Plex Mono, monospace';g.fillText('N / fwd →',W-80,cy-6);g.fillText('↓ D (down)',cx+6,H-8);
+  const L=Math.min(W,H)*.22;g.strokeStyle=css('--ink');g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(cx-c*L,cy+s*L);g.lineTo(cx+c*L,cy-s*L);g.stroke();g.lineCap='butt';
+  g.fillStyle=css('--ink');g.beginPath();g.arc(cx+c*L,cy-s*L,5,0,7);g.fill();
+  arrow(g,cx,cy,c*L*.9,-s*L*.9,css('--map'),'x_b');arrow(g,cx,cy,s*L*.7,c*L*.7,css('--map'),'z_b');
+  const [gx,gy]=P(0,G);arrow(g,cx-L*1.25,cy-G*sc/2,gx,gy,css('--ref'),'g');
+  const [ax,ay]=P(aN,aD);arrow(g,cx,cy,ax,ay,css('--plant'),'a');
+  const [fx,fy]=P(r.fN,r.fD);arrow(g,cx,cy,fx,fy,css('--t7'),'f = a − g');
+  const ok=Math.abs(r.est-th)<.5;
+  $('f_work').textContent=`NED:  f = a − g = [${f(aN)}, ${f(aD)}] − [0, 9.81] = [f_N ${f(r.fN)}, f_D ${f(r.fD)}]\nbody (rotate by θ = ${th}°, R_bⁿᵀ):\n  f_x =  f_N cos θ − f_D sin θ = ${f(r.fx)} m/s²\n  f_z =  f_N sin θ + f_D cos θ = ${f(r.fz)} m/s²\nlevel shortcut (θ = 0): a_z = f_z + 9.81 = ${f(r.fz+G)}\ntilt estimate θ̂ = atan2(f_x, −f_z) = ${f(r.est)}°   true θ = ${th}°  → ${ok?'correct':'WRONG: translational acceleration looks like tilt'}`;F.r=r}
+const F={};['f_th','f_aN','f_aD'].forEach(id=>$(id).oninput=drawF);
+const PF={rest:[0,0,0],ff:[0,0,9.81],p14:[0,0,-2],p15:[30,0,0],fool:[0,2,0]};
+document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const p=PF[b.dataset.pf];['f_th','f_aN','f_aD'].forEach((id,i)=>$(id).value=p[i]);drawF()});
+
+/* ---------- B4: calculators ---------- */
+function drawP(){const dP=num('p_dP'),rho=num('p_rho'),dh=-dP/(rho*G);$('p_work').textContent=`Δh ≈ −ΔP/(ρg) = −(${f(dP)})/(${f(rho)}·9.81) = ${f(dh)} m  (h up: ${dh>0?'higher':'lower'})\nnot distance to the ground; weather, temperature, prop wash move it`;P4.dh=dh;
+  const vdP=num('v_dP'),vr=num('v_rho'),w=num('v_w'),V=Math.sqrt(2*vdP/vr);$('v_work').textContent=`V_air = √(2ΔP/ρ) = √(2·${f(vdP)}/${f(vr)}) = ${f(V)} m/s\nground speed = air + wind = ${f(V)} + ${sg(w)} = ${f(V+w)} m/s  (${w<0?'headwind':w>0?'tailwind':'no wind'})`;P4.V=V;
+  const dt=num('g_dt'),re=3e8*dt*1e-9;$('g_work').textContent=`range error ≈ c·Δt = 3×10⁸ · ${f(dt)}×10⁻⁹ = ${f(re)} m\nunknowns: x, y, z + receiver clock offset = 4\n→ ≥ 4 satellites (1 pseudorange each) for a basic 3D fix\nDOP: spread-out satellites amplify range errors less than a cluster`;P4.re=re}
+const P4={};['p_dP','p_rho','v_dP','v_rho','v_w','g_dt'].forEach(id=>$(id).oninput=drawP);
+
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView({behavior:'smooth'}));
+function all(){drawS();drawA();drawB();drawW();drawC();drawI();drawM();drawCl();drawN();drawF();drawP()}
+setT(1);goStep(0);all();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,120)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
+
+/* ---------- self-test: open with #test ---------- */
+if(location.hash==='#test'){const R=[];const chk=(n,got,exp,tol=1e-3)=>R.push(`${Math.abs(got-exp)<=tol?'PASS':'FAIL'}  ${n}: ${got} vs ${exp}`);
+  let p=prof('cub',0,2,2,0);chk('I p24 cubic a(0)',p[2],3);p=prof('cub',0,2,2,2-1e-12);chk('I p24 cubic a(2)',p[2],-3);
+  p=prof('cub',1,4,3,1.5);chk('I p28 v(1.5)',p[1],1.5);chk('I p28 a(3)',prof('cub',1,4,3,3)[2],-2);
+  p=prof('qui',0,2,2,1);chk('I p41 x',p[0],1);chk('I p41 v',p[1],1.875);chk('I p41 a',p[2],0);
+  p=prof('qui',-1,-4,3,1.5);chk('I p46 z',p[0],-2.5);chk('I p46 zdot',p[1],-1.875);
+  p=prof('cub',-1,3,2,1);chk('Tut6 Q2 x(1)',p[0],1);chk('Tut6 Q2 v(1)',p[1],3);chk('Tut6 Q2 a(1)',p[2],0);
+  p=prof('qui',-2,-5,4,2);chk('Tut6 Q3 z(2)',p[0],-3.5);chk('Tut6 Q3 zdot',p[1],-1.40625);
+  chk('Tut6 Q3 c3',-3*10/64,-0.46875,1e-9);chk('Tut6 Q3 c4',3*15/256,0.17578125,1e-9);chk('Tut6 Q3 c5',-3*6/1024,-0.017578125,1e-9);
+  p=prof('qui',0,2,4,3);chk('Tut6 Q4 D4 v',p[1],0.527,5e-4);chk('Tut6 Q4 D4 a',p[2],-0.703,5e-4);
+  p=prof('qui',0,2,8,6);chk('Tut6 Q4 D8 v',p[1],0.264,5e-4);chk('Tut6 Q4 D8 a',p[2],-0.176,5e-4);
+  $('b_L').value=3;$('b_v').value=1.5;$('b_a').value=2;$('b_j').value='';drawB();chk('II p21 D',B.D,3.75);chk('II p21 Da',Math.sqrt(10*Math.sqrt(3)/3*3/2),2.94,5e-3);
+  const q=quintic(0,0,0,2,0,0,2);chk('quintic solver c3 (I p40)',q[3],2.5,1e-9);chk('c4',q[4],-1.875,1e-9);chk('c5',q[5],0.375,1e-9);
+  const q2=quintic(1,.5,.2,3,-.3,.4,1.7),e=pv(q2,1.7);chk('solver end x',e[0],3,1e-9);chk('solver end v',e[1],-.3,1e-9);chk('solver end a',e[2],.4,1e-9);
+  drawI();chk('II p28 u_z',I.u,-1.3);chk('II p28 T',I.T,16.665);
+  ['i_zd','i_vd','i_ad','i_z','i_v','i_kp','i_kd','i_m'].forEach((id,i)=>$(id).value=[-3,-.4,-.5,-2.8,-.1,4,3,2][i]);drawI();chk('Tut7 Q4 u_z',I.u,-2.2);chk('Tut7 Q4 T',I.T,24.02);chk('Tut7 Q4 T ff only',I.T0,20.62);
+  $('b_L').value=5;$('b_v').value=2;$('b_a').value=1;drawB();chk('Tut7 Q2 D',B.D,5.37285,1e-5);chk('Tut7 Q2 vpeak@5.38',15/8*5/5.38,1.743);chk('Tut7 Q2 apeak@5.38',10*Math.sqrt(3)/3*5/5.38**2,0.997,5e-4);
+  ['c_R','c_al','c_ad','c_add'].forEach((id,i)=>$(id).value=[3,0,.4,0][i]);$('c_lim').value=.3;drawC();chk('Tut7 Q3 speed',C3.v,1.2);chk('Tut7 Q3 accel',C3.a,0.48);chk('Tut7 Q3 max w',C3.max,0.316,5e-4);
+  const t1=quintic(0,0,0,2,1,-1,2),e1=pv(t1,2);chk('Tut7 Q1 seg1 end v',e1[1],1,1e-9);chk('Tut7 Q1 seg1 end a',e1[2],-1,1e-9);chk('Tut7 Q1 cubic x1(2)',4-.25*8,2);chk('Tut7 Q1 cubic a1(2)',2-1.5*2,-1);
+  const tr=track(2,4,.75,0,0);chk('A4 ff+PD ideal max|e|',Math.max(...tr.es.map(Math.abs)),0,2e-3);
+  drawCl();chk('T7 p8 b',CL.b,.2);chk('T7 p8 k',CL.k,1.04);chk('T7 p8 v',CL.x,1);
+  let a=accel(0,0,0);chk('T7 p13 rest fz',a.fz,-9.81);a=accel(0,0,9.81);chk('T7 p13 free fall fz',a.fz,0);
+  a=accel(0,0,-2);chk('T7 p14 fz',a.fz,-11.81);a=accel(30,0,0);chk('T7 p15 fx',a.fx,4.905);chk('T7 p15 fz',a.fz,-8.496,1e-3);chk('T7 p15 est',a.est,30,.01);
+  a=accel(0,2,0);chk('fool est (AI)',a.est,11.52,.01);
+  chk('T7 p16 x err',.5*.1*100,5);chk('T7 p20',.5*60,30);
+  drawP();chk('T7 p27 dh',P4.dh,8.49,5e-3);chk('T7 p29 V',P4.V,10);chk('T7 p32 range',P4.re,3,1e-9);
+  const fails=R.filter(x=>x.startsWith('FAIL')).length;$('test').hidden=false;$('test').textContent=`${R.length-fails}/${R.length} pass\n`+R.join('\n');document.title=`TEST ${R.length-fails}/${R.length}`}
+</script>
+</body>
+</html>

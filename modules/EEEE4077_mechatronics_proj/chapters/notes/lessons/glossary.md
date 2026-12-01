@@ -1,0 +1,67 @@
+# Glossary
+
+Terms as this project uses them, in plain words. All [E] (common knowledge / docs as the agent knows them). Add a row when a new term shows up.
+
+## 1. Files and standards
+
+| Term | Plain meaning |
+|---|---|
+| URDF | ROS's XML description of a robot: links (bodies) joined by joints, each with visual, collision and inertial parts. Describes the robot only, never the world or `map`/`odom` |
+| xacro | Macro language that generates URDF (variables, maths, includes) so you don't repeat yourself. One number (e.g. wheel radius) defined once, used everywhere |
+| SDF | Gazebo's own XML format. Describes worlds and models, including sensors and plugins. Gazebo converts your URDF into SDF when it spawns the robot |
+| REP 105 | ROS convention for mobile-robot frame names: `map → odom → base_link` and what each one means |
+| REP 103 | ROS convention for units and axes: metres, radians, x forward, y left, z up |
+
+## 2. Robot description
+
+| Term | Plain meaning |
+|---|---|
+| Link | A rigid body, and the frame attached to it |
+| Joint | How a child link attaches to its parent: `fixed`, `continuous` (spins forever, e.g. a wheel), `revolute` (limited angle). Has an origin (where the child sits on the parent) and, if it moves, an axis |
+| Joint axis | The **direction** a joint turns about, a vector like `0 1 0` (the y-axis). Not a part: no bar or shaft is implied |
+| Track width (`wheel_separation`) | Distance between the two wheels' contact points, b. A number, used in the URDF wheel-joint origins (y = ±b/2) and in DiffDrive's config |
+| Inertial | A link's mass, centre of mass and inertia matrix. Physics needs it, RViz doesn't |
+| Caster | Passive, freely swivelling wheel or ball (shopping-trolley front wheel). Not driven; gives a 2-wheel robot its third contact point so it doesn't tip |
+| Centre of mass (CoM) | The point the weight acts through. For a 2-wheel + caster robot it must sit between the axle and the caster, or the robot tips |
+| Footprint | The robot's outline on the floor, as Nav2 sees it (a polygon or a radius). Used for collision checking in the costmaps |
+| URDF root link | The one link in the URDF with no parent. The top of the **robot's** tree, not the top of the TF tree |
+
+## 3. Frames and TF
+
+| Term | Plain meaning |
+|---|---|
+| TF / tf2 | ROS's library of frames and the transforms between them, with a short time history |
+| TF tree root | The top frame of the whole TF tree: `map` (or `odom` before there's a map). The robot's tree hangs below it |
+| `/tf` vs `/tf_static` | Topics for transforms that change (wheels, `odom → base`) vs ones that never change (bolted-on parts) |
+| `map` | World-fixed frame; correct but jumps when localisation corrects |
+| `odom` | Where the robot started; smooth but drifts. Pose in it = odometry |
+| `base_link` | Frame bolted to the robot body (REP 105) |
+| `base_footprint` | Convention (not in REP 105): `base_link` projected onto the floor, z = 0 |
+| `child_frame_id` | In an odometry message or plugin config: the **name** of the robot frame whose pose is being reported, i.e. the child of `odom` |
+| Intrinsics | A camera's own numbers: focal length and image centre in pixels (the K matrix in `CameraInfo`), plus distortion coefficients. Found by calibration with a checkerboard |
+| Lens distortion | Physical bending by the lens (wide lenses curve straight lines near the edges). Undone in software after calibration (`image_proc`) |
+| KF (Kalman filter) | Each step: **predict** forward with a motion model (uncertainty grows), then **update** with a measurement, weighted by the two covariances. Velocity is inferred from successive positions, not measured |
+| σ (sigma) | Standard deviation: the spread of a noisy reading around its true value |
+| Optical frame | Camera frame with z forward, x right, y down (image convention), vs the body convention x forward, z up |
+
+How the robot's tree hangs off the world frames, and who publishes each edge:
+
+```mermaid
+flowchart TD
+  M[map] -->|"static identity, launch file (step 4)"| O[odom]
+  O -->|"DiffDrive (child_frame_id = URDF root)"| R["URDF root (robot body)"]
+  R -->|RSP| W[wheels]
+  R -->|RSP| S[sensors, caster]
+```
+
+## 4. Nodes and Gazebo plugins
+
+| Term | Plain meaning |
+|---|---|
+| RSP (`robot_state_publisher`) | Node that reads the URDF and `/joint_states` and publishes every edge **below the URDF root** on `/tf` and `/tf_static` |
+| KDL | The kinematics library RSP uses to walk the URDF tree |
+| DiffDrive system | Gazebo plugin with two jobs: mixer (`/cmd_vel` (v, ω) → wheel speeds) and odometry (actual wheel motion → `odom → child_frame_id`). Reads the wheels inside Gazebo, not from `/joint_states` |
+| JointStatePublisher system | Gazebo plugin: publishes joint angles (the sim's encoders) on `/joint_states`. Only RSP uses them, to draw the wheels |
+| Sensors system | World plugin that renders gpu_lidar and camera data. Without it sensors publish nothing |
+| `gz_frame_id` | SDF sensor tag: the frame name Gazebo stamps on the sensor data |
+| Bridge `[` / `]` / `@` | `ros_gz_bridge` direction: `[` gz → ROS, `]` ROS → gz, `@` both ways |

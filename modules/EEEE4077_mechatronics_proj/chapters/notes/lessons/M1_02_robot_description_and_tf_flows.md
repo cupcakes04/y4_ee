@@ -146,4 +146,4 @@ flowchart TD
 
 ## G. Still open (step-2 spec)
 
-Root frame (`base_footprint` + `base_link`, or `base_link` only); sizes (the corridor is 2.4 m wide); lidar height (0.3 m hits actors [M:q3_lidar_actor]); camera height, pitch, resolution, FoV and rate (iGPU, Q11); lidar noise, with a value from the datasheet of the lidar you'd buy for the hardware build; **Q4**: what each link needs (visual for RViz, collision + inertial for Gazebo, footprint for Nav2).
+Root frame (`base_footprint` + `base_link`, or `base_link` only); sizes (the corridor is 2.4 m wide); lidar height (0.3 m hits actors [M:q3_lidar_actor]); camera height, pitch, resolution, FoV and rate (iGPU, Q11); lidar noise, with a value from the datasheet of the lidar you'd buy for the hardware build; **link needs**: what each link carries (visual for RViz, collision + inertial for Gazebo, footprint for Nav2).

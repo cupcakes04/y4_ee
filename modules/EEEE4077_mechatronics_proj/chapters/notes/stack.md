@@ -39,6 +39,8 @@ One line each, in the student's words, added when an explain-back lands or a bug
 | 2026-11-30 | Command vs odom | DiffDrive is the mixer, like a drone's allocation: (v, ω) → wheel speeds; physics moves it, then odom comes from what the wheels actually did |
 | 2026-11-30 | Data and frames | Data stays in its sensor frame forever; any frame on the tree can be had by transforming at use time |
 | 2026-11-30 | Wheels in TF | Wheels are links too; JointStatePublisher is the sim's encoder → `/joint_states` → RSP gives `base → wheel` for the view |
+| 2026-12-01 | Root frame | DiffDrive keeps 2D to 2D (`odom → base_footprint`, z = 0); the 3D offset up to `base_link` is a fixed edge the URDF owns |
+| 2026-12-01 | Fixed joints in Gazebo | Bolted-together links become one rigid body in physics (masses and inertias lumped, like a drone airframe); only ROS/TF keeps them as separate links |
 
 ## 3. Tools
 

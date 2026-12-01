@@ -1,9 +1,9 @@
 # Plan
 
-**Updated 2026-11-30 (wk 14).** Rewritten at the end of every session (AGENTS.md §0).
-- **Now:** M1 step 2 concept pass done (2026-11-29/30): architecture derived from first principles as 4 flows + TF tree ([lessons/M1_02](lessons/M1_02_robot_description_and_tf_flows.md), [What clicked](stack.md)). Local-costmap-in-`odom` explain-back closed. Step 2 spec and build not started; `ws/src` empty. Learning method updated (ws/README loop step 2).
-- **Next:** step 2 spec numbers (root frame, sizes, sensor heights, camera settings, lidar noise from a datasheet) + Q4 (what each link needs), then build `fyp_description`.
-- **Waiting on you:** commit the FYP module edits from this session (milestone file, stack.md, plan.md). Optional: a WSL Ubuntu 24.04 distro with ROS 2 Jazzy on the PC, so FYP work isn't laptop-only.
+**Updated 2026-12-01 (wk 14).** Rewritten at the end of every session (AGENTS.md §0).
+- **Now:** M1 step 2 spec complete (2026-12-01): 6 decisions in the milestone file. Sim robot = Maker's Pet BLD-120MM geometry [L11][L12] (12.4 cm, lidar plane 0.085 m), camera 640×480, 90°, 10 Hz on a 0.5 m mast, lidar 6 Hz / 0.54° / σ 0.01 m. Aisle width becomes a scenario parameter (swept in M2). Hardware options in `milestones/H_hardware.md`; glossary started in `lessons/glossary.md`.
+- **Next:** build `fyp_description` (you type the URDF; agent hands over package.xml / CMake / inertia macro on request), done-when checks; then re-run the Q3 check at 0.085 m before step 3.
+- **Waiting on you:** commit the FYP module edits (milestone files, register L11–L14 + D5, glossary, plan.md). Optional: WSL Jazzy on the PC.
 
 Rule: each milestone ends in something that **runs and produces a number**. Learn only what the next milestone needs (learn↔build, see [ws/README.md](../../ws/README.md)).
 Order is risk-first: harness and baseline before perception; critic on ground truth before fusion; C++ early because it's the biggest skill gap.
