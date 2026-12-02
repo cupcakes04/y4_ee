@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<!--
+  Gazebo-only parts. ROS ignores <gazebo> tags; Gazebo's URDF->SDF converter reads them.
+  Every Gazebo topic below gets bridged to the same name on the ROS side (config/bridge.yaml).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== Friction: wheels grip, caster slides ===== -->
+  <gazebo reference="left_wheel_link">
+    <mu1>1.0</mu1><mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="right_wheel_link">
+    <mu1>1.0</mu1><mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="caster_link">
+    <mu1>0.0</mu1><mu2>0.0</mu2>
+  </gazebo>
+
+  <!-- ===== DiffDrive: /cmd_vel in (mixer), odometry + odom->base_footprint out (Flow 2) ===== -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_base}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <max_linear_velocity>${max_speed}</max_linear_velocity>
+      <max_linear_acceleration>${max_accel}</max_linear_acceleration>
+      <odom_publish_frequency>${odom_rate}</odom_publish_frequency>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>   <!-- spec 1 -->
+    </plugin>
+  </gazebo>
+
+  <!-- ===== JointStatePublisher: the sim's encoders -> /joint_states -> RSP (Flow 3) ===== -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+    </plugin>
+  </gazebo>
+
+  <!-- ===== Lidar (Flow 4). lidar_link gets merged into base_link: gz_frame_id keeps the URDF name ===== -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <topic>/scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <update_rate>${lidar_rate}</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>${lidar_samples}</samples>
+            <resolution>1</resolution>
+            <min_angle>${-pi}</min_angle>
+            <max_angle>${pi}</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>${lidar_min_range}</min>
+          <max>${lidar_max_range}</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>${lidar_noise_std}</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ===== Camera (Flow 4). Gazebo's camera looks along +x of camera_link,
+       but the image is stamped with the OPTICAL frame (z forward) for the M4 maths ===== -->
+  <gazebo reference="camera_link">
+    <sensor name="camera" type="camera">
+      <topic>/camera/image</topic>   <!-- camera info goes to /camera/camera_info -->
+      <gz_frame_id>camera_optical_frame</gz_frame_id>
+      <update_rate>${camera_rate}</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <camera>
+        <horizontal_fov>${camera_hfov}</horizontal_fov>
+        <image>
+          <width>${camera_width}</width>
+          <height>${camera_height_px}</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>50.0</far>
+        </clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+</robot>

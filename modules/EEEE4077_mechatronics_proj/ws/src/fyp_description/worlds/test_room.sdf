@@ -1,0 +1,75 @@
+<?xml version="1.0" ?>
+<!--
+  Step-2 test room: 4 m x 4 m walls (scan check), one box and one person-sized cylinder (camera check).
+  Robot spawns at the origin facing +x. Step 3's corridor world lives in fyp_bringup, not here.
+-->
+<sdf version="1.10">
+  <world name="test_room">
+
+    <!-- Systems: physics, GUI sync, spawn service, sensor rendering (no Sensors system = no /scan, no image) -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material><diffuse>0.7 0.7 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Four walls, 0.1 m thick, 0.5 m tall, inner faces at x,y = +-2 m -->
+    <model name="walls">
+      <static>true</static>
+      <link name="link">
+        <collision name="north_c"><pose>2.05 0 0.25 0 0 0</pose><geometry><box><size>0.1 4.2 0.5</size></box></geometry></collision>
+        <visual name="north_v"><pose>2.05 0 0.25 0 0 0</pose><geometry><box><size>0.1 4.2 0.5</size></box></geometry></visual>
+        <collision name="south_c"><pose>-2.05 0 0.25 0 0 0</pose><geometry><box><size>0.1 4.2 0.5</size></box></geometry></collision>
+        <visual name="south_v"><pose>-2.05 0 0.25 0 0 0</pose><geometry><box><size>0.1 4.2 0.5</size></box></geometry></visual>
+        <collision name="east_c"><pose>0 -2.05 0.25 0 0 0</pose><geometry><box><size>4.2 0.1 0.5</size></box></geometry></collision>
+        <visual name="east_v"><pose>0 -2.05 0.25 0 0 0</pose><geometry><box><size>4.2 0.1 0.5</size></box></geometry></visual>
+        <collision name="west_c"><pose>0 2.05 0.25 0 0 0</pose><geometry><box><size>4.2 0.1 0.5</size></box></geometry></collision>
+        <visual name="west_v"><pose>0 2.05 0.25 0 0 0</pose><geometry><box><size>4.2 0.1 0.5</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <!-- A box ahead-left: a scan landmark that breaks the room's symmetry (helps spot a mirrored scan) -->
+    <model name="box">
+      <static>true</static>
+      <pose>1.2 0.8 0.15 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.3 0.3 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+          <material><diffuse>0.8 0.2 0.2 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- A person-sized cylinder ahead-right: 1.7 m tall, 0.4 m wide, for the camera check -->
+    <model name="person_stand_in">
+      <static>true</static>
+      <pose>1.6 -0.6 0.85 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.2</radius><length>1.7</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.2</radius><length>1.7</length></cylinder></geometry>
+          <material><diffuse>0.2 0.6 0.2 1</diffuse></material></visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>

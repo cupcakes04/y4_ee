@@ -60,10 +60,11 @@ Why the student does this FYP, and so how we work: `chapters/notes/brief.md` §4
 |---|---|---|
 | Syntax / boilerplate | Agent on request, or copied from official examples | package.xml, CMake install lines, launch skeletons, inertia formulas, YAML formats |
 | Design + wiring | Student decides; agent reviews | Frames, topics and directions, plugins, Nav2 parameter choices and why, the critic's cost, the KF model |
-| Core logic, first of each kind | Student types it | First URDF + Gazebo robot, the C++ critic, the KF, the fusion node |
+| Configuration code (Competent/Delegate topics) | Agent generates it **from the student's spec**; student predicts what it does, runs the done-when checks, debugs first, and reviews it (points to where each spec decision lives) | URDF/xacro, launch files, bridge YAML, world files, package boilerplate, harness plumbing (spawning, logging, batch running) |
+| Core logic (Depth topics) | Student types it; agent reviews | The C++ critic, the KF, the fusion node, metric functions |
 | Debugging | Student first (~20–30 min), then asks with the exact error | Everything |
 
-Middle path when friction is high: the student writes the spec (what and why), the agent turns it into syntax, the student runs and checks it.
+Rule (2026-12-02): type what you'll need to **change under pressure or defend**; generate what you only need to **recognise**. When reviewing generated code, the student adds their own notes and guesses to it: a gappy map is still a map, and an addition marks a possible gap, not a claim to be right.
 
 - **Concepts by explain-back, from first principles:** the agent lays out the facts (never the architecture); the student works the design out flow by flow and explains it back; the agent corrects bluntly until the concept map is right. Method: [ws/README](../../modules/EEEE4077_mechatronics_proj/ws/README.md) loop step 2. One question per turn, no big dumps. When something clicks, one line goes into stack.md *What clicked*, in the student's words. After a concept pass the agent writes the session record into `chapters/notes/lessons/` (facts, the student's flows as corrected, symptom → cause, corrections caught), e.g. `M1_02`. No pre-written lectures, no quizzes.
 - **Schedule:** plan dates are suggestions. State a risk once, factually; don't press it.

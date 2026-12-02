@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<!--
+  Every number of the M1 step-2 spec, in one place. Change a number here, nowhere else.
+  Units: metres, kg, radians, Hz.  Sources: [L11] vendor xacro, [L12] firmware config, [L14] LD14P listings, [E] our choice.
+  Heights below are FROM THE FLOOR unless the name says otherwise.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Body (spec 2) [L11] -->
+  <xacro:property name="floor_clearance" value="0.0149"/>   <!-- = height of base_link above base_footprint (spec 1) -->
+  <xacro:property name="base_diameter"   value="0.124"/>
+  <xacro:property name="body_height"     value="0.0708"/>   <!-- lower body 0.032 + head 0.0388, one simple cylinder -->
+  <xacro:property name="base_mass"       value="0.45"/>     <!-- lower body 0.25 + head 0.20 -->
+  <xacro:property name="base_com_x"      value="-0.015"/>   <!-- [E] CoM a bit behind the axle so it rests on the caster (spec 6) -->
+
+  <!-- Wheels (spec 2) [L11][L12] -->
+  <xacro:property name="wheel_diameter"  value="0.043"/>
+  <xacro:property name="wheel_radius"    value="${wheel_diameter/2}"/>
+  <xacro:property name="wheel_width"     value="0.0055"/>
+  <xacro:property name="wheel_base"      value="0.105043"/> <!-- track width b, centre to centre -->
+  <xacro:property name="wheel_mass"      value="0.05"/>
+
+  <!-- Caster (spec 2) [L11] -->
+  <xacro:property name="caster_diameter" value="0.017"/>
+  <xacro:property name="caster_inset"    value="0.011"/>    <!-- caster centre to the body's back edge -->
+  <xacro:property name="caster_mass"     value="0.05"/>
+
+  <!-- Lidar (spec 3, 5) -->
+  <xacro:property name="lidar_height"    value="0.0853"/>   <!-- scan plane [L11] -->
+  <xacro:property name="lidar_mass"      value="0.20"/>     <!-- puck 0.15 + motor 0.05 [L11] -->
+  <xacro:property name="lidar_rate"      value="6"/>        <!-- [L14] default -->
+  <xacro:property name="lidar_samples"   value="667"/>      <!-- 360 / 0.54 deg [L14] -->
+  <xacro:property name="lidar_min_range" value="0.10"/>     <!-- [L14]; also hides our own body (radius 0.062) -->
+  <xacro:property name="lidar_max_range" value="8.0"/>      <!-- [L14] -->
+  <xacro:property name="lidar_noise_std" value="0.01"/>     <!-- [E] until debt D5 is measured on the kit -->
+
+  <!-- Camera (spec 4) [E] -->
+  <xacro:property name="camera_height"   value="0.50"/>
+  <xacro:property name="camera_pitch"    value="0.0"/>
+  <xacro:property name="camera_hfov"     value="${pi/2}"/>  <!-- 90 deg -->
+  <xacro:property name="camera_width"    value="640"/>
+  <xacro:property name="camera_height_px" value="480"/>
+  <xacro:property name="camera_rate"     value="10"/>
+  <xacro:property name="camera_mass"     value="0.03"/>
+  <xacro:property name="mast_radius"     value="0.005"/>
+  <xacro:property name="mast_mass"       value="0.03"/>
+
+  <!-- DiffDrive limits (spec 2) -->
+  <xacro:property name="max_speed"       value="0.41"/>     <!-- 180 rpm cap [L12] x pi x 0.043 -->
+  <xacro:property name="max_accel"       value="2.0"/>      <!-- [L12] -->
+  <xacro:property name="odom_rate"       value="20"/>       <!-- firmware telemetry 50 ms [L12] -->
+
+  <!-- Derived (don't edit) -->
+  <xacro:property name="body_top"        value="${floor_clearance + body_height}"/>
+  <xacro:property name="mast_length"     value="${camera_height - body_top}"/>
+
+</robot>

@@ -1,0 +1,156 @@
+<?xml version="1.0"?>
+<!--
+  FYP robot: links + joints (the frame tree). Gazebo-only parts live in gazebo.xacro.
+  Frame tree (spec 1, M1 milestone file):
+    base_footprint (floor) -> base_link (chassis bottom)
+      -> left_wheel_link, right_wheel_link  (continuous: angle from /joint_states)
+      -> caster_link, lidar_link, camera_mast_link -> camera_link -> camera_optical_frame  (fixed)
+  x forward, y left, z up (REP 103).
+-->
+<robot name="fyp_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="params.xacro"/>
+  <xacro:include filename="inertia.xacro"/>
+
+  <!-- ===== Root: on the floor, under the axle midpoint. Frame only (spec 6) ===== -->
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${floor_clearance}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ===== Body: one cylinder from the chassis bottom to the head top ===== -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${body_height/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${base_diameter/2}" length="${body_height}"/></geometry>
+      <material name="orange"><color rgba="1.0 0.5 0.1 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${body_height/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${base_diameter/2}" length="${body_height}"/></geometry>
+    </collision>
+    <xacro:inertial_cylinder m="${base_mass}" r="${base_diameter/2}" h="${body_height}">
+      <origin xyz="${base_com_x} 0 ${body_height/2}" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <!-- ===== Wheels. Same axis (+y) on both, so positive = forward on both ===== -->
+  <xacro:macro name="wheel" params="side y_sign">
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel_link"/>
+      <!-- axle height above the floor = wheel radius; base_link is floor_clearance up -->
+      <origin xyz="0 ${y_sign*wheel_base/2} ${wheel_radius - floor_clearance}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+
+    <link name="${side}_wheel_link">
+      <!-- a URDF cylinder's axis is z; roll it by 90 deg so it lies along y -->
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="black"><color rgba="0.1 0.1 0.1 1"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <xacro:inertial_cylinder m="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}">
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      </xacro:inertial_cylinder>
+    </link>
+  </xacro:macro>
+
+  <xacro:wheel side="left"  y_sign="1"/>
+  <xacro:wheel side="right" y_sign="-1"/>
+
+  <!-- ===== Caster: at the back, touching the floor exactly ===== -->
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+    <origin xyz="${caster_inset - base_diameter/2} 0 ${caster_diameter/2 - floor_clearance}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="caster_link">
+    <visual>
+      <geometry><sphere radius="${caster_diameter/2}"/></geometry>
+      <material name="grey"><color rgba="0.6 0.6 0.6 1"/></material>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${caster_diameter/2}"/></geometry>
+    </collision>
+    <xacro:inertial_sphere m="${caster_mass}" r="${caster_diameter/2}">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_sphere>
+  </link>
+
+  <!-- ===== Lidar: on the turning axis, scan plane at lidar_height from the floor =====
+       Mounted UPRIGHT here (the real kit hangs it upside down, spec 3): simpler frames in sim.
+       If the hardware track copies the kit's flip, its driver/TF must match. -->
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 ${lidar_height - floor_clearance}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.03" length="0.016"/></geometry>
+      <material name="dark"><color rgba="0.2 0.2 0.2 1"/></material>
+    </visual>
+    <xacro:inertial_cylinder m="${lidar_mass}" r="0.03" h="0.016">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <!-- ===== Camera mast: stands on the body top at x = 0, above the scan plane ===== -->
+  <joint name="camera_mast_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_mast_link"/>
+    <origin xyz="0 0 ${body_height}" rpy="0 0 0"/>   <!-- frame at the mast's foot -->
+  </joint>
+
+  <link name="camera_mast_link">
+    <visual>
+      <origin xyz="0 0 ${mast_length/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${mast_radius}" length="${mast_length}"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <xacro:inertial_cylinder m="${mast_mass}" r="${mast_radius}" h="${mast_length}">
+      <origin xyz="0 0 ${mast_length/2}" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <!-- ===== Camera body frame: x forward (REP 103), at camera_height from the floor ===== -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="camera_mast_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0 0 ${mast_length}" rpy="0 ${camera_pitch} 0"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.02 0.03 0.02"/></geometry>
+      <material name="blue"><color rgba="0.1 0.3 0.9 1"/></material>
+    </visual>
+    <xacro:inertial_box m="${camera_mass}" x="0.02" y="0.03" z="0.02">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_box>
+  </link>
+
+  <!-- ===== Optical frame: same point, z forward, x right, y down. Frame only ===== -->
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <link name="camera_optical_frame"/>
+
+  <!-- Gazebo plugins, sensors, friction -->
+  <xacro:include filename="gazebo.xacro"/>
+
+</robot>

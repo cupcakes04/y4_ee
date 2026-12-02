@@ -1,9 +1,9 @@
 # Plan
 
-**Updated 2026-12-01 (wk 14).** Rewritten at the end of every session (AGENTS.md §0).
-- **Now:** M1 step 2 spec complete (2026-12-01): 6 decisions in the milestone file. Sim robot = Maker's Pet BLD-120MM geometry [L11][L12] (12.4 cm, lidar plane 0.085 m), camera 640×480, 90°, 10 Hz on a 0.5 m mast, lidar 6 Hz / 0.54° / σ 0.01 m. Aisle width becomes a scenario parameter (swept in M2). Hardware options in `milestones/H_hardware.md`; glossary started in `lessons/glossary.md`.
-- **Next:** build `fyp_description` (you type the URDF; agent hands over package.xml / CMake / inertia macro on request), done-when checks; then re-run the Q3 check at 0.085 m before step 3.
-- **Waiting on you:** commit the FYP module edits (milestone files, register L11–L14 + D5, glossary, plan.md). Optional: WSL Jazzy on the PC.
+**Updated 2026-12-02 (wk 14).** Rewritten at the end of every session (AGENTS.md §0).
+- **Now:** M1 step 2 spec complete (6 decisions, milestone file); `ws/src/fyp_description` generated from it under the new build split (agent generates configuration code, you predict / run / debug / review; Depth code stays yours: brief decision log 2026-12-02). Headless smoke test passes (topics, rates, frames); odom disagrees with Gazebo truth on turns, cause open.
+- **Next:** you: predictions in `answer.md` → done-when checks with GUI + RViz → odom-on-turns debug → re-run the Q3 check at 0.085 m → step 3 (corridor world, aisle width as a parameter).
+- **Waiting on you:** commit the FYP module edits (milestone files, `ws/src/fyp_description`, register L11–L14 + D5, glossary, brief, plan.md) and `.agents/fyp/AGENTS.md`. Optional: WSL Jazzy on the PC.
 
 Rule: each milestone ends in something that **runs and produces a number**. Learn only what the next milestone needs (learn↔build, see [ws/README.md](../../ws/README.md)).
 Order is risk-first: harness and baseline before perception; critic on ground truth before fusion; C++ early because it's the biggest skill gap.
