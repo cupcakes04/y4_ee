@@ -43,9 +43,9 @@
       <pose>0 0 0 0 0 0</pose>
       <link name="link">
 
-        <!-- Low lidar: the height a small robot's 2D lidar would sit at -->
+        <!-- Low lidar: the kit's scan plane (LD14P, 0.0853 m, M1 spec 3). Runs of 2026-11-19 used 0.3 m (git history) -->
         <sensor name="lidar_low" type="gpu_lidar">
-          <pose>0 0 0.3 0 0 0</pose>
+          <pose>0 0 0.0853 0 0 0</pose>
           <topic>/scan_low</topic>
           <gz_frame_id>lidar_low</gz_frame_id>
           <update_rate>10</update_rate>

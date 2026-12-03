@@ -142,6 +142,11 @@ flowchart TD
 - Hand-typed `static_transform_publisher` = debug only. A fixed transform that isn't part of the robot goes in the launch file.
 - `gz_frame_id` makes Gazebo use the URDF name, not the reverse.
 - Merging fixed links keeps the mass and shape; only the link *name* is lost.
+- (2026-12-03) `/joint_states` carries joint angles/velocities per named joint (here the two wheels), not body velocities (u v w, p q r: aerial notation).
+- (2026-12-03) RViz doesn't ask RSP for TF; RSP publishes `/tf` + `/tf_static`, RViz just subscribes.
+- (2026-12-03) Fixed links are lumped all the way up into the **root** (`base_footprint`), not into `base_link` (the agent had said `base_link`).
+- (2026-12-03) The optical joint's `rpy(−π/2, 0, −π/2)` is a fixed relabelling of axes (z forward, x right, y down), not a movable camera: every joint in the camera chain is fixed.
+- (2026-12-03) Odom vs truth: compare *changes* with the robot stopped; absolute values read while moving made a fake second bug.
 - The parent → child direction got flipped twice. Agreed it's a notation slip, not a gap in understanding; the rule in §D settles it.
 
 ## G. Still open (step-2 spec)

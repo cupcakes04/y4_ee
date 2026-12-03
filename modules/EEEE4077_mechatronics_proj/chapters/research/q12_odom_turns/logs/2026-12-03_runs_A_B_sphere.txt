@@ -1,0 +1,17 @@
+# Q12 fix test (GUI), 2026-12-03 14:21. odom_check.py runs A + B on the SPHERE wheel collision, pasted by student (milestones/assets/log.txt), verbatim. n = 1 each (plan said 3x).
+# Outcome: A ratio 1.000 (2.4480 vs 2.4481); B2 ratio 1.000 (2.4535 vs 2.4534); B1 straight 0.7685 vs 0.7664 m (+0.27 %, cylinder was +0.33 %); B1 truth yaw +0.0018 while driving straight.
+
+nicholas@nicholas-IdeaPad-Slim-3-15AMN8:~/projects/y4_ee/modules/EEEE4077_mechatronics_proj/ws/experiments/q12_odom_turns$ python3 odom_check.py 0,0.5,5 --label A
+python3 odom_check.py 0.2,0,4 0,0.5,5 --label B
+== run A  steps [(0.0, 0.5, 5.0)]
+     start  odom x +0.1197 y +0.3471 yaw +2.4333   |  truth x +0.1368 y +0.4199 yaw +2.3402
+    step 1  odom x +0.1197 y +0.3471 yaw +4.8813   |  truth x +0.1368 y +0.4199 yaw -1.4949
+    step 1  dyaw odom +2.4480 truth +2.4481 (ratio 1.000)   |  dist odom 0.0000 truth 0.0000
+== run B  steps [(0.2, 0.0, 4.0), (0.0, 0.5, 5.0)]
+     start  odom x +0.1197 y +0.3471 yaw -1.4018   |  truth x +0.1368 y +0.4199 yaw -1.4949
+    step 1  odom x +0.2489 y -0.4105 yaw -1.4018   |  truth x +0.1948 y -0.3443 yaw -1.4930
+    step 1  dyaw odom -0.0000 truth +0.0018 (ratio -0.000)   |  dist odom 0.7685 truth 0.7664
+    step 2  odom x +0.2489 y -0.4105 yaw +1.0517   |  truth x +0.1948 y -0.3444 yaw +0.9603
+    step 2  dyaw odom +2.4535 truth +2.4534 (ratio 1.000)   |  dist odom 0.0000 truth 0.0000
+     total  dyaw odom +2.4535 truth +2.4552 (ratio 0.999)   |  dist odom 0.7685 truth 0.7664
+nicholas@nicholas-IdeaPad-Slim-3-15AMN8:~/projects/y4_ee/modules/EEEE4077_mechatronics_proj/ws/experiments/q12_odom_turns$ 

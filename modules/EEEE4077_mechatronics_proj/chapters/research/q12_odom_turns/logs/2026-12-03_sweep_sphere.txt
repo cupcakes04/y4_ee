@@ -1,0 +1,17 @@
+# Q12 rate sweep (GUI), 2026-12-03 14:18. odom_check.py output pasted by student (milestones/assets/log.txt), verbatim. Wheel collision ALREADY SPHERE (edited 14:13), so this is the fix test, not a cylinder baseline.
+# Outcome: w 0.2 ratio 1.000 (1.5780 vs 1.5780); w 1.0 compare line missing from paste, from the poses: odom 2.4333-0.7003 = 1.7330, truth 2.3402-0.6072 = 1.7330, ratio 1.000.
+
+ments/q12_odom_turns$ cd ~/projects/y4_ee/modules/EEEE4077_mechatronics_proj/ws/experiments/q12_odom_turns
+python3 odom_check.py 0,0.2,8 --label w0.2
+python3 odom_check.py 0,1.0,2 --label w1.0
+== run w0.2  steps [(0.0, 0.2, 8.0)]
+     start  odom x +0.1197 y +0.3471 yaw -0.8777   |  truth x +0.1368 y +0.4198 yaw -0.9708
+    step 1  odom x +0.1197 y +0.3471 yaw +0.7003   |  truth x +0.1368 y +0.4198 yaw +0.6072
+    step 1  dyaw odom +1.5780 truth +1.5780 (ratio 1.000)   |  dist odom 0.0000 truth 0.0000
+== run w1.0  steps [(0.0, 1.0, 2.0)]
+     start  odom x +0.1197 y +0.3471 yaw +0.7003   |  truth x +0.1368 y +0.4198 yaw +0.6072
+    step 1  odom x +0.1197 y +0.3471 yaw +2.4333   |  truth x +0.1368 y +0.4199 yaw +2.3402
+nicholas@nicholas-IdeaPad-Slim-3-15AMN8:~/projects/y4_ee/modules/EEEE4077_mechatronics_proj/ws/experiments/q12_odom_turns$ 
+
+
+

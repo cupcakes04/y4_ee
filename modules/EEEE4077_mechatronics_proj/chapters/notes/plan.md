@@ -1,9 +1,9 @@
 # Plan
 
-**Updated 2026-12-02 (wk 14).** Rewritten at the end of every session (AGENTS.md §0).
-- **Now:** M1 step 2 spec complete (6 decisions, milestone file); `ws/src/fyp_description` generated from it under the new build split (agent generates configuration code, you predict / run / debug / review; Depth code stays yours: brief decision log 2026-12-02). Headless smoke test passes (topics, rates, frames); odom disagrees with Gazebo truth on turns, cause open.
-- **Next:** you: predictions in `answer.md` → done-when checks with GUI + RViz → odom-on-turns debug → re-run the Q3 check at 0.085 m → step 3 (corridor world, aisle width as a parameter).
-- **Waiting on you:** commit the FYP module edits (milestone files, `ws/src/fyp_description`, register L11–L14 + D5, glossary, brief, plan.md) and `.agents/fyp/AGENTS.md`. Optional: WSL Jazzy on the PC.
+**Updated 2026-12-03 (wk 14).** Rewritten at the end of every session (AGENTS.md §0).
+- **Now:** M1 step 2 ✅ (2026-12-03): `fyp_description` passes all done-when checks; **Q12 answered** (cylinder wheel rim contact made odom over-count turns ×1.052; sphere wheel collision → 1.000 [M:q12_odom_turns]); camera lowered to 0.25 m (brief decision log). Q3 re-check at the kit's 0.0853 m: **yes**, 100 % GUI + headless; a person shows up as two feet (M4 clustering must merge them).
+- **Next:** you: step 3 (corridor world, aisle width as a parameter); before it, read plan.md *Parked debt* triggers.
+- **Waiting on you:** commit the FYP module (`ws/src/fyp_description`, `ws/experiments/q12_odom_turns` + `q3_lidar_actor` changes, `chapters/research/q12_odom_turns` + Q3 update, milestone file, plan, questions, brief, stack, lessons, ws/README) and `.agents/fyp/AGENTS.md` (§0 end steps, §4 block walk / predictions / turn shape / debugging). Optional: WSL Jazzy on the PC.
 
 Rule: each milestone ends in something that **runs and produces a number**. Learn only what the next milestone needs (learn↔build, see [ws/README.md](../../ws/README.md)).
 Order is risk-first: harness and baseline before perception; critic on ground truth before fusion; C++ early because it's the biggest skill gap.
@@ -32,6 +32,7 @@ Engineering shortcuts that are fine until their trigger fires. Read at each mile
 
 | Shortcut | Trigger: do it when | Cost / how | From |
 |---|---|---|---|
+| Sim wheel track taken from CAD (`wheel_base`); sim odom fixed by sphere collision only [M:q12_odom_turns] | Hardware track: first odom test on the real kit | Turn-in-place calibration of the effective track on the real floor; set the driver's track from it | M1 step 2 |
 | `q3_check.py` counts scans from node start, slightly before `t0` (289 scans in "28 s" at 10 Hz) | The script, or its counting logic, is reused for a metric | Start the window at sim time `t0` | M1 step 1 |
-| The Q3 lane check counts "any hit in the lane", not the person's shape (leg vs torso) | M4 scan masking needs per-person clusters or shape | Add a cluster/shape check on the actor's returns | M1 step 1 |
+| The Q3 lane check counts "any hit in the lane", not the person's shape. **Partly done 2026-12-03**: at 0.0853 m a person = 1–2 foot clusters up to 0.79 m apart, changing every scan [M:q3_lidar_actor] | M4 scan masking / clustering | Merge both feet into one person (leg-tracker style); test on actor scans at 0.54° | M1 step 1 |
 | RTF [M:q3_lidar_actor] is single instantaneous `/stats` samples, not an average | Q4 (runs per hour, M2 step 8) | Average RTF over each run, logged per run | M1 step 1 |

@@ -47,3 +47,4 @@ flowchart TD
 | Write-up | Question | Status |
 |---|---|---|
 | [q3_lidar_actor](q3_lidar_actor/README.md) | Q3: does Gazebo Harmonic's `gpu_lidar` see actors? | Answered 2026-11-19 |
+| [q12_odom_turns](q12_odom_turns/README.md) | Q12: why does sim odom over-count turns? | Answered 2026-12-03 |

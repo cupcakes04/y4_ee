@@ -68,9 +68,9 @@ rviz2 --ros-args -p use_sim_time:=true      # sim time: RViz must agree with the
 2. **Axes** (orientation). Bottom-left *Add* → *By display type* → `Axes` → OK. Red = +x (towards the actor), green = +y.
 3. **Low scan.** *Add* → `LaserScan` → OK. Expand it → *Topic*: pick `/scan_low`. Set *Size (m)* `0.05`, *Color Transformer* `FlatColor`, *Color* red.
 4. **High scan.** *Add* → `LaserScan` again → *Topic* `/scan_high`, *Size* `0.05`, *FlatColor* blue.
-   This scan is in frame `lidar_high`, but the view is in `lidar_low`. RViz needs a TF between them, or it queues the scans waiting for one and drops them ("queue is full"). In another terminal, publish the fixed offset (high is 0.7 m above low):
+   This scan is in frame `lidar_high`, but the view is in `lidar_low`. RViz needs a TF between them, or it queues the scans waiting for one and drops them ("queue is full"). In another terminal, publish the fixed offset (high is 0.9147 m above low; it was 0.7 before the 2026-12 re-check moved the low lidar from 0.3 m to 0.0853 m):
    ```bash
-   ros2 run tf2_ros static_transform_publisher --z 0.7 --frame-id lidar_low --child-frame-id lidar_high
+   ros2 run tf2_ros static_transform_publisher --z 0.9147 --frame-id lidar_low --child-frame-id lidar_high
    ```
    With a real robot, `robot_state_publisher` publishes these sensor transforms from the URDF (step 2).
 5. Saved config: `q3.rviz` in this folder (from run 2). Next time: `rviz2 -d q3.rviz --ros-args -p use_sim_time:=true`.

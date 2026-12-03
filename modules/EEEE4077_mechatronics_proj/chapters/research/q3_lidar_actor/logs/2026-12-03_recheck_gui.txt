@@ -1,0 +1,15 @@
+# Q3 re-check run 1 (GUI), 2026-12-03 15:10. lidar_low at 0.0853 m (was 0.3). Output pasted by student (milestones/assets/log.txt), verbatim.
+# Outcome: frame_id lidar_low OK; actor-lane hit 287/287 (100%) at 0.0853 m and 1.0 m; control 287/287; RTF 0.999 (GUI). Screenshot: ../media/2026-12-03_recheck_gui_scan_low.png
+
+nicholas@nicholas-IdeaPad-Slim-3-15AMN8:~/projects/y4_ee/modules/EEEE4077_mechatronics_proj/ws/experiments/q3_lidar_actor$ ros2 topic echo /scan_low --once --field header      # frame_id should read lidar_low
+python3 q3_check.py --ros-args -p use_sim_time:=true   # ~30 s, prints 2 lines
+gz topic -e -t /stats -n 1 | grep real_time_factor    # RTF with GUI
+stamp:
+  sec: 464
+  nanosec: 800000000
+frame_id: lidar_low
+---
+[INFO] [1796281738.075197799] [q3_check]: started at sim t = 466.2 s, running 28 sim s
+/scan_low: scans=287  actor-lane hit in 287/287 (100%), max points on actor=11  |  control hit in 287/287 (100%)
+/scan_high: scans=287  actor-lane hit in 287/287 (100%), max points on actor=11  |  control hit in 287/287 (100%)
+real_time_factor: 0.99914073896449052

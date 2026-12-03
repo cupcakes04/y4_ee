@@ -1,0 +1,44 @@
+# Q3 shape probe (headless sim still running from run 2), 2026-12-03. ws/experiments/q3_lidar_actor/q3_shape_probe.py, run by the agent, verbatim.
+# Outcome: ankle hits vary 4-11 points, y-extent 0.15-0.79 m through the stride (feet); torso hits 6-11 points, 0.11-0.34 m. Same max (11) = coincidence, not a cap. Hit centre matches the scripted path (-0.004 / -0.016 m).
+
+[INFO] [1796282342.448156577] [q3_shape_probe]: started at sim t = 323.5 s, running 28 sim s
+
+/scan_low: 284 scans, 36 with the actor at |y| < 0.5
+  points     min 4  median 6.0  max 11   distinct counts [4, 5, 6, 7, 9, 10, 11]
+  y-extent   min 0.152  median 0.435  max 0.792 m  (along the walk)
+  x-extent   min 0.072  median 0.219  max 0.393 m  (depth)
+  hit centre - expected actor y: median -0.004 m (checks the path timing)
+  first 12 near scans (t, actor_y, n, y-extent, x-extent):
+      324.60  -0.40   7  0.572  0.294
+      324.70  -0.30  11  0.792  0.351
+      324.80  -0.20   6  0.574  0.289
+      324.90  -0.10   4  0.410  0.243
+      325.00  +0.00   5  0.211  0.187
+      325.10  +0.10   5  0.175  0.072
+      325.20  +0.20   7  0.413  0.085
+      325.30  +0.30  11  0.761  0.194
+      325.40  +0.40   9  0.702  0.180
+      331.60  +0.40   4  0.152  0.179
+      331.70  +0.30   7  0.431  0.257
+      331.80  +0.20  10  0.670  0.393
+
+/scan_high: 284 scans, 36 with the actor at |y| < 0.5
+  points     min 6  median 10.0  max 11   distinct counts [6, 7, 9, 10, 11]
+  y-extent   min 0.108  median 0.269  max 0.337 m  (along the walk)
+  x-extent   min 0.069  median 0.215  max 0.403 m  (depth)
+  hit centre - expected actor y: median -0.016 m (checks the path timing)
+  first 12 near scans (t, actor_y, n, y-extent, x-extent):
+      324.60  -0.40  10  0.236  0.403
+      324.70  -0.30  10  0.265  0.219
+      324.80  -0.20  10  0.279  0.153
+      324.90  -0.10  11  0.319  0.198
+      325.00  +0.00   9  0.258  0.159
+      325.10  +0.10   9  0.282  0.233
+      325.20  +0.20   7  0.221  0.195
+      325.30  +0.30   7  0.228  0.266
+      325.40  +0.40   6  0.108  0.211
+      331.60  +0.40  10  0.254  0.371
+      331.70  +0.30  11  0.297  0.348
+      331.80  +0.20  11  0.317  0.340
+
+max points over the whole run: {'/scan_low': 11, '/scan_high': 11}

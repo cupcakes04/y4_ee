@@ -54,9 +54,13 @@
         <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
         <material name="black"><color rgba="0.1 0.1 0.1 1"/></material>
       </visual>
-      <collision>
+      <!-- sphere, not cylinder: rim contact made odom over-count turns 5 % (Q12) -->
+      <!-- <collision>
         <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
         <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision> -->
+      <collision>
+        <geometry><sphere radius="${wheel_radius}"/></geometry>
       </collision>
       <xacro:inertial_cylinder m="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}">
         <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>

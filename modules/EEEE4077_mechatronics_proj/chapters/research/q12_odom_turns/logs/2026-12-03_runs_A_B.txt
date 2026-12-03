@@ -1,0 +1,34 @@
+# Q12 runs A + B (GUI), 2026-12-03. ws/experiments/q12_odom_turns/odom_check.py output pasted by student (milestones/assets), verbatim.
+# Outcome: turn ratio odom/truth 1.052 in A and in B step 2; straight 0.7803 vs 0.7777 m; straight adds no yaw. Screenshot: ../media/2026-12-03_rviz_odom_yaw_drift.png
+
+nicholas@nicholas-IdeaPad-Slim-3-15AMN8:~/projects/y4_ee/modules/EEEE4077_mechatronics_proj/ws/experiments/odom_check$ cd ~/projects/y4_ee/modules/EEEE4077_mechatronics_proj/ws/experiments/odom_check
+
+python3 odom_check.py --snapshot             # read both now, no driving
+python3 odom_check.py 0,0.5,5 --label A      # A: turn on the spot, 0.5 rad/s, 5 s
+python3 odom_check.py 0.2,0,4 0,0.5,5 --label B   # B: drive 4 s, stop, turn 5 s
+# C: set max_accel to 0.5 in params.xacro, restart sim, rerun B with --label C
+       now  odom x +0.5851 y -0.7790 yaw +0.8644   |  truth x +1.0622 y -0.5613 yaw +1.4463
+== run A  steps [(0.0, 0.5, 5.0)]
+     start  odom x +0.5851 y -0.7790 yaw +0.8644   |  truth x +1.0622 y -0.5613 yaw +1.4463
+    step 1  odom x +0.5851 y -0.7790 yaw +3.3744   |  truth x +1.0622 y -0.5613 yaw -2.4518
+    step 1  dyaw odom +2.5100 truth +2.3851 (ratio 1.052)   |  dist odom 0.0000 truth 0.0000
+== run B  steps [(0.2, 0.0, 4.0), (0.0, 0.5, 5.0)]
+     start  odom x +0.5851 y -0.7790 yaw -2.9088   |  truth x +1.0622 y -0.5613 yaw -2.4518
+    step 1  odom x -0.1742 y -0.9590 yaw -2.9088   |  truth x +0.4623 y -1.0562 yaw -2.4521
+    step 1  dyaw odom -0.0000 truth -0.0003 (ratio   -  )   |  dist odom 0.7803 truth 0.7777
+    step 2  odom x -0.1742 y -0.9590 yaw -0.4748   |  truth x +0.4623 y -1.0562 yaw -0.1390
+    step 2  dyaw odom +2.4340 truth +2.3130 (ratio 1.052)   |  dist odom 0.0000 truth 0.0000
+     total  dyaw odom +2.4340 truth +2.3127 (ratio 1.052)   |  dist odom 0.7803 truth 0.7777
+
+
+nicholas@nicholas-IdeaPad-Slim-3-15AMN8:~/projects/y4_ee/modules/EEEE4077_mechatronics_proj/ws/experiments/odom_check$ python3 odom_check.py 0,0.2,8 --label w0.2
+python3 odom_check.py 0,1.0,2 --label w1.0
+== run w0.2  steps [(0.0, 0.2, 8.0)]
+     start  odom x -0.1742 y -0.9590 yaw -0.4748   |  truth x +0.4623 y -1.0562 yaw -0.1390
+    step 1  odom x -0.1742 y -0.9590 yaw +1.1038   |  truth x +0.4623 y -1.0562 yaw +1.3611
+    step 1  dyaw odom +1.5786 truth +1.5001 (ratio 1.052)   |  dist odom 0.0000 truth 0.0000
+== run w1.0  steps [(0.0, 1.0, 2.0)]
+     start  odom x -0.1742 y -0.9590 yaw +1.1038   |  truth x +0.4623 y -1.0562 yaw +1.3611
+    step 1  odom x -0.1742 y -0.9590 yaw +3.0298   |  truth x +0.4623 y -1.0562 yaw -3.0917
+    step 1  dyaw odom +1.9260 truth +1.8304 (ratio 1.052)   |  dist odom 0.0000 truth 0.0000
+nicholas@nicholas-IdeaPad-Slim-3-15AMN8:~/projects/y4_ee/modules/EEEE4077_mechatronics_proj/ws/experiments/odom_check$ 

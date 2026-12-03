@@ -35,7 +35,7 @@
   <xacro:property name="lidar_noise_std" value="0.01"/>     <!-- [E] until debt D5 is measured on the kit -->
 
   <!-- Camera (spec 4) [E] -->
-  <xacro:property name="camera_height"   value="0.50"/>
+  <xacro:property name="camera_height"   value="0.25"/>
   <xacro:property name="camera_pitch"    value="0.0"/>
   <xacro:property name="camera_hfov"     value="${pi/2}"/>  <!-- 90 deg -->
   <xacro:property name="camera_width"    value="640"/>

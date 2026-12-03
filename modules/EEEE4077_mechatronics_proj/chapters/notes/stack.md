@@ -11,8 +11,8 @@ Status: ✅ done · 🎯 next · ⬜ later. Notes: the student's own in [`concep
 |---|---|---|---|---|
 | ROS 2 core: colcon, packages, topics/services/actions, params, launch | all | Competent | ✅ concepts | Concepts in ROS2_notes 01–05; code comes with M1 |
 | tf2 + REP 105 frames (`map → odom → base_link → laser/camera`) | all | Competent | ✅ concepts | Tell a "which frames" failure from a "when" failure and fix both |
-| URDF/xacro, robot_state_publisher, RViz2 | M1, M4 viz | Competent (xacro syntax: Delegate) | 🎯 | Your own robot's frame tree, built and checked in RViz |
-| Gazebo Harmonic: worlds, SDF, system plugins, actors | M1 | Competent | 🎯 | Your robot driving in a world, sensors on ROS topics |
+| URDF/xacro, robot_state_publisher, RViz2 | M1, M4 viz | Competent (xacro syntax: Delegate) | ✅ M1 step 2 | Your own robot's frame tree, built and checked in RViz |
+| Gazebo Harmonic: worlds, SDF, system plugins, actors | M1 | Competent | ✅ M1 step 2 (actors: step 3) | Your robot driving in a world, sensors on ROS topics |
 | `ros_gz_bridge`, `/clock`, `use_sim_time` | M1 | Competent | ✅ (2026-11-19) | Debug a missing bridge or a clock mismatch |
 | Nav2 architecture: map server, planner vs controller, costmaps, BT navigator, lifecycle | M1 | Competent | ⬜ | Read a Nav2 params file and say what each block does |
 | MPPI algorithm: sampling, rollouts, critics, softmax weighting, key params | M2–M3 | **Depth** | ⬜ | Predict what changing `temperature`, `batch_size`, `time_steps`, critic weights does. Old note to check: `archive/.../research/notes/4_1_*` |
@@ -25,7 +25,7 @@ Status: ✅ done · 🎯 next · ⬜ later. Notes: the student's own in [`concep
 
 ## 2. What clicked
 
-One line each, in the student's words, added when an explain-back lands or a bug finally makes sense. Newest last.
+One line each, in the student's words. The agent finds them by searching the session's chat (explain-backs that landed, bugs that finally made sense, "oh"/"got it" moments) and adds them at session end; the student doesn't repeat them. Newest last.
 
 | Date | Topic | What clicked |
 |---|---|---|
@@ -39,6 +39,9 @@ One line each, in the student's words, added when an explain-back lands or a bug
 | 2026-11-30 | Command vs odom | DiffDrive is the mixer, like a drone's allocation: (v, ω) → wheel speeds; physics moves it, then odom comes from what the wheels actually did |
 | 2026-11-30 | Data and frames | Data stays in its sensor frame forever; any frame on the tree can be had by transforming at use time |
 | 2026-11-30 | Wheels in TF | Wheels are links too; JointStatePublisher is the sim's encoder → `/joint_states` → RSP gives `base → wheel` for the view |
+| 2026-12-03 | URDF → RViz | "The URDF already describes the joints and links; RViz just needs all of them in one TF tree" (+ wheels only show when `/joint_states` arrives: "oh damn I can see the wheels clearly now") |
+| 2026-12-03 | RTF | "RTF is the sim-time ratio": sim time ÷ wall time, ~100 % = the sim keeps up |
+| 2026-12-03 | Reading sim output | "After step 2, this time I actually understand the outputs": Q3's counts read as scans and rays, and the ankle lidar's rays go between the legs, so a person is two feet
 | 2026-12-01 | Root frame | DiffDrive keeps 2D to 2D (`odom → base_footprint`, z = 0); the 3D offset up to `base_link` is a fixed edge the URDF owns |
 | 2026-12-01 | Fixed joints in Gazebo | Bolted-together links become one rigid body in physics (masses and inertias lumped, like a drone airframe); only ROS/TF keeps them as separate links |
 

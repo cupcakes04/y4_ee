@@ -23,3 +23,4 @@ Ordered by how much damage a wrong answer does.
 | Q | Answer |
 |---|---|
 | Q3 | **Yes.** `gpu_lidar` hits Gazebo actors at 0.3 m and 1.0 m in every scan, GUI and headless [[M:q3_lidar_actor](../research/q3_lidar_actor/README.md)]. Use actors directly. Actors still have no collision → collision metric from GT distance |
+| Q12 | **Wheel collision shape.** Cylinder wheels made odom over-count turns ×1.052 (effective track + one wheel width: rim contact); sphere wheel collision gives 1.000 ± 0.001 at 0.2–1.0 rad/s, straight unchanged. The drive-then-turn gap was a measurement artefact [[M:q12_odom_turns](../research/q12_odom_turns/README.md)] |

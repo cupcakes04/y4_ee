@@ -31,7 +31,7 @@ The student drops things here; the agent sorts them. Neither is a permanent stor
 | Inbox | Student does | Agent does |
 |---|---|---|
 | `answer.md` | Paste answers, terminal output, errors for the current task. Overwrite freely | Reads it, saves anything worth keeping (below), then replaces the content with one line: `processed <date> → <where it went>` |
-| `assets/` | Drop screenshots, videos, any media | Moves keepers to `research/<q#>_<name>/media/YYYY-MM-DD_<what>.<ext>`, deletes the rest, **says in chat which was kept/dropped and why** |
+| `assets/` | Drop screenshots, videos, any media; paste terminal logs into `assets/log.txt` | Moves keepers to `research/<q#>_<name>/media/YYYY-MM-DD_<what>.<ext>`, deletes the rest, **says in chat which was kept/dropped and why**. Never deletes `log.txt` or `README.md`: logs go to `research/<q#>_<name>/logs/`, then `log.txt` is emptied |
 
 **What's worth keeping: tiered by importance.** Test: *would a future reader (you in 3 months, the examiner, or an agent) do something differently because of this?* No → drop it.
 
