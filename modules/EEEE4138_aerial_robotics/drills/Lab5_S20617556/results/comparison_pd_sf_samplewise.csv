@@ -1,0 +1,6 @@
+Row,MaxPositionDiff_m,MaxAnyStateDiff,MaxLoadDiff_N_or_Nm,MaxRotorSpeedDiff_rad_s
+case1_nominal,0,0,0,0
+case2_nominal,0,0,0,0
+case3_nominal,0,0,0,0
+case1_payload,0,0,0,0
+case1_drag,0,0,0,0
