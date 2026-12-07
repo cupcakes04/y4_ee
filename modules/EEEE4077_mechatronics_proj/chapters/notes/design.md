@@ -34,9 +34,9 @@ Consequence: the project is not "fix freezing". It's "**does giving MPPI predict
 
 ```mermaid
 flowchart TD
-  GZ["Gazebo: world, robot, actors"]
+  GEN["World generator (fyp_bringup)<br/>knobs → walls + person path"] -->|world file| GZ["Gazebo: world, robot, actors"]
   GZ -->|camera images| DCAM["D-cam: detector + 2D tracker"]
-  GZ -->|actor ground truth| DSYN["D-syn: synthetic detector<br/>(noise, dropout, latency)"]
+  GEN -->|"person ground truth<br/>person_pose(t)"| DSYN["D-syn: synthetic detector<br/>(noise, dropout, latency)"]
   DCAM -->|/detections| F
   DSYN -->|/detections| F
   GZ -->|/scan| F["F: fusion<br/>box ∩ LiDAR → per-track KF"]
@@ -46,14 +46,15 @@ flowchart TD
   C -->|cmd_vel| S["nav2_collision_monitor<br/>(raw /scan, last-resort stop)"]
   GZ -->|raw /scan| S
   S -->|cmd_vel| GZ
-  GZ -->|ground truth| H["H: harness<br/>scenarios, logging, metrics"]
+  GZ -->|robot ground truth| H["H: harness<br/>scenarios, logging, metrics"]
+  GEN -->|person ground truth| H
   F -.->|tracks| H
   C -.->|odom, cmd_vel| H
 ```
 
 | Module | Language | Notes |
 |---|---|---|
-| **H — harness** | Python | Scenario spec (YAML) → spawn actors → send goal → log GT + robot + tracks → metrics. Built *first*. Everything else is judged by it |
+| **H — harness** | Python | Scenario spec (knobs) → generated world (walls + actor paths) → send goal → log GT + robot + tracks → metrics. Person GT = the generator's `person_pose(t)`: Gazebo doesn't publish scripted actors; checked against the lidar to about 0.1 m [M:q13_junction_visibility]. Built *first*. Everything else is judged by it |
 | **D — detector front-end** (two interchangeable implementations, same output topic) | Python | **D-cam**: existing detector + 2D tracker on rendered Gazebo camera images — satisfies the spec, used for tracking-accuracy evaluation and a subset of runs. **D-syn**: projects GT actors through a pinhole model into boxes with noise, dropouts, ID switches, latency **calibrated from D-cam's measured errors** — used for big batches and sweeps on the laptop. Real detector replaces both on hardware |
 | **F — fusion** | Python | Box columns → LiDAR bearing window → cluster → range; per-track linear KF `[x y vx vy]` with covariance; publishes tracks in `odom`, extrapolated to stamp. Also publishes `/scan_static` with tracked rays removed; untracked returns pass through (fail-safe) |
 | **C — DynamicObstacleCritic** | C++ (pluginlib, `mppi::critics::CriticFunction`) | Per rollout, per step τ: predicted mean `p + vτ`, covariance grows with τ; hard cost if inside `r_robot + r_obs`, soft cost from distance scaled by uncertainty. v1 is minimal; additions only when a measured failure demands them |

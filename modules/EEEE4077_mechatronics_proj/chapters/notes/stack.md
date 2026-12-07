@@ -12,7 +12,7 @@ Status: ✅ done · 🎯 next · ⬜ later. Notes: the student's own in [`concep
 | ROS 2 core: colcon, packages, topics/services/actions, params, launch | all | Competent | ✅ concepts | Concepts in ROS2_notes 01–05; code comes with M1 |
 | tf2 + REP 105 frames (`map → odom → base_link → laser/camera`) | all | Competent | ✅ concepts | Tell a "which frames" failure from a "when" failure and fix both |
 | URDF/xacro, robot_state_publisher, RViz2 | M1, M4 viz | Competent (xacro syntax: Delegate) | ✅ M1 step 2 | Your own robot's frame tree, built and checked in RViz |
-| Gazebo Harmonic: worlds, SDF, system plugins, actors | M1 | Competent | ✅ M1 step 2 (actors: step 3) | Your robot driving in a world, sensors on ROS topics |
+| Gazebo Harmonic: worlds, SDF, system plugins, actors | M1 | Competent | ✅ M1 step 3 (generated world, actors) | Your robot driving in a world, sensors on ROS topics |
 | `ros_gz_bridge`, `/clock`, `use_sim_time` | M1 | Competent | ✅ (2026-11-19) | Debug a missing bridge or a clock mismatch |
 | Nav2 architecture: map server, planner vs controller, costmaps, BT navigator, lifecycle | M1 | Competent | ⬜ | Read a Nav2 params file and say what each block does |
 | MPPI algorithm: sampling, rollouts, critics, softmax weighting, key params | M2–M3 | **Depth** | ⬜ | Predict what changing `temperature`, `batch_size`, `time_steps`, critic weights does. Old note to check: `archive/.../research/notes/4_1_*` |
@@ -44,6 +44,11 @@ One line each, in the student's words. The agent finds them by searching the ses
 | 2026-12-03 | Reading sim output | "After step 2, this time I actually understand the outputs": Q3's counts read as scans and rays, and the ankle lidar's rays go between the legs, so a person is two feet
 | 2026-12-01 | Root frame | DiffDrive keeps 2D to 2D (`odom → base_footprint`, z = 0); the 3D offset up to `base_link` is a fixed edge the URDF owns |
 | 2026-12-01 | Fixed joints in Gazebo | Bolted-together links become one rigid body in physics (masses and inertias lumped, like a drone airframe); only ROS/TF keeps them as separate links |
+| 2026-12-07 | Parameterised world | "I design the knobs and you turn them into the engine underneath, which is clean": levels on top, the path + timing law underneath |
+| 2026-12-07 | Seeing round a corner | Parked closer, "the FoV becomes larger when you go closer to the square": the aisle mouth is a keyhole, and Q13 measured it |
+| 2026-12-07 | Reading generated geometry | "The square shrank but the aisles stay decoupled, so the total length has to be updated" |
+| 2026-12-07 | Sim vs measurement | "I should have rerun the sim for each case": the probe's arguments only say what world to expect; the launch makes the world |
+| 2026-12-07 | Actor path | "In the generator it's continuous, Gazebo uses discrete sampled points; dense waypoints keep it smooth" |
 
 ## 3. Tools
 

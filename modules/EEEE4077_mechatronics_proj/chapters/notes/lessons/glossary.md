@@ -65,3 +65,15 @@ flowchart TD
 | Sensors system | World plugin that renders gpu_lidar and camera data. Without it sensors publish nothing |
 | `gz_frame_id` | SDF sensor tag: the frame name Gazebo stamps on the sensor data |
 | Bridge `[` / `]` / `@` | `ros_gz_bridge` direction: `[` gz → ROS, `]` ROS → gz, `@` both ways |
+
+## 5. Worlds and experiments
+
+| Term | Plain meaning |
+|---|---|
+| Knob (parameter) | One number the world is built from (aisle width, square size). Change the knob, regenerate, and the walls move |
+| Generator | The script that turns knobs into a world file (and at step 4 the map): one source, so world and map can't disagree |
+| Path + timing law | Where a person walks, and how far along that path they are at each moment. Sampled into Gazebo waypoints |
+| Ground truth (GT) | The true position, known only because we built the sim. For the judge (metrics, P-GT), never for the robot's own stack |
+| Occlusion | Something hidden behind something else (a person behind a wall) until it steps into view |
+| Control (test) | A check that the measurement itself works before trusting its result (Q3's cylinder; Q13's stray-hit count) |
+

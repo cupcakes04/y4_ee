@@ -48,3 +48,4 @@ flowchart TD
 |---|---|---|
 | [q3_lidar_actor](q3_lidar_actor/README.md) | Q3: does Gazebo Harmonic's `gpu_lidar` see actors? | Answered 2026-11-19 |
 | [q12_odom_turns](q12_odom_turns/README.md) | Q12: why does sim odom over-count turns? | Answered 2026-12-03 |
+| [q13_junction_visibility](q13_junction_visibility/README.md) | Q13: warning time for a person crossing at the junction | Answered 2026-12-07 |

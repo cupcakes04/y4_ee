@@ -52,10 +52,13 @@ def generate_launch_description():
     )
 
     # Flow 1: spawn the model Gazebo reads from /robot_description. Root on the floor (+1 cm drop).
+    # x, y, yaw: spawn pose in the world (step 3: park the robot for the visibility test).
     spawn = Node(
         package='ros_gz_sim',
         executable='create',
-        arguments=['-topic', 'robot_description', '-name', 'fyp_robot', '-z', '0.01'],
+        arguments=['-topic', 'robot_description', '-name', 'fyp_robot', '-z', '0.01',
+                   '-x', LaunchConfiguration('x'), '-y', LaunchConfiguration('y'),
+                   '-Y', LaunchConfiguration('yaw')],
         output='screen',
     )
 
@@ -78,6 +81,9 @@ def generate_launch_description():
         DeclareLaunchArgument('world', default_value=os.path.join(pkg, 'worlds', 'test_room.sdf')),
         DeclareLaunchArgument('gui', default_value='true', description='false = headless Gazebo'),
         DeclareLaunchArgument('rviz', default_value='false'),
+        DeclareLaunchArgument('x', default_value='0.0'),
+        DeclareLaunchArgument('y', default_value='0.0'),
+        DeclareLaunchArgument('yaw', default_value='0.0'),
         gz_gui,
         gz_headless,
         rsp,

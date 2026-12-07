@@ -1,0 +1,16 @@
+# Q13 run (repeat), student laptop (Jazzy), 2026-12-07 ~15:05. Launch: corridor.launch.py, world /tmp/fyp_corridor_60288.sdf (square_side=3.0); robot at x = 4 (world-match guard passed: 100 %, 0 strays)
+# Verbatim probe output (q13_probe.py), copied from milestones/assets/log.txt
+# q13_probe  spawn=(4.0, 0.0, 0.0)  clearance=0.15  knobs: aisle_width=1.3 square_side=3.0 approach=6.0 exit=4.0 side_arm=4.0 wall_height=2.0 wall_thickness=0.1 back_gap=0.5 person_speed=1.4 person_margin=0.5 turn_time=1.0 waypoint_dt=0.1
+crossing 1 (-y): seen t=75.83  lane t=76.50  warning=0.67 s  mean along-error this crossing=+0.163 m
+crossing 2 (+y): seen t=84.17  lane t=84.67  warning=0.50 s  mean along-error this crossing=+0.029 m
+crossing 3 (-y): seen t=92.17  lane t=92.83  warning=0.67 s  mean along-error this crossing=+0.037 m
+crossing 4 (+y): seen t=100.50  lane t=100.83  warning=0.33 s  mean along-error this crossing=+0.030m
+crossing 5 (-y): seen t=108.50  lane t=109.00  warning=0.50 s  mean along-error this crossing=+0.006m
+crossing 6 (+y): seen t=116.83  lane t=117.17  warning=0.33 s  mean along-error this crossing=+0.028m
+world match (first 5 scans): min 100% of points on the walls, 0 stray points
+
+== summary ==
+scans 278 | crossings 6 | not seen before lane: 0
+warning time: median 0.50 s, range 0.33-0.67 s (scan period 0.17 s = resolution)
+GT check (63 scans with the person, moving): along mean +0.037 m, median |along| 0.061 m, median |across| 0.027 m, max |along| 0.419 m
+controls: stray person hits (> 1.0 m from GT) 0; scans with GT in lane but no hit 0
