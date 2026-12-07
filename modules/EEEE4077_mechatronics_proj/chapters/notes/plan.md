@@ -3,7 +3,7 @@
 **Updated 2026-12-07 (wk 15).** Rewritten at the end of every session (AGENTS.md §0).
 - **Now:** M1 step 3 ✅ (2026-12-07): `fyp_bringup` generates the corridor world from knobs (launch arguments); one crossing actor; **Q13 answered**: a junction approached from an aisle gives 0.17–0.50 s of warning, so it tests occlusion, not prediction; person ground truth = the generator's `person_pose(t)`, matching the lidar to about 0.1 m [M:q13_junction_visibility].
 - **Next:** you: step 4 (Nav2 + stock MPPI in `fyp_bringup`; map from the same wall rectangles; static `map → odom` = the spawn pose); read *Parked debt* first. Schedule, said once: M1 steps 4–5 and all of M2 sit before the wk-16 midterm (18 Dec, 11 days).
-- **Waiting on you:** commit the FYP module (`ws/src/fyp_bringup` new, `fyp_description` launch x/y/yaw, `ws/experiments/q13_junction_visibility`, `chapters/research/q13_junction_visibility`, design, brief, plan, questions, stack, glossary, research README, milestone file, ws/README) and `.agents/fyp/AGENTS.md` (§4: picks may be several or none). Optional: headless RTF reading (moved to Q4).
+- **Waiting on you:** nothing (step 3 committed 2026-12-07). Optional: headless RTF reading (moved to Q4).
 
 Rule: each milestone ends in something that **runs and produces a number**. Learn only what the next milestone needs (learn↔build, see [ws/README.md](../../ws/README.md)).
 Order is risk-first: harness and baseline before perception; critic on ground truth before fusion; C++ early because it's the biggest skill gap.

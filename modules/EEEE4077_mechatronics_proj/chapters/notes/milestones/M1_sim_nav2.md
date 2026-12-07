@@ -233,4 +233,6 @@ flowchart TD
 - Done-when 2 (student, 2026-12-07): teleop in the corridor done; screenshot 15:17 (GUI, square 1.3 world, robot in the aisle, RTF 99.81 %), nothing new to keep. Headless RTF not read → plan.md Parked debt (Q4, M2).
 - **Step 3 ✅ 2026-12-07.** Promoted: brief decision log (3 rows), design.md (GT arrow, harness row), ws/README log line, stack (Gazebo row, What clicked ×5), glossary §5, plan.md Now/Next + 3 Parked debt rows. Kept here for M1 close: the M2 scenario candidates and knob/engine split (Step 3 notes above).
 
+- Student check-in (2026-12-07): "the runs were repetitive, a bit annoying" (overall OK, was in a rush). Mechanism: each configuration was two hand-typed commands (launch + probe) with the same knobs, and `tee` overwrote one file, so mistakes forced reruns. Condition: any experiment with more than one configuration. Fix from step 4 on: one command runs a whole sweep (it launches the sim, runs the measurement, saves the log per configuration). This removes typing, not the checking: controls and predictions stay.
+
 **Next step:** step 4: task card (Nav2 + stock MPPI; generated map; static `map → odom` = spawn pose; the A4 question from step 2's Build notes: GT odometry for B0 runs?).
