@@ -10,7 +10,8 @@ CW1 is due **2026-12-20 23:59** (40%). The exam is 60%, 2 h, all topics (T1 P1 s
 | T3 kinematics/dynamics | `T3_dynamics_lab.html` + `T3_dynamics.md` | ✓ enough (2026-11-28): panel 2 landed; panel 3 tumble skipped (student's call). Keep: ω̇ line, Tut 2 Q3 plug-in, coupling dropped near hover (T5-II sl.8) | ☐ |
 | T4 forces/moments | `T4_forces_lab.html` + `T4_forces.md` | probe done (2026-11-28): gap = thrust-position → roll/pitch vs spin → yaw; why invert A. Lab built; predicts ✓ → **understood enough** | ☐ |
 | T5 flight control I/II | `T5_control_lab.html` + `T5_control.md` | built (2026-11-28). Read and ask. Started before CW Task 1, which is still open | ☐ |
-| T6 trajectories + T7 sensors (joined) | `T6_T7_lab.html` + `T6_T7.md` | built (2026-12-01), no probe (student's call). Tut 6 (= T6-I) + **Tut 7 (= T6-II, not Sensors)** worked in. Read and ask | ☐ |
+| T6 trajectories + T7 sensors (joined) | `T6_T7_lab.html` + `T6_T7.md` | built (2026-12-01), no probe (student's call). Tut 6 (= T6-I) + **Tut 7 (= T6-II, not Sensors)** worked in; **Tut 8 (= T7 Sensors)** added 2026-12-08 (md B7 + lab presets). Read and ask | ☐ |
+| T8 filtering + complementary filter | `T8_filter_lab.html` + `T8_filter.md` | built (2026-12-08), no probe (student's call). No T8 tutorial yet; slide examples used. Read and ask | ☐ |
 
 ## What to watch in T2
 - Order: R_vᵇ = Rx(φ)Ry(θ)Rz(ψ), rightmost first. Yaw-then-pitch ≠ pitch-then-yaw (lab panel 1).

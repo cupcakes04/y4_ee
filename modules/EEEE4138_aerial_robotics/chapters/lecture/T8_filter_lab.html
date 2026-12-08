@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>T8 Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f6f7; --panel:#ffffff; --ink:#18222b; --muted:#5b6872; --rule:#d9e1e5; --grid:#e8eef1;
+  --p1:#0f766e; --p2:#6b4fc8; --gyro:#2563eb; --acc:#c2570c; --fused:#0f766e; --raw:#8a969e; --map:#5b6872; --ok:#1d8a3a; --warn:#b42318; --sig:#6b4fc8;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --panel:#182027; --ink:#e4ecf0; --muted:#93a3ad; --rule:#2a353e; --grid:#1f2930;
+  --p1:#2dd4bf; --p2:#a993f5; --gyro:#6ea8ff; --acc:#f39a52; --fused:#2dd4bf; --raw:#6f7d86; --map:#93a3ad; --ok:#4cc46c; --warn:#ff7b6b; --sig:#a993f5; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;padding:24px 16px 48px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--f-display);font-weight:600;font-size:1.7rem;margin:0}
+h2{font-family:var(--f-display);font-weight:600;font-size:1.2rem;margin:0 0 4px}
+h3{font-family:var(--f-display);font-weight:600;font-size:.95rem;margin:0 0 6px}
+.part{font-family:var(--f-display);font-size:1.35rem;margin:8px 0 -6px;padding-left:10px;border-left:5px solid var(--c)}
+.lede{color:var(--muted);max-width:84ch;margin:4px 0 0}
+.src{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);margin:4px 0 0}
+.bar,.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
+.panel>header,.full{grid-column:1/-1}
+@media (max-width:820px){.panel{grid-template-columns:minmax(0,1fr)}}
+.dia{overflow-x:auto;background:var(--bg);border-radius:8px}
+.dia svg{display:block;width:100%;min-width:760px;height:auto}
+.plot{position:relative;width:100%;aspect-ratio:1.9}
+canvas{width:100%;height:100%;display:block;border-radius:6px;background:var(--bg)}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sliders{display:grid;grid-template-columns:auto minmax(90px,1fr) 10ch;gap:4px 10px;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.sliders output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sig)}
+input[type=number],input[type=text]{font:inherit;font-family:var(--f-mono);font-size:.8rem;width:100%;padding:2px 4px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px 10px;font-family:var(--f-mono);font-size:.78rem}
+.nums label{display:flex;flex-direction:column;color:var(--muted)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:.82rem;padding:5px 10px;border-radius:5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--sig);color:#fff;border-color:var(--sig)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.lbl{font-size:.8rem;color:var(--muted);margin-right:4px}
+.chk{font-size:.85rem;display:flex;gap:6px;align-items:center}
+.note{font-size:.88rem;color:var(--muted);max-width:86ch;margin:0}
+.note b{color:var(--ink);font-weight:600}
+.cap{font-size:.8rem;color:var(--muted);margin:0}
+.tag{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);border:1px dashed var(--rule);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.work{font-family:var(--f-mono);font-size:.8rem;font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:var(--bg);padding:8px 10px;border-radius:6px}
+.answer{border-left:3px solid var(--ok);padding:8px 12px;background:var(--bg);border-radius:0 6px 6px 0;font-size:.88rem}
+.answer ol{margin:4px 0 0;padding-left:20px}.answer li{margin:2px 0}
+.predict{border-left:3px solid var(--sig);padding:6px 10px;font-size:.9rem;background:var(--bg);border-radius:0 6px 6px 0}
+.predict summary{cursor:pointer;color:var(--sig);font-size:.85rem;margin-top:4px}
+.words{font-size:.92rem;background:var(--bg);border-radius:6px;padding:10px 12px}
+.words p{margin:0 0 6px}.words p:last-child{margin:0}
+table{border-collapse:collapse;font-size:.84rem;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:4px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--f-display);font-weight:600;color:var(--muted);font-size:.8rem}
+tr.hot td{background:color-mix(in srgb,var(--warn) 9%,transparent)}
+.tw{overflow-x:auto}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.88rem}
+.flow span.b{border:1.6px solid var(--map);border-radius:6px;padding:6px 10px;background:var(--panel)}
+.flow span.b small{display:block;font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.flow span.b.c1{border-color:var(--p1);border-width:2.4px}.flow span.b.c2{border-color:var(--p2);border-width:2.4px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+code{font-family:var(--f-mono);font-size:.88em}
+[hidden]{display:none!important}
+.blk rect{fill:var(--panel);stroke-width:1.6}
+.blk .t{font:600 13px var(--f-display);fill:var(--ink)}.blk .e{font:11px var(--f-mono);fill:var(--muted)}
+.wl{fill:none;stroke:var(--muted);stroke-width:1.4}
+.wn{font:500 11.5px var(--f-mono);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.wv{font:600 12px var(--f-mono);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#test{font-family:var(--f-mono);font-size:.8rem;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>T8 lab: from noisy readings to a usable estimate</h1>
+    <p class="lede">The one idea: <b>a sensor reading is not the state.</b> Part 1 cleans up one sensor (calibrate, then smooth). Part 2 combines two sensors that fail in opposite ways (gyro + accelerometer) to get pitch. Every smoothing step trades <b>less noise</b> for <b>more delay</b>.</p>
+    <p class="src">Source: EEEE4138 Topic 8 Sensing and Estimation I (no printed slide numbers, so p = PDF page). There's no tutorial for T8 yet. Tutorial 8 covers <b>T7 Sensors</b> and is in the T6 + T7 files. Not from the slides: <span class="tag">added</span>.</p>
+  </header>
+
+  <section class="bar" aria-label="Where T8 sits">
+    <h3>Where it sits (p4). This fills the dashed "Estimation" box on the T6 + T7 page.</h3>
+    <div class="flow">
+      <span class="b">Sensor reading y<small>T7 · y = kx + b + n</small></span>→
+      <span class="b c1">Calibration<small>Part 1 · (y − b)/k</small></span>→
+      <span class="b c1">Filtering<small>Part 1 · average / recursive</small></span>→
+      <span class="b c2">Fusion (2 sensors)<small>Part 2 · complementary</small></span>→
+      <span class="b">Controller<small>T5 · uses x̂, θ̂</small></span>
+    </div>
+    <p class="cap" style="margin-top:8px">p4: "Calibration corrects known errors. Filtering reduces fluctuations." The controller should respond to aircraft motion, not to every fluctuation (p3).</p>
+  </section>
+
+  <section class="bar">
+    <h3>T8 terms (the names, one line each)</h3>
+    <div class="tw"><table>
+      <tr><th>Term</th><th>Symbol</th><th>What it is</th><th>Page</th></tr>
+      <tr><td>reading / true value</td><td>y, x</td><td>what the sensor says / what is really there</td><td>p5</td></tr>
+      <tr><td>estimate</td><td>x̂, θ̂ (hat)</td><td>our best guess after cleaning. The hat <b>always</b> means "estimate"</td><td>p8, p11</td></tr>
+      <tr><td>sample index</td><td>k, k−1</td><td>k = this sample, k−1 = the one before</td><td>p8</td></tr>
+      <tr><td>sampling interval</td><td>Δt</td><td>seconds between samples</td><td>p10</td></tr>
+      <tr><td>window</td><td>N</td><td>how many readings the moving average uses</td><td>p8–10</td></tr>
+      <tr class="hot"><td>filter weight</td><td>α</td><td>weight on the <b>old</b> estimate (Part 1) or on the <b>gyro prediction</b> (Part 2). Bigger α = smoother but slower. ⚠ In T5, α was angular acceleration; in T6-II it was the circle angle</td><td>p11, p25</td></tr>
+      <tr><td>time constant</td><td>τ</td><td>seconds to cover 63% of a step. α = τ/(τ + Δt)</td><td>p15–16</td></tr>
+      <tr><td>cutoff frequency</td><td>f_c = 1/(2πτ)</td><td>roughly where the filter starts cutting faster changes</td><td>p16</td></tr>
+      <tr><td>low-pass / high-pass</td><td>H_L, H_G</td><td>keeps slow / fast changes. "Low" means low <b>frequency</b>, not a small value</td><td>p7, p30</td></tr>
+      <tr class="hot"><td>gyro rate (bias-corrected)</td><td>q_c = q_m − b_q</td><td>pitch <b>rate</b> in °/s, not the angle</td><td>p20</td></tr>
+      <tr><td>gyro prediction</td><td>θ_g</td><td>last fused angle + rate × Δt</td><td>p20</td></tr>
+      <tr class="hot"><td>accelerometer tilt</td><td>θ_acc</td><td>pitch from the direction of gravity, atan2(f_x, −f_z). f is specific force, not acceleration</td><td>p21</td></tr>
+      <tr><td>fused angle</td><td>θ̂</td><td>the complementary filter's output; it becomes θ̂_(k−1) next sample</td><td>p25</td></tr>
+    </table></div>
+    <p class="cap" style="margin-top:6px">Red rows = the names that tripped you before (gyro = rate, accelerometer = specific force; T1+T2 probe) or that clash with an earlier topic.</p>
+  </section>
+
+  <!-- ================= PART 1 ================= -->
+  <h2 class="part" id="part1" style="--c:var(--p1)">Part 1 · One sensor: smooth it without hiding real motion</h2>
+
+  <section class="panel" id="pP1" aria-labelledby="hP1">
+    <header>
+      <h2 id="hP1">Height sensor on a hovering drone, in 5 steps (p3–19)</h2>
+      <p class="note">One example throughout: the drone really sits at <b>10 m</b>, then really climbs to <b>12 m at t = 3 s</b> <span class="tag">added scenario</span>. The step at t = 3 s is there so you can see whether each filter keeps up with <b>real</b> motion.</p>
+    </header>
+    <div class="full row" id="p1_nav"><button data-p1="0">1 · the job</button><button data-p1="1">2 · calibrate</button><button data-p1="2">3 · moving average</button><button data-p1="3">4 · recursive filter</button><button data-p1="4">5 · time constant τ</button>
+      <button id="p1_next" style="margin-left:auto">next →</button></div>
+    <div class="col">
+      <div class="words" id="p1_text"></div>
+      <div class="sliders">
+        <div id="r1_sig" style="display:contents"><span>noise σ [m]</span><input type="range" id="p1_sig" min="0" max="0.6" step="0.01" value="0.2"><output id="p1_sigo"></output></div>
+        <div id="r1_b" style="display:contents"><span>bias b [m]</span><input type="range" id="p1_b" min="-1.5" max="1.5" step="0.05" value="1"><output id="p1_bo"></output></div>
+        <div id="r1_N" style="display:contents"><span>window N</span><input type="range" id="p1_N" min="1" max="20" step="1" value="4"><output id="p1_No"></output></div>
+        <div id="r1_al" style="display:contents"><span>weight α</span><input type="range" id="p1_al" min="0" max="0.99" step="0.01" value="0.8"><output id="p1_alo"></output></div>
+        <div id="r1_tau" style="display:contents"><span>time constant τ [s]</span><input type="range" id="p1_tau" min="0.02" max="1" step="0.01" value="0.08"><output id="p1_tauo"></output></div>
+        <div id="r1_dt" style="display:contents"><span>sample Δt [s]</span><input type="range" id="p1_dt" min="0.005" max="0.1" step="0.005" value="0.02"><output id="p1_dto"></output></div>
+      </div>
+      <div class="row" id="r1_cal"><label class="chk"><input type="checkbox" id="p1_cal" checked> apply calibration (y − b)/k</label></div>
+      <div class="row" id="r1_hold"><label class="chk"><input type="checkbox" id="p1_hold"> keep α fixed at the Δt = 0.02 s design (don't update it)</label></div>
+      <div class="row" id="r1_pre"><span class="lbl">p14 weights:</span><button data-al="0.2">α = 0.2</button><button data-al="0.8">α = 0.8</button><button data-al="0.98">α = 0.98</button></div>
+      <pre class="work" id="p1_read"></pre>
+      <div class="predict" id="p1_q"></div>
+    </div>
+    <div class="col">
+      <div class="plot"><canvas id="c1"></canvas></div>
+      <div class="leg" id="p1_leg"></div>
+      <div class="dia" id="p1_dia" hidden><svg viewBox="0 0 560 150" role="img" aria-label="recursive filter block diagram">
+        <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+        <text class="wn" x="10" y="38">y_k</text><text class="wv" id="d1_y" x="10" y="58" fill="var(--raw)"></text>
+        <path class="wl" d="M40,45 H98" marker-end="url(#ah1)"/>
+        <g class="blk"><rect x="100" y="25" width="80" height="40" rx="6" stroke="var(--map)"/><text class="t" x="140" y="50" text-anchor="middle">× (1 − α)</text></g>
+        <path class="wl" d="M180,45 H253" marker-end="url(#ah1)"/>
+        <circle cx="266" cy="45" r="13" fill="var(--panel)" stroke="var(--ink)"/><text x="266" y="50" text-anchor="middle" style="font:600 12px var(--f-mono);fill:var(--ink)">Σ</text>
+        <path class="wl" d="M279,45 H520" marker-end="url(#ah1)"/><text class="wn" x="300" y="36">x̂_k</text><text class="wv" id="d1_x" x="340" y="36" fill="var(--fused)"></text>
+        <path class="wl" d="M440,45 V115 H392" marker-end="url(#ah1)"/>
+        <g class="blk"><rect x="320" y="95" width="70" height="40" rx="6" stroke="var(--map)"/><text class="t" x="355" y="114" text-anchor="middle">store</text><text class="e" x="355" y="128" text-anchor="middle">z⁻¹</text></g>
+        <path class="wl" d="M320,115 H262" marker-end="url(#ah1)"/><text class="wn" x="272" y="106">x̂_(k−1)</text><text class="wv" id="d1_xp" x="280" y="140" fill="var(--muted)"></text>
+        <g class="blk"><rect x="190" y="95" width="70" height="40" rx="6" stroke="var(--map)"/><text class="t" x="225" y="120" text-anchor="middle">× α</text></g>
+        <path class="wl" d="M225,95 V70 H255 V60" marker-end="url(#ah1)"/>
+      </svg><p class="cap" style="padding:4px 8px">Values = the p13 step (0 → 10) at update <span id="d1_k"></span>. One stored number is the whole memory. <span class="tag">diagram added</span></p></div>
+    </div>
+    <div class="full answer"><b>Answer shape (Part 1)</b>
+      <ol>
+        <li><b>Calibrate first:</b> x̂ = (y − b)/k_s. It removes bias and scale, but <b>not</b> noise.</li>
+        <li><b>Moving average:</b> list the N newest readings, add them, divide by N. Next window: drop the oldest, add the newest. Noise σ/√N, delay (N − 1)Δt/2.</li>
+        <li><b>Recursive:</b> make a table with columns Update | α·(previous) + (1 − α)·(reading) | Estimate, and carry each estimate down to the next row.</li>
+        <li><b>τ ↔ α:</b> α = τ/(τ + Δt), τ = αΔt/(1 − α), f_c = 1/(2πτ). 63% at τ, 95% at 3τ, 99% at 5τ.</li>
+      </ol></div>
+    <details class="full" id="p1_calc"><summary style="cursor:pointer;color:var(--sig)"><b>Calculator for questions</b> (any numbers). Use it after the steps.</summary>
+      <div class="panel" style="border:0;padding:12px 0 0">
+        <div class="col">
+          <h3>Moving average (p8–9)</h3>
+          <div class="nums"><label style="grid-column:1/-1">readings, oldest → newest<input type="text" id="k_list" value="9, 11, 10, 10, 12"></label><label>N<input type="number" id="k_N" value="4" min="1" step="1"></label></div>
+          <pre class="work" id="k_maw"></pre>
+          <h3>τ ↔ α (p16)</h3>
+          <div class="nums"><label>τ [s]<input type="number" id="k_tau" value="0.08" step="0.01"></label><label>Δt [s]<input type="number" id="k_dt" value="0.02" step="0.005"></label></div>
+          <pre class="work" id="k_taw"></pre>
+        </div>
+        <div class="col">
+          <h3>Recursive updates (p13, p18)</h3>
+          <div class="nums"><label>α<input type="number" id="k_al" value="0.8" step="0.05"></label><label>start x̂₀<input type="number" id="k_x0" value="0" step="1"></label><label>readings (comma list, or one value repeated)<input type="text" id="k_ys" value="10"></label><label>updates<input type="number" id="k_n" value="3" min="1" max="20"></label></div>
+          <pre class="work" id="k_rw"></pre>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= PART 2 ================= -->
+  <h2 class="part" id="part2" style="--c:var(--p2)">Part 2 · Two sensors: gyro + accelerometer → pitch (complementary filter)</h2>
+
+  <section class="panel" id="pP2" aria-labelledby="hP2">
+    <header>
+      <h2 id="hP2">Pitch θ from a gyro and an accelerometer, in 5 steps (p20–33)</h2>
+      <p class="note">Body x forward, z down, <b>θ positive = nose-up</b> (p21). Sample Δt = 0.02 s (as on the slides). The sim starts from the right angle, so every error you see comes from the sensors. Gyro noise is fixed at 0.3 °/s <span class="tag">added</span>. The true-pitch manoeuvre is a set of T6 quintic moves <span class="tag">added</span>.</p>
+    </header>
+    <div class="full row" id="p2_nav"><button data-p2="0">1 · gyro alone</button><button data-p2="1">2 · accelerometer alone</button><button data-p2="2">3 · predict + correct</button><button data-p2="3">4 · choosing α, what's left</button><button data-p2="4">5 · why "complementary"</button>
+      <button id="p2_next" style="margin-left:auto">next →</button></div>
+    <div class="col">
+      <div class="words" id="p2_text"></div>
+      <div class="row" id="r2_sc"><span class="lbl">True motion:</span><button data-sc="man">manoeuvre</button><button data-sc="still">stationary (p31)</button><button data-sc="fool">level + fwd accel 2 m/s² (p22, p33)</button></div>
+      <div class="sliders">
+        <div id="r2_b" style="display:contents"><span>leftover gyro bias b [°/s]</span><input type="range" id="p2_b" min="-1" max="1" step="0.05" value="0.5"><output id="p2_bo"></output></div>
+        <div id="r2_sa" style="display:contents"><span>accel tilt noise σ [°]</span><input type="range" id="p2_sa" min="0" max="5" step="0.1" value="2"><output id="p2_sao"></output></div>
+        <div id="r2_al" style="display:contents"><span>weight α</span><input type="range" id="p2_al" min="0.5" max="0.995" step="0.005" value="0.98"><output id="p2_alo"></output></div>
+      </div>
+      <div class="row" id="r2_pre"><span class="lbl">p29:</span><button data-al2="0.98">α = 0.98</button><button data-al2="0.8">α = 0.8</button></div>
+      <pre class="work" id="p2_read"></pre>
+      <div class="predict" id="p2_q"></div>
+    </div>
+    <div class="col">
+      <div class="plot"><canvas id="c2"></canvas></div>
+      <div class="leg" id="p2_leg"></div>
+    </div>
+
+    <div class="full" id="cf_box" hidden>
+      <h3>One update, wire by wire (p25–28). Type numbers, or use the slide buttons.</h3>
+      <div class="dia"><svg viewBox="0 0 1000 250" role="img" aria-label="complementary filter block diagram">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+        <!-- accel branch -->
+        <text class="wn" x="10" y="34">accelerometer f_x, f_z</text>
+        <path class="wl" d="M180,40 H288" marker-end="url(#ah2)"/>
+        <g class="blk"><rect x="290" y="18" width="190" height="44" rx="6" stroke="var(--acc)" stroke-width="2.2"/><text class="t" x="385" y="38" text-anchor="middle">tilt from gravity</text><text class="e" x="385" y="54" text-anchor="middle">atan2(f_x, −f_z) · p21</text></g>
+        <path class="wl" d="M480,40 H650 V100" marker-end="url(#ah2)"/><text class="wn" x="500" y="32">θ_acc</text><text class="wv" id="w_acc" x="550" y="32" fill="var(--acc)"></text>
+        <!-- gyro branch -->
+        <text class="wn" x="10" y="124">gyro q_m</text><text class="wv" id="w_qm" x="10" y="144" fill="var(--gyro)"></text>
+        <path class="wl" d="M80,130 H117" marker-end="url(#ah2)"/>
+        <circle cx="130" cy="130" r="13" fill="var(--panel)" stroke="var(--ink)"/><text x="130" y="135" text-anchor="middle" style="font:600 12px var(--f-mono);fill:var(--ink)">Σ</text>
+        <text class="wn" x="118" y="168">− b_q</text><text class="wv" id="w_b" x="118" y="186" fill="var(--muted)"></text><path class="wl" d="M130,160 V145" marker-end="url(#ah2)"/>
+        <path class="wl" d="M143,130 H218" marker-end="url(#ah2)"/><text class="wn" x="150" y="121">q_c</text><text class="wv" id="w_qc" x="150" y="150" fill="var(--gyro)"></text>
+        <g class="blk"><rect x="220" y="110" width="80" height="40" rx="6" stroke="var(--map)"/><text class="t" x="260" y="128" text-anchor="middle">× Δt</text><text class="wv" id="w_dt" x="260" y="144" text-anchor="middle" fill="var(--muted)" style="font-size:10.5px"></text></g>
+        <path class="wl" d="M300,130 H387" marker-end="url(#ah2)"/><text class="wn" x="310" y="121">Δθ</text><text class="wv" id="w_dth" x="310" y="150" fill="var(--gyro)"></text>
+        <circle cx="400" cy="130" r="13" fill="var(--panel)" stroke="var(--ink)"/><text x="400" y="135" text-anchor="middle" style="font:600 12px var(--f-mono);fill:var(--ink)">Σ</text>
+        <path class="wl" d="M413,130 H558" marker-end="url(#ah2)"/><text class="wn" x="425" y="121">θ_g (prediction)</text><text class="wv" id="w_thg" x="425" y="150" fill="var(--gyro)"></text>
+        <!-- blend -->
+        <g class="blk"><rect x="560" y="102" width="200" height="58" rx="6" stroke="var(--p2)" stroke-width="2.2"/><text class="t" x="660" y="122" text-anchor="middle">blend (p25–26)</text><text class="e" x="660" y="138" text-anchor="middle">θ_g + (1 − α)(θ_acc − θ_g)</text><text class="wv" id="w_corr" x="660" y="154" text-anchor="middle" fill="var(--p2)" style="font-size:10.5px"></text></g>
+        <path class="wl" d="M760,130 H985" marker-end="url(#ah2)"/><text class="wn" x="775" y="121">θ̂_k (fused) → controller</text><text class="wv" id="w_fu" x="775" y="150" fill="var(--fused)"></text>
+        <!-- feedback -->
+        <path class="wl" d="M880,130 V220 H672" marker-end="url(#ah2)"/>
+        <g class="blk"><rect x="560" y="200" width="110" height="40" rx="6" stroke="var(--map)"/><text class="t" x="615" y="219" text-anchor="middle">store</text><text class="e" x="615" y="233" text-anchor="middle">z⁻¹</text></g>
+        <path class="wl" d="M560,220 H400 V145" marker-end="url(#ah2)"/><text class="wn" x="420" y="212">θ̂_(k−1) (last fused)</text><text class="wv" id="w_prev" x="420" y="236" fill="var(--muted)"></text>
+      </svg></div>
+      <div class="panel" style="border:0;padding:10px 0 0">
+        <div class="col">
+          <div class="nums">
+            <label>θ̂_(k−1) [°]<input type="number" id="cf_prev" value="10" step="0.1"></label>
+            <label>q_m [°/s]<input type="number" id="cf_q" value="20" step="1"></label>
+            <label>b_q [°/s]<input type="number" id="cf_b" value="0" step="0.1"></label>
+            <label>Δt [s]<input type="number" id="cf_dt" value="0.02" step="0.01"></label>
+            <label>θ_acc [°]<input type="number" id="cf_acc" value="8" step="0.5"></label>
+            <label>α<input type="number" id="cf_al" value="0.98" step="0.01"></label>
+          </div>
+          <div class="row"><span class="lbl">Slides:</span><button id="cf_p26">p20 + p26–27 (10°, 20 °/s, 8°)</button><button id="cf_next">next update → (p28: 10 °/s, 9°)</button><button id="cf_p29a">p29 α = 0.98</button><button id="cf_p29b">p29 α = 0.8</button></div>
+          <div class="nums"><label>tilt calculator: f_x [m/s²]<input type="number" id="cf_fx" value="4.905" step="0.1"></label><label>f_z [m/s²]<input type="number" id="cf_fz" value="-8.496" step="0.1"></label></div>
+          <pre class="work" id="cf_tilt"></pre>
+        </div>
+        <div class="col"><pre class="work" id="cf_work"></pre></div>
+      </div>
+    </div>
+
+    <div class="full answer"><b>Answer shape (Part 2, one complementary-filter update)</b>
+      <ol>
+        <li>Correct the rate: q_c = q_m − b_q.</li>
+        <li>Predict: θ_g = θ̂_(k−1) + q_c·Δt (start from the last <b>fused</b> angle).</li>
+        <li>Accelerometer tilt (if you're given f): θ_acc = atan2(f_x, −f_z). Say "valid only if translation is small".</li>
+        <li>Disagreement = θ_acc − θ_g. Correction = (1 − α) × disagreement (keep the sign).</li>
+        <li>Fused θ̂_k = θ_g + correction. The next update starts from this.</li>
+        <li>Same units and sign convention for both angles; radians inside trig functions in MATLAB.</li>
+      </ol></div>
+  </section>
+
+  <div id="test" hidden></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f=(v,p=4)=>{if(!isFinite(v))return v>0?'∞':'−∞';if(Math.abs(v)<1e-12)return '0';const a=Math.abs(v);let s=(a>=1e5||a<1e-3)?v.toExponential(2):String(+v.toPrecision(p));return s.replace('-','−')};
+const sg=v=>(v<0?'(':'')+f(v)+(v<0?')':'');
+const num=id=>parseFloat($(id).value);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const G=9.81,D2R=Math.PI/180;
+function press(sel,el){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b===el?'true':'false'))}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+
+/* ---------- generic plot (from the T6 + T7 lab, plus xlab) ---------- */
+function ticks(a,b,n=4){const st=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const r=(b-a)/n/st;const m=r<1.5?1:r<3?2:r<7?5:10;const step=m*st;const o=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+step*1e-6;v+=step)o.push(+v.toFixed(10));return o}
+function plot(cv,o){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const L=46,R=10,T=20,B=22,pw=W-L-R,ph=H-T-B;const [x0,x1]=o.x;let y0,y1;
+  if(o.y){[y0,y1]=o.y}else{let lo=Infinity,hi=-Infinity;o.series.forEach(s=>s.ys.forEach(v=>{if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));(o.incl||[]).forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});if(!isFinite(lo)){lo=-1;hi=1}if(hi-lo<1e-9){lo-=1;hi+=1}const p=(hi-lo)*.1;y0=lo-p;y1=hi+p}
+  const X=x=>L+(x-x0)/(x1-x0)*pw,Y=y=>T+(1-(y-y0)/(y1-y0))*ph;
+  g.font='10.5px IBM Plex Mono, monospace';
+  g.strokeStyle=css('--rule');g.lineWidth=1;g.strokeRect(L,T,pw,ph);
+  g.fillStyle=css('--muted');g.textAlign='right';g.textBaseline='middle';
+  ticks(y0,y1).forEach(v=>{const y=Y(v);g.fillText(f(v,3),L-4,y);g.strokeStyle=css('--grid');g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke()});
+  if(y0<0&&y1>0){g.strokeStyle=css('--muted');g.lineWidth=.8;g.beginPath();g.moveTo(L,Y(0));g.lineTo(L+pw,Y(0));g.stroke()}
+  g.textAlign='center';g.textBaseline='top';ticks(x0,x1,5).forEach(v=>g.fillText((o.xlab||(v=>f(v,3)))(v),X(v),T+ph+4));
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=css('--ink');g.font='600 11.5px IBM Plex Mono, monospace';g.fillText(o.title||'',L+2,T-6);
+  g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();
+  (o.vlines||[]).forEach(v=>{g.strokeStyle=v.c||css('--muted');g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(X(v.x),T);g.lineTo(X(v.x),T+ph);g.stroke();g.setLineDash([])});
+  o.series.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=s.w||2;g.setLineDash(s.dash||[]);g.globalAlpha=s.alpha||1;
+    if(s.dots){g.fillStyle=s.c;s.xs.forEach((x,i)=>{g.beginPath();g.arc(X(x),Y(s.ys[i]),s.r||2.4,0,7);g.fill()})}
+    else{g.beginPath();let pen=false;s.xs.forEach((x,i)=>{const v=s.ys[i];if(!isFinite(v)){pen=false;return}const px=X(x),py=Y(v);if(pen)g.lineTo(px,py);else g.moveTo(px,py);pen=true});g.stroke()}
+    g.setLineDash([]);g.globalAlpha=1});
+  (o.pts||[]).forEach(m=>{g.fillStyle=m.c;g.beginPath();g.arc(X(m.x),Y(m.y),4,0,7);g.fill()});
+  (o.notes||[]).forEach(n=>{g.fillStyle=n.c;g.font='600 11.5px IBM Plex Sans, sans-serif';g.textAlign=n.align||'left';g.textBaseline='middle';const dx=n.align==='right'?-8:n.align==='center'?0:8;g.strokeStyle=css('--bg');g.lineWidth=4;g.lineJoin='round';g.strokeText(n.text,X(n.x)+dx,clamp(Y(n.y),T+8,T+ph-8));g.fillText(n.text,X(n.x)+dx,clamp(Y(n.y),T+8,T+ph-8));g.textAlign='left';g.textBaseline='alphabetic'});
+  g.restore();return{X,Y}}
+const legend=(id,items)=>$(id).innerHTML=items.map(([t,c,dash])=>`<span><i style="background:${dash?`repeating-linear-gradient(90deg,${c} 0 5px,transparent 5px 8px)`:c}"></i>${t}</span>`).join('');
+
+/* ================= PART 1 ================= */
+const STEP_T=3;
+function sim1(o){const dt=o.dt,n=Math.round(5/dt),r=rng(o.seed||11),ts=[],xs=[],ys=[],zs=[],fs=[];let xh=null;const buf=[];
+  for(let i=0;i<=n;i++){const t=i*dt,x=t<STEP_T-1e-9?10:12,y=x+o.b+o.sig*gauss(r),z=o.cal?y-o.b:y;ts.push(t);xs.push(x);ys.push(y);zs.push(z);
+    let v=NaN;if(o.filt==='ma'){buf.push(z);if(buf.length>o.N)buf.shift();v=buf.reduce((a,c)=>a+c,0)/buf.length}
+    else if(o.filt==='rec'){xh=xh===null?z:o.al*xh+(1-o.al)*z;v=xh}fs.push(v)}
+  return{ts,xs,ys,zs,fs}}
+function nratio(filt,N,al){const r=rng(99),M=20000;let buf=[],xh=0,a=[0,0,0],b=[0,0,0];
+  for(let i=0;i<M;i++){const z=gauss(r);let v;if(filt==='ma'){buf.push(z);if(buf.length>N)buf.shift();v=buf.reduce((s,c)=>s+c,0)/buf.length}else{xh=i?al*xh+(1-al)*z:z;v=xh}
+    if(i>=1000){a[0]+=z;a[1]+=z*z;a[2]++;b[0]+=v;b[1]+=v*v;b[2]++}}
+  const sd=q=>Math.sqrt(q[1]/q[2]-(q[0]/q[2])**2);return sd(b)/sd(a)}
+function recSteps(al,x0,ys,n){const out=[];let x=x0;for(let i=0;i<n;i++){const y=ys[Math.min(i,ys.length-1)],nx=al*x+(1-al)*y;out.push([i+1,x,y,nx]);x=nx}return out}
+
+const STP1=[
+ {sl:['sig'],dt:.1,set:{p1_sig:.2},
+  text:`<p><b>The job (p3–4).</b> The drone hovers at a steady 10 m, but the height reading jumps around that. If the controller chased every jump, the thrust would twitch all the time.</p><p>What we want is an <b>estimate x̂</b>: something that follows the <b>real</b> height but ignores the jitter. The slides' order is <b>sensor → calibration → filtering → controller</b> (p4).</p>`,
+  q:`p4 says calibration and filtering do different jobs. Which one fixes a sensor that <b>always</b> reads 1 m too high?`,
+  a:`Calibration. A constant offset is a <b>bias</b>: you subtract it, (y − b)/k (p5). Filtering only shrinks the random scatter <b>around</b> the average. Next step.`},
+ {sl:['b','sig'],dt:.1,cal:true,set:{p1_b:1,p1_sig:.2},
+  text:`<p><b>Calibrate (p5–6).</b> Same measurement model as T7: <b>y = k_s·x + b + n</b>. The scale k_s stretches the reading, the bias b shifts it, and the noise n scatters it.</p><p>Calibration undoes the parts you <b>know</b>: <b>x̂ = (y − b)/k_s</b>. It can't undo n, because n is different every sample. Here k_s = 1. Untick "apply calibration": the dots sit around 11 m. Averaging them would give a smooth line, but at the <b>wrong</b> height (p6).</p>`,
+  q:`p5: k_s = 1, b = 1 m, measured y = 11 m. Corrected height?`,
+  a:`(11 − 1)/1 = <b>10 m</b>. Calibration fixed the offset. The scatter is still there, so filtering comes next (p5: "random noise can still remain").`},
+ {sl:['N','sig'],dt:.1,filt:'ma',set:{p1_N:4,p1_sig:.2},
+  text:`<p><b>Moving average (p8–10).</b> Average the last N readings. Noise points up and down at random, so it partly cancels. A real height change doesn't cancel.</p><p><b>x̂_k = (y_k + y_(k−1) + … + y_(k−N+1)) / N</b>. It has two costs (p10). Noise only shrinks by <b>√N</b>: σ_out = σ_in/√N. And the estimate lags behind real changes by <b>(N − 1)Δt/2</b>. Here Δt = 0.1 s, as on p10. Watch what happens at t = 3 s as you raise N.</p>`,
+  q:`p9: the window is 9, 11, 10, 10 (average 10.00 m). The newest reading, 12 m, arrives. New average?`,
+  a:`Drop the oldest (9), add the newest (12): (11 + 10 + 10 + 12)/4 = 43/4 = <b>10.75 m</b>.`},
+ {sl:['al','sig'],dt:.02,filt:'rec',pre:true,dia:true,set:{p1_al:.8,p1_sig:.2},
+  text:`<p><b>Recursive filter (p11–14).</b> The moving average has to store N readings. This filter stores <b>one</b> number, its last estimate, and pulls it part of the way toward each new reading:</p><p><b>x̂_k = α·x̂_(k−1) + (1 − α)·y_k</b>. <b>α = how much you trust the old estimate.</b> α = 0.2 follows the readings fast but stays noisy. α = 0.98 is very smooth but slow (p12, p14). Here Δt = 0.02 s, as on p14.</p><p>In control terms, it's a discrete first-order lag, the same shape as the motor lag τ in T5 <span class="tag">added link</span>.</p>`,
+  q:`p18: 75% previous estimate + 25% new reading. Previous 4 m, reading 8 m. Next estimate? What's α here?`,
+  a:`0.75 × 4 + 0.25 × 8 = 3 + 2 = <b>5 m</b>. α = 0.75. If more 8 m readings keep coming, it creeps toward 8 m (p19).`},
+ {sl:['tau','dt','sig'],filt:'rec',hold:true,set:{p1_tau:.08,p1_dt:.02,p1_sig:.1},
+  text:`<p><b>Time constant (p15–16).</b> α has no units, so on its own it doesn't tell you the response speed in seconds. The <b>time constant τ</b> does: after τ seconds the estimate has covered <b>63%</b> of a step (95% after 3τ, 99% after 5τ).</p><p>Convert with <b>α = τ/(τ + Δt)</b>. The trap (p16): the <b>same α</b> at a different Δt gives a different τ. Tick "keep α fixed" and move Δt to see the response speed change.</p>`,
+  q:`p16: τ = 0.08 s. What's α at Δt = 0.02 s? At Δt = 0.01 s? What's the cutoff f_c?`,
+  a:`0.08/0.10 = <b>0.8</b>; 0.08/0.09 = <b>0.889</b>; f_c = 1/(2π·0.08) = <b>1.99 Hz</b>. If you halved Δt but kept α = 0.8, then τ = 0.8·0.01/0.2 = 0.04 s, twice as fast as designed <span class="tag">added</span>.`}];
+const P1={i:0};
+function goP1(i){P1.i=clamp(i,0,STP1.length-1);const st=STP1[P1.i];press('[data-p1]',document.querySelector(`[data-p1="${P1.i}"]`));
+  Object.entries(st.set).forEach(([k,v])=>$(k).value=v);$('p1_cal').checked=true;$('p1_hold').checked=false;
+  $('p1_text').innerHTML=st.text;$('p1_q').innerHTML=`<b>Question:</b> ${st.q}<details><summary>check</summary>${st.a}</details>`;$('p1_next').disabled=P1.i===STP1.length-1;drawP1()}
+function p1alpha(){const tau=num('p1_tau'),dt=num('p1_dt');return $('p1_hold').checked?tau/(tau+.02):tau/(tau+dt)}
+function drawP1(){const st=STP1[P1.i];['sig','b','N','al','tau','dt'].forEach(k=>$('r1_'+k).hidden=!st.sl.includes(k));
+  $('r1_cal').hidden=!st.cal;$('r1_hold').hidden=!st.hold;$('r1_pre').hidden=!st.pre;$('p1_dia').hidden=!st.dia;
+  const sig=num('p1_sig'),b=st.sl.includes('b')?num('p1_b'):0,N=num('p1_N'),tau=num('p1_tau');
+  const dt=st.hold?num('p1_dt'):st.dt,al=st.hold?p1alpha():num('p1_al'),cal=st.cal?$('p1_cal').checked:true;
+  $('p1_sigo').value=f(sig)+' m';$('p1_bo').value=f(b)+' m';$('p1_No').value=N;$('p1_alo').value=f(num('p1_al'));$('p1_tauo').value=f(tau)+' s';$('p1_dto').value=f(num('p1_dt'))+' s';
+  const R=sim1({dt,sig,b,cal,filt:st.filt,N,al});
+  const CI=css('--ink'),CR=css('--raw'),CF=css('--fused'),CA=css('--acc'),CW=css('--warn');
+  const series=[{xs:R.ts,ys:R.xs,c:CI,w:1.6}],vlines=[],notes=[],leg=[['true height x',CI]];let txt='';
+  if(P1.i===0){series.push({xs:R.ts,ys:R.ys,c:CR,dots:true});leg.push(['reading y',CR]);
+    const flat=R.ys.filter((_,i)=>R.ts[i]<STEP_T),m=flat.reduce((a,c)=>a+c,0)/flat.length,sd=Math.sqrt(flat.reduce((a,c)=>a+(c-m)**2,0)/(flat.length-1));
+    txt=`true height: 10 m, then a real climb to 12 m at t = 3 s\nreadings before the climb: average ${f(m)} m, spread ${f(sd)} m (set σ = ${f(sig)})\nthe controller should follow the climb, not the scatter (p3)`}
+  else if(P1.i===1){series.push({xs:R.ts,ys:R.ys,c:CA,dots:true,alpha:.5});leg.push(['raw y (biased)',CA]);
+    if(cal){series.push({xs:R.ts,ys:R.zs,c:CF,dots:true});leg.push(['corrected (y − b)/k',CF])}
+    txt=`y = k_s·x + b + n,  k_s = 1, b = ${f(b)} m\ncorrected = (y − b)/k_s = y − ${sg(b)}\np5 example: (11 − 1)/1 = 10 m\n${cal?'corrected dots are centred on the true line, still scattered (noise stays)':'NOT calibrated: centred on '+f(10+b)+' m before the climb, i.e. wrong by the bias'}`}
+  else{series.push({xs:R.ts,ys:R.zs,c:CR,dots:true,alpha:.55,r:1.8},{xs:R.ts,ys:R.fs,c:CF,w:2.4});leg.push(['reading (calibrated)',CR],[st.filt==='ma'?`moving average, N = ${N}`:`recursive, α = ${f(al)}`,CF]);vlines.push({x:STEP_T,c:CI});
+    if(P1.i===2){const d=(N-1)*dt/2,nr=nratio('ma',N);vlines.push({x:STEP_T+d,c:CW});notes.push({x:STEP_T+d,y:11,text:`delay ${f(d)} s`,c:CW});
+      txt=`x̂_k = (sum of the last ${N} readings) / ${N}\nnoise:  σ_out = σ_in/√N = 1/√${N} = ${f(1/Math.sqrt(N))} × σ   (measured on 20 000 noise samples: ${f(nr,3)})\ndelay:  (N − 1)Δt/2 = (${N} − 1)(${dt})/2 = ${f(d)} s   (p10: N = 4, Δt = 0.1 → 0.15 s)\nmore N → smoother but later`}
+    else if(P1.i===3){const rows=recSteps(al,0,[10],3),nr=nratio('rec',0,al);
+      txt=`x̂_k = ${f(al)}·x̂_(k−1) + ${f(1-al)}·y_k\np13 step 0 → 10 with this α:\n`+rows.map(([k,x,y,nx])=>`  update ${k}: ${f(al)} × ${f(x)} + ${f(1-al)} × ${y} = ${f(nx)}`).join('\n')+`\nnoise left: ${f(nr,3)} × σ  (measured on 20 000 noise samples)\n${al>=.9?'strong smoothing, slow':al<=.3?'fast, little smoothing':'in between'}`;
+      const k=3,r=rows[k-1];$('d1_y').textContent='= '+r[2];$('d1_x').textContent='= '+f(r[3]);$('d1_xp').textContent='= '+f(r[1]);$('d1_k').textContent=k+' (α = '+f(al)+')'}
+    else{const tdes=tau,teff=al*dt/(1-al),y63=10+.632*2;series.push({xs:[0,5],ys:[y63,y63],c:CW,dash:[4,4],w:1});vlines.push({x:STEP_T+teff,c:CW});notes.push({x:STEP_T+teff,y:10.6,text:`63% at τ = ${f(teff,3)} s`,c:CW});
+      txt=`α = τ/(τ + Δt)${$('p1_hold').checked?' at the design Δt = 0.02: ':' = '}${f(tdes)}/(${f(tdes)} + ${$('p1_hold').checked?'0.02':f(dt)}) = ${f(al)}\nactual τ = αΔt/(1 − α) = ${f(al)}·${f(dt)}/${f(1-al)} = ${f(teff,3)} s${Math.abs(teff-tdes)>1e-6?'   ≠ the '+f(tdes)+' s you designed':''}\ncutoff f_c = 1/(2πτ) = ${f(1/(2*Math.PI*teff),3)} Hz\n63% of the 2 m climb = 11.26 m, reached about τ after t = 3 s; 95% at 3τ, 99% at 5τ`}}
+  plot($('c1'),{x:[0,5],series,vlines,notes,title:'height [m] vs time [s]',incl:[9.4,12.6]});legend('p1_leg',leg);$('p1_read').textContent=txt}
+document.querySelectorAll('[data-p1]').forEach(b=>b.onclick=()=>goP1(+b.dataset.p1));$('p1_next').onclick=()=>goP1(P1.i+1);
+['p1_sig','p1_b','p1_N','p1_al','p1_tau','p1_dt'].forEach(id=>$(id).oninput=drawP1);['p1_cal','p1_hold'].forEach(id=>$(id).onchange=drawP1);
+document.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{$('p1_al').value=b.dataset.al;drawP1()});
+
+/* calculator */
+const K={};
+function drawK(){const ys=$('k_list').value.split(/[ ,]+/).map(Number).filter(isFinite),N=Math.max(1,Math.round(num('k_N')));
+  if(ys.length>=N){const ws=[];for(let e=N;e<=ys.length;e++){const w=ys.slice(e-N,e),s=w.reduce((a,c)=>a+c,0);ws.push(`window ${w.join(', ')} → ${f(s)}/${N} = ${f(s/N)}`)}$('k_maw').textContent=ws.join('\n')+(ws.length>1?'\neach move: drop the oldest, add the newest':'');K.ma=ws.length;K.last=ys.slice(-N).reduce((a,c)=>a+c,0)/N}
+  else $('k_maw').textContent=`need at least N = ${N} readings`;
+  const tau=num('k_tau'),dt=num('k_dt'),al=tau/(tau+dt);$('k_taw').textContent=`α = τ/(τ + Δt) = ${f(tau)}/(${f(tau)} + ${f(dt)}) = ${f(al)}\nf_c = 1/(2πτ) = ${f(1/(2*Math.PI*tau),3)} Hz\nback: τ = αΔt/(1 − α) = ${f(al*dt/(1-al))} s`;K.al=al;
+  const a=num('k_al'),x0=num('k_x0'),yl=$('k_ys').value.split(/[ ,]+/).map(Number).filter(isFinite),n=Math.max(1,Math.min(20,Math.round(num('k_n'))));
+  const rows=recSteps(a,x0,yl.length?yl:[0],n);$('k_rw').textContent=`x̂_k = ${f(a)}·x̂_(k−1) + ${f(1-a)}·y_k\n`+rows.map(([k,x,y,nx])=>`update ${k}: ${f(a)} × ${f(x)} + ${f(1-a)} × ${f(y)} = ${f(nx)}`).join('\n');K.rows=rows}
+['k_list','k_N','k_tau','k_dt','k_al','k_x0','k_ys','k_n'].forEach(id=>$(id).oninput=drawK);
+
+/* ================= PART 2 ================= */
+const SQ=0.3; // gyro noise, deg/s (added)
+const SH={S:s=>10*s**3-15*s**4+6*s**5,S1:s=>30*s*s-60*s**3+30*s**4};
+const SCN={man:25,still:12,fool:25};
+function truth(sc,t){if(sc==='still')return[0,0,0];if(sc==='fool')return[0,0,t>=5&&t<15?2:0];
+  const segs=[[2,4,0,10],[8,10.5,10,-8],[14,16,-8,5],[19,21,5,0]];
+  for(const [a,b,x0,x1] of segs){if(t<a)return[x0,0,0];if(t<=b){const D=b-a,s=(t-a)/D;return[x0+(x1-x0)*SH.S(s),(x1-x0)/D*SH.S1(s),0]}}return[0,0,0]}
+function accTilt(thDeg,aN){const t=thDeg*D2R,fx=aN*Math.cos(t)+G*Math.sin(t),fz=aN*Math.sin(t)-G*Math.cos(t);return{fx,fz,th:Math.atan2(fx,-fz)/D2R}}
+function sim2(o){const dt=.02,T=o.T||SCN[o.sc],n=Math.round(T/dt),r=rng(o.seed||5),sq=o.sq??SQ,ts=[],th=[],gy=[],ac=[],fu=[];
+  let [t0]=truth(o.sc,0),fz=t0,gz=t0;
+  for(let i=0;i<=n;i++){const t=i*dt,[x,xd,aN]=truth(o.sc,t),qm=xd+o.b+sq*gauss(r),ta=accTilt(x,aN).th+o.sa*gauss(r);
+    if(i>0){gz+=qm*dt;const tg=fz+qm*dt;fz=o.al*tg+(1-o.al)*ta}
+    ts.push(t);th.push(x);gy.push(gz);ac.push(ta);fu.push(fz)}
+  return{ts,th,gy,ac,fu,T}}
+const rms=(a,b,from=0)=>{let s=0,c=0;a.forEach((v,i)=>{if(i>=from){s+=(v-b[i])**2;c++}});return Math.sqrt(s/c)};
+
+const STP2=[
+ {sl:['b'],sc:'man',show:['gy'],set:{p2_b:.5,p2_sa:2,p2_al:.98},
+  text:`<p><b>Gyro alone (p20).</b> The gyro measures pitch <b>rate</b> q (°/s), not the angle. To get an angle you keep adding rate × time: <b>θ_g,k = θ̂_(k−1) + q_c,k·Δt</b>.</p><p>Short term this is great: smooth and fast. But any leftover <b>bias</b> gets added every sample too, so the angle <b>drifts</b> (T7: error = b·t). Set b = 0 and the blue line sits on the black one. Raise b and it walks away, even while the drone is still.</p>`,
+  q:`p20: previous angle 10°, gyro 20 °/s, Δt = 0.02 s. Prediction? And p31: leftover bias 0.5 °/s, true pitch 0, gyro alone for 10 s. Error?`,
+  a:`10 + 20 × 0.02 = <b>10.4°</b>. 0.5 × 10 = <b>5°</b> of drift, even though nothing rotated.`},
+ {sl:['sa'],sc:'man',scb:true,show:['ac'],set:{p2_b:.5,p2_sa:2,p2_al:.98},
+  text:`<p><b>Accelerometer alone (p21–22).</b> It measures specific force <b>f = a − g</b> (T7). When the drone isn't accelerating, f is just "minus gravity", and the direction of gravity in body axes gives the tilt: <b>θ_acc = atan2(f_x, −f_z)</b>. At 30° nose-up, f_x = 4.905 and f_z = −8.496, which gives 30° (p21).</p><p>It <b>never drifts</b>, because every sample measures the angle directly. But it's noisy, and <b>forward acceleration looks like nose-up tilt</b> (p22). Try the "fwd accel" button.</p>`,
+  q:`p22: level (θ = 0), accelerating forward at 2 m/s², so f_x = 2 and f_z = −9.81. What pitch does the formula give?`,
+  a:`atan2(2, 9.81) = <b>11.5° nose-up</b>, while the drone is actually level. "An accelerometer cannot separate gravity from translation on its own."`},
+ {sl:['b','sa','al'],sc:'man',scb:true,show:['gy','ac','fu'],cf:true,set:{p2_b:.5,p2_sa:2,p2_al:.98},
+  text:`<p><b>Predict, then correct (p23–28).</b> The gyro is good short term and drifts long term. The accelerometer is bad short term (noise, false tilt) and good long term (no drift). So <b>predict</b> with the gyro, then <b>nudge</b> a small fraction of the way toward the accelerometer:</p><p><b>θ̂_k = θ_g + (1 − α)(θ_acc − θ_g)</b>. With α = 0.98, each sample moves 2% of the disagreement.</p><p>Your FYP does the same thing: odometry (smooth, drifts) gets corrected by the localiser (jumpy, doesn't drift). The block diagram below is one update with the slide numbers.</p>`,
+  q:`p28: last fused angle 10.352°, new gyro rate 10 °/s, Δt = 0.02 s, accelerometer tilt 9°, α = 0.98. Fused pitch? Which angle do you start from?`,
+  a:`θ_g = 10.352 + 10 × 0.02 = 10.552°; correction = 0.02 × (9 − 10.552) = −0.03104°; fused = <b>10.521°</b>. Start from the last <b>fused</b> value (10.352), not the gyro prediction 10.4 or the original 10°. Click "next update" in the diagram to see it.`},
+ {sl:['al','b','sa'],sc:'still',scb:true,pre:true,show:['gy','ac','fu'],set:{p2_b:.5,p2_sa:2,p2_al:.98},
+  text:`<p><b>Choosing α, and what fusion can't fix (p29, p31, p33).</b> A bigger α trusts the gyro more: less accelerometer noise and less fooled by short false tilts, but slower to correct drift. A smaller α does the opposite (p29).</p><p>It can't fix two things. (1) With a constant leftover gyro bias b, the fused angle settles at an offset <b>≈ τ·b</b>, where τ = αΔt/(1 − α) (p31). (2) A <b>long</b> false tilt from acceleration: given enough time, the filter believes it (p33). Use the buttons above for the slide cases.</p>`,
+  q:`p29: prediction 10°, accelerometer 8°. Fused at α = 0.98 and at α = 0.8? And p31: α = 0.98, Δt = 0.02 s, leftover bias 0.5 °/s. Steady error?`,
+  a:`α = 0.98: 10 + 0.02(8 − 10) = <b>9.96°</b>. α = 0.8: 10 + 0.2(−2) = <b>9.60°</b>. τ = 0.98 × 0.02/0.02 = 0.98 s, so the error ≈ 0.98 × 0.5 = <b>0.49°</b> (vs 5° for gyro alone after 10 s). Calibrate the bias first (p31).`},
+ {sl:['al'],bode:true,set:{p2_b:.5,p2_sa:2,p2_al:.98},
+  text:`<p><b>Why "complementary" (p30).</b> The accelerometer angle goes through a <b>low-pass</b>, H_L = 1/(τs + 1). The gyro angle goes through a <b>high-pass</b>, H_G = τs/(τs + 1). And <b>H_L + H_G = 1</b>.</p><p>Slow changes come from the accelerometer and fast changes from the gyro. The two shares always add up to the whole signal: nothing lost, nothing counted twice. The high-pass acts on the gyro <b>angle</b>, not the raw rate (p30). The handover is at f_c = 1/(2πτ).</p>`,
+  q:`α = 0.98, Δt = 0.02 s. What's τ, and what's the crossover f_c? A slow 0.01 Hz pitch change: which sensor does it mostly come from?`,
+  a:`τ = αΔt/(1 − α) = <b>0.98 s</b>; f_c = 1/(2π·0.98) = <b>0.162 Hz</b>. 0.01 Hz is well below that, so it's mostly the <b>accelerometer</b> (|H_L| ≈ 1). <span class="tag">numbers added, from p16 + p30</span> The magnitudes don't add to 1 (each is 0.707 at f_c). The complex sum does.`}];
+const P2={i:0,sc:'man'};
+function goP2(i){P2.i=clamp(i,0,STP2.length-1);const st=STP2[P2.i];press('[data-p2]',document.querySelector(`[data-p2="${P2.i}"]`));
+  Object.entries(st.set).forEach(([k,v])=>$(k).value=v);if(st.sc){P2.sc=st.sc;press('[data-sc]',document.querySelector(`[data-sc="${st.sc}"]`))}
+  $('p2_text').innerHTML=st.text;$('p2_q').innerHTML=`<b>Question:</b> ${st.q}<details><summary>check</summary>${st.a}</details>`;$('p2_next').disabled=P2.i===STP2.length-1;$('cf_box').hidden=!st.cf;if(st.cf)cfP26();drawP2()}
+function drawP2(){const st=STP2[P2.i];['b','sa','al'].forEach(k=>$('r2_'+k).hidden=!st.sl.includes(k));$('r2_sc').hidden=!st.scb;$('r2_pre').hidden=!st.pre;
+  const b=num('p2_b'),sa=num('p2_sa'),al=num('p2_al');$('p2_bo').value=f(b)+' °/s';$('p2_sao').value=f(sa)+' °';$('p2_alo').value=f(al);
+  const CI=css('--ink'),CG=css('--gyro'),CA=css('--acc'),CF=css('--fused'),CW=css('--warn');
+  if(st.bode){const tau=al*.02/(1-al),fc=1/(2*Math.PI*tau),lf=[],hl=[],hg=[],one=[];
+    for(let i=0;i<=300;i++){const l=-3+5*i/300,w=2*Math.PI*10**l*tau;lf.push(l);hl.push(1/Math.sqrt(1+w*w));hg.push(w/Math.sqrt(1+w*w));one.push(1)}
+    plot($('c2'),{x:[-3,2],y:[0,1.12],series:[{xs:lf,ys:one,c:CI,w:1.4,dash:[5,4]},{xs:lf,ys:hl,c:CA,w:2.4},{xs:lf,ys:hg,c:CG,w:2.4}],vlines:[{x:Math.log10(fc),c:CW}],
+      notes:[{x:Math.log10(fc),y:.2,text:`f_c = ${f(fc,3)} Hz`,c:CW}],title:'gain vs frequency [Hz] (log axis)',xlab:v=>Number.isInteger(Math.round(v*1e6)/1e6)?f(10**v,3):''});
+    legend('p2_leg',[['|H_L| accelerometer share',CA],['|H_G| gyro share',CG],['|H_L + H_G| = 1',CI,1]]);
+    $('p2_read').textContent=`τ = αΔt/(1 − α) = ${f(al)}·0.02/${f(1-al)} = ${f(tau,3)} s\nf_c = 1/(2πτ) = ${f(fc,3)} Hz\nbelow f_c → accelerometer angle passes, gyro angle cut\nabove f_c → gyro angle passes, accelerometer (noise, false tilt) cut\nat f_c: |H_L| = |H_G| = 0.707, and H_L + H_G = 1 (complex sum)`;P2.tau=tau;return}
+  const R=sim2({sc:P2.sc,b,sa,al}),series=[{xs:R.ts,ys:R.th,c:CI,w:2}],leg=[['true pitch',CI]],sh=st.show;
+  if(sh.includes('ac')){series.push({xs:R.ts,ys:R.ac,c:CA,w:1,alpha:.55});leg.push(['accelerometer tilt θ_acc',CA])}
+  if(sh.includes('gy')){series.push({xs:R.ts,ys:R.gy,c:CG,w:1.8,dash:[6,4]});leg.push(['gyro alone',CG,1])}
+  if(sh.includes('fu')){series.push({xs:R.ts,ys:R.fu,c:CF,w:2.4});leg.push([`fused, α = ${f(al)}`,CF])}
+  plot($('c2'),{x:[0,R.T],series,title:'pitch θ [°] vs time [s]',incl:[0]});legend('p2_leg',leg);
+  const n=R.ts.length-1,i10=Math.round(10/.02),gE=R.gy[n]-R.th[n],tau=al*.02/(1-al);let t='';
+  if(P2.i===0)t=`one step (p20): θ_g = 10 + 20 × 0.02 = 10.4°\ngyro alone, bias b = ${f(b)} °/s:\n  error at t = 10 s: ${f(R.gy[i10]-R.th[i10],3)}°   (b·t = ${f(b*10)}°)\n  error at t = ${R.T} s: ${f(gE,3)}°   (b·t = ${f(b*R.T)}°)\n  the drift never stops`;
+  else if(P2.i===1){const at=accTilt(0,2).th;t=`θ_acc = atan2(f_x, −f_z)\np21: atan2(4.905, 8.496) = 30.0°\np22: level, a_x = 2 → atan2(2, 9.81) = ${f(at,3)}° (false nose-up)\nnoise σ = ${f(sa)}°: error RMS ${f(rms(R.ac,R.th),3)}°, but no drift\n${P2.sc==='fool'?'during 5–15 s the drone is level, but the accelerometer says ≈ '+f(at,3)+'°':''}`}
+  else if(P2.i===2)t=`error RMS over the run:\n  gyro alone          ${f(rms(R.gy,R.th),3)}°   (drifts)\n  accelerometer alone ${f(rms(R.ac,R.th),3)}°   (noisy${P2.sc==='fool'?', fooled':''})\n  fused (α = ${f(al)})    ${f(rms(R.fu,R.th),3)}°\nτ = αΔt/(1 − α) = ${f(tau,3)} s`;
+  else{const last=R.fu.slice(-100),m=last.reduce((a,c)=>a+c,0)/last.length;
+    t=P2.sc==='still'?`stationary, true θ = 0, bias b = ${f(b)} °/s\n  gyro alone at 10 s: ${f(R.gy[i10],3)}°   (b·t = ${f(b*10)}°)\n  fused, last 2 s average: ${f(m,3)}°\n  slide rule (p31): τ·b = ${f(tau,3)} × ${f(b)} = ${f(tau*b,3)}°  (smaller α → smaller offset, more noise)`
+     :P2.sc==='fool'?`level the whole time; fwd accel 2 m/s² from 5 to 15 s\n  accelerometer says ≈ 11.5° throughout\n  fused at t = 6 s: ${f(R.fu[300],3)}°, at t = 15 s: ${f(R.fu[750],3)}°\n  τ = ${f(tau,3)} s: within a few τ the filter believes the false tilt (p33)`
+     :`error RMS: gyro ${f(rms(R.gy,R.th),3)}°, accel ${f(rms(R.ac,R.th),3)}°, fused ${f(rms(R.fu,R.th),3)}°  (τ = ${f(tau,3)} s)`}
+  $('p2_read').textContent=t;P2.R=R}
+document.querySelectorAll('[data-p2]').forEach(b=>b.onclick=()=>goP2(+b.dataset.p2));$('p2_next').onclick=()=>goP2(P2.i+1);
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{P2.sc=b.dataset.sc;press('[data-sc]',b);drawP2()});
+document.querySelectorAll('[data-al2]').forEach(b=>b.onclick=()=>{$('p2_al').value=b.dataset.al2;drawP2()});
+['p2_b','p2_sa','p2_al'].forEach(id=>$(id).oninput=drawP2);
+
+/* complementary filter, one update */
+const CF={};
+function drawCF(){const prev=num('cf_prev'),q=num('cf_q'),b=num('cf_b'),dt=num('cf_dt'),acc=num('cf_acc'),al=num('cf_al');
+  const qc=q-b,dth=qc*dt,thg=prev+dth,dis=acc-thg,corr=(1-al)*dis,fu=thg+corr;Object.assign(CF,{qc,thg,corr,fu});
+  const s=(id,v)=>$(id).textContent=v;s('w_qm','= '+f(q)+' °/s');s('w_b','= '+f(b));s('w_qc','= '+f(qc)+' °/s');s('w_dt','Δt = '+f(dt)+' s');s('w_dth','= '+f(dth)+'°');
+  s('w_thg','= '+f(thg,5)+'°');s('w_acc','= '+f(acc)+'°');s('w_corr',`α = ${f(al)}: correction ${f(corr,4)}°`);s('w_fu','= '+f(fu,5)+'°');s('w_prev','= '+f(prev,5)+'°');
+  $('cf_work').textContent=`1 correct rate   q_c = q_m − b_q = ${f(q)} − ${sg(b)} = ${f(qc)} °/s\n2 predict        θ_g = θ̂_(k−1) + q_c·Δt = ${f(prev,5)} + ${f(qc)} × ${f(dt)} = ${f(thg,5)}°\n3 disagreement   θ_acc − θ_g = ${f(acc)} − ${f(thg,5)} = ${f(dis,5)}°\n4 correction     (1 − α) × ${sg(dis)} = ${f(1-al)} × ${sg(dis)} = ${f(corr,4)}°\n5 fused          θ̂_k = ${f(thg,5)} + ${sg(corr)} = ${f(fu,5)}°\n   (same as α·θ_g + (1 − α)·θ_acc = ${f(al)}·${f(thg,5)} + ${f(1-al)}·${f(acc)})\n${dis<0?'negative disagreement → negative correction (p26)':dis>0?'positive disagreement → positive correction':'no disagreement → no correction'}`;
+  const fx=num('cf_fx'),fz=num('cf_fz'),th=Math.atan2(fx,-fz)/D2R;CF.tilt=th;
+  $('cf_tilt').textContent=`θ_acc = atan2(f_x, −f_z) = atan2(${f(fx)}, ${f(-fz)}) = ${f(th)}°\n(valid only when translation is small, p21)`}
+const setCF=v=>{['cf_prev','cf_q','cf_b','cf_dt','cf_acc','cf_al'].forEach((id,i)=>{if(v[i]!=null)$(id).value=v[i]});drawCF()};
+function cfP26(){setCF([10,20,0,.02,8,.98])}
+$('cf_p26').onclick=cfP26;$('cf_next').onclick=()=>{drawCF();setCF([+CF.fu.toFixed(6),10,null,null,9,null])};
+$('cf_p29a').onclick=()=>setCF([10,0,0,.02,8,.98]);$('cf_p29b').onclick=()=>setCF([10,0,0,.02,8,.8]);
+['cf_prev','cf_q','cf_b','cf_dt','cf_acc','cf_al','cf_fx','cf_fz'].forEach(id=>$(id).oninput=drawCF);
+
+function all(){drawP1();drawP2();drawK();drawCF()}
+goP1(0);goP2(0);drawK();drawCF();{const h1=location.hash.match(/p1=(\d)/),h2=location.hash.match(/p2=(\d)/);if(h1)goP1(+h1[1]);if(h2)goP2(+h2[1])}let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,120)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
+
+/* ---------- self-test: open with #test ---------- */
+if(location.hash==='#test'){const R=[];const chk=(n,got,exp,tol=1e-3)=>R.push(`${Math.abs(got-exp)<=tol?'PASS':'FAIL'}  ${n}: ${got} vs ${exp}`);
+  chk('p5 corrected',(11-1)/1,10);
+  $('k_list').value='9, 11, 10, 10';$('k_N').value=4;drawK();chk('p8 average',K.last,10);
+  $('k_list').value='9, 11, 10, 10, 12';drawK();chk('p9 next window',K.last,10.75);
+  chk('p10 delay N4 dt0.1',(4-1)*.1/2,.15,1e-9);chk('p10 noise ratio N4 (measured)',nratio('ma',4),.5,.02);
+  $('k_al').value=.8;$('k_x0').value=0;$('k_ys').value='10';$('k_n').value=3;drawK();chk('p13 u1',K.rows[0][3],2);chk('p13 u2',K.rows[1][3],3.6);chk('p13 u3',K.rows[2][3],4.88);
+  chk('p18',recSteps(.75,4,[8],1)[0][3],5);
+  $('k_tau').value=.08;$('k_dt').value=.02;drawK();chk('p16 alpha dt0.02',K.al,.8);$('k_dt').value=.01;drawK();chk('p16 alpha dt0.01',K.al,.8889,1e-4);chk('p16 fc',1/(2*Math.PI*.08),1.99,5e-3);
+  const s1=sim1({dt:.005,sig:0,b:0,cal:true,filt:'rec',al:.3/.305});const i63=Math.round((STEP_T+.3)/.005);chk('p15 63% at tau (fine Δt, sim)',(s1.fs[i63]-10)/2,.632,.01);
+  let a=accTilt(30,0);chk('p21 fx',a.fx,4.905);chk('p21 fz',a.fz,-8.496,1e-3);chk('p21 theta',a.th,30,1e-6);a=accTilt(0,2);chk('p22 apparent',a.th,11.52,.01);
+  cfP26();chk('p20 prediction',CF.thg,10.4,1e-9);chk('p26 correction',CF.corr,-.048,1e-9);chk('p27 fused',CF.fu,10.352,1e-9);
+  $('cf_next').click();chk('p28 prediction',CF.thg,10.552,1e-9);chk('p28 correction',CF.corr,-.03104,1e-9);chk('p28 fused',CF.fu,10.52096,1e-6);
+  $('cf_p29a').click();chk('p29 a0.98',CF.fu,9.96,1e-9);$('cf_p29b').click();chk('p29 a0.8',CF.fu,9.6,1e-9);
+  $('cf_fx').value=4.905;$('cf_fz').value=-8.496;drawCF();chk('tilt calc p21',CF.tilt,30,.01);
+  const st=sim2({sc:'still',b:.5,sa:0,sq:0,al:.98});chk('p31 gyro alone 10 s',st.gy[500],5,1e-9);chk('p31 fused steady τb',st.fu[st.fu.length-1],.49,1e-3);
+  const fo=sim2({sc:'fool',b:0,sa:0,sq:0,al:.98});chk('p33 fused believes false tilt by 15 s',fo.fu[749],11.52,.02);
+  const mn=sim2({sc:'man',b:0,sa:0,sq:0,al:.98});chk('manoeuvre, perfect sensors: fused ≈ truth (Euler-step error only)',rms(mn.fu,mn.th),0,.05);chk('truth end segment 1 = 10°',truth('man',4)[0],10,1e-9);
+  goP2(4);chk('p30 tau from alpha',P2.tau,.98,1e-9);
+  const w=2*Math.PI*0.7*0.98,HL={re:1/(1+w*w),im:-w/(1+w*w)},HG={re:w*w/(1+w*w),im:w/(1+w*w)};chk('p30 HL+HG re',HL.re+HG.re,1,1e-12);chk('p30 HL+HG im',HL.im+HG.im,0,1e-12);
+  goP2(0);goP1(0);
+  const fails=R.filter(x=>x.startsWith('FAIL')).length;$('test').hidden=false;$('test').textContent=`${R.length-fails}/${R.length} pass\n`+R.join('\n');document.title=`TEST ${R.length-fails}/${R.length}`}
+</script>
+</body>
+</html>

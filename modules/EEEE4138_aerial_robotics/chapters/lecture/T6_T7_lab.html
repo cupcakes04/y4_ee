@@ -85,7 +85,7 @@ code{font-family:var(--f-mono);font-size:.88em}
   <header>
     <h1>T6 + T7 lab: what goes into the loop, what comes back out</h1>
     <p class="lede">T6 makes the <b>reference</b> the controller chases (x_d, v_d, a_d). T7 is about the <b>measurements</b> on the feedback wire. They sit at the two ends of the T5 loop and use the same derivative ladder x ⇄ v ⇄ a ⇄ j, run in opposite directions. Click a coloured block to jump to its part.</p>
-    <p class="src">Source: EEEE4138 Topic 6 Trajectory Generation I and II, Topic 7 Sensors, Tutorial 6 (= T6-I) and Tutorial 7 (= T6-II, <b>not</b> T7) solutions. The slides have no printed numbers, so p = PDF page. No tutorial covers T7 Sensors yet. Not from these: <span class="tag">added</span>.</p>
+    <p class="src">Source: EEEE4138 Topic 6 Trajectory Generation I and II, Topic 7 Sensors, Tutorial 6 (= T6-I) and Tutorial 7 (= T6-II, <b>not</b> T7) and <b>Tutorial 8 (= T7 Sensors, not T8)</b> solutions. The slides have no printed numbers, so p = PDF page. Not from these: <span class="tag">added</span>.</p>
   </header>
 
   <section class="bar" aria-label="Where T6 and T7 sit">
@@ -337,6 +337,7 @@ code{font-family:var(--f-mono);font-size:.88em}
         <label>known x₂<input type="number" id="cl_x2" value="2" step="0.1"></label><label>read y₂<input type="number" id="cl_y2" value="2.28" step="0.01"></label>
         <label>new reading y<input type="number" id="cl_y" value="1.24" step="0.01"></label>
       </div>
+      <div class="row"><span class="lbl">Presets:</span><button data-pcl="p8">p7–8</button><button data-pcl="t8">Tut 8 Q1</button></div>
       <pre class="work" id="cl_work"></pre>
     </div>
   </section>
@@ -354,7 +355,7 @@ code{font-family:var(--f-mono);font-size:.88em}
         <span>noise σ</span><input type="range" id="n_s" min="0" max="1" step="0.01" value="0"><output id="n_so"></output>
         <span>time T [s]</span><input type="range" id="n_T" min="1" max="120" step="1" value="10"><output id="n_To"></output>
       </div>
-      <div class="row"><span class="lbl">Presets:</span><button data-pn="p16">p16 b = 0.10 m/s², 10 s</button><button data-pn="p20">p20 b = 0.5 °/s, 60 s</button><button id="n_new">new noise</button></div>
+      <div class="row"><span class="lbl">Presets:</span><button data-pn="p16">p16 b = 0.10 m/s², 10 s</button><button data-pn="p20">p20 b = 0.5 °/s, 60 s</button><button data-pn="t8">Tut 8 Q3a b = 0.30 °/s, 20 s</button><button id="n_new">new noise</button></div>
       <pre class="work" id="n_work"></pre>
     </div>
     <div class="col"><div class="plot"><canvas id="cN1"></canvas></div><div class="plot" id="cN2w"><canvas id="cN2"></canvas></div></div>
@@ -372,7 +373,7 @@ code{font-family:var(--f-mono);font-size:.88em}
         <span>a_N fwd [m/s²]</span><input type="range" id="f_aN" min="-5" max="5" step="0.05" value="0"><output id="f_aNo"></output>
         <span>a_D down [m/s²]</span><input type="range" id="f_aD" min="-5" max="10" step="0.01" value="0"><output id="f_aDo"></output>
       </div>
-      <div class="row"><span class="lbl">Presets:</span><button data-pf="rest">p13 rest / hover</button><button data-pf="ff">p13 free fall</button><button data-pf="p14">p14 f_z = −11.81</button><button data-pf="p15">p15 θ = 30°</button><button data-pf="fool">fwd accel fools tilt (p35 Q2)</button></div>
+      <div class="row"><span class="lbl">Presets:</span><button data-pf="rest">p13 rest / hover</button><button data-pf="ff">p13 free fall</button><button data-pf="p14">p14 f_z = −11.81</button><button data-pf="p15">p15 θ = 30°</button><button data-pf="fool">fwd accel fools tilt (p35 Q2)</button><button data-pf="t8">Tut 8 Q2 f_z = −12.31</button></div>
       <pre class="work" id="f_work"></pre>
     </div>
     <div class="col"><div class="plot sq"><canvas id="cF"></canvas></div></div>
@@ -387,6 +388,7 @@ code{font-family:var(--f-mono);font-size:.88em}
       <p class="note">Each sensor measures something physical, and a <b>model</b> turns it into the quantity you want. Watch the signs: h is <b>up</b> here (T7 p26), unlike z in NED.</p>
     </header>
     <div class="col">
+      <div class="row"><span class="lbl">Presets:</span><button id="p4_slide">slides p27/p29</button><button id="p4_t8">Tut 8 Q4</button></div>
       <h3>Barometer (p26–27)</h3>
       <div class="nums"><label>ΔP [Pa]<input type="number" id="p_dP" value="-100" step="10"></label><label>ρ [kg/m³]<input type="number" id="p_rho" value="1.2" step="0.01"></label></div>
       <pre class="work" id="p_work"></pre>
@@ -650,6 +652,8 @@ $('m_new').onclick=()=>{mSeed++;drawM()};$('m_p6').onclick=()=>{$('m_x').value=0
 function drawCl(){const x1=num('cl_x1'),y1=num('cl_y1'),x2=num('cl_x2'),y2=num('cl_y2'),y=num('cl_y'),k=(y2-y1)/(x2-x1),b=y1-k*x1,xh=(y-b)/k;
   $('cl_work').textContent=`k = (y₂ − y₁)/(x₂ − x₁) = (${f(y2)} − ${sg(y1)})/(${f(x2)} − ${sg(x1)}) = ${f(k)}\nb = y₁ − k·x₁ = ${f(b)}${x1===0?'   (zero input reads the bias directly)':''}\nx̂ = (y − b)/k = (${f(y)} − ${sg(b)})/${f(k)} = ${f(xh)}\ncheck: k·x̂ + b = ${f(k*xh+b)}  ✓   subtract the offset first, then divide by the scale`;CL.k=k;CL.b=b;CL.x=xh}
 const CL={};['cl_x1','cl_y1','cl_x2','cl_y2','cl_y'].forEach(id=>$(id).oninput=drawCl);
+const PCL={p8:[0,.2,2,2.28,1.24],t8:[0,.12,3,3.18,1.65]};
+document.querySelectorAll('[data-pcl]').forEach(b=>b.onclick=()=>{PCL[b.dataset.pcl].forEach((v,i)=>$(['cl_x1','cl_y1','cl_x2','cl_y2','cl_y'][i]).value=v);drawCl()});
 
 /* ---------- B2: integrating errors ---------- */
 let SN='acc',nSeed=3;
@@ -664,7 +668,7 @@ function drawN(){const b=num('n_b'),s=num('n_s'),T=num('n_T');$('n_bo').value=f(
     $('n_work').textContent=`q_m = q + b_q + n_q (p19). Stationary: q = 0.\nθ_k ≈ θ_(k−1) + q_m·Δt  (one step at q_m = 10 °/s, Δt = 0.1 s → 1°)\nangle error = b_q·t = ${f(b)}·${T} = ${f(b*T)} °\nOne integration, so linear growth. A stationary drone "appears to rotate" (p20).`}}
 document.querySelectorAll('[data-sn]').forEach(bt=>bt.onclick=()=>{SN=bt.dataset.sn;press('[data-sn]',bt);drawN()});
 ['n_b','n_s','n_T'].forEach(id=>$(id).oninput=drawN);$('n_new').onclick=()=>{nSeed++;drawN()};
-const PN={p16:['acc',.1,0,10],p20:['gyr',.5,0,60]};
+const PN={p16:['acc',.1,0,10],p20:['gyr',.5,0,60],t8:['gyr',.3,0,20]};
 document.querySelectorAll('[data-pn]').forEach(bt=>bt.onclick=()=>{const [sn,b,s,T]=PN[bt.dataset.pn];SN=sn;press('[data-sn]',document.querySelector(`[data-sn="${sn}"]`));$('n_b').value=b;$('n_s').value=s;$('n_T').value=T;drawN()});
 
 /* ---------- B3: accelerometer ---------- */
@@ -685,7 +689,7 @@ function drawF(){const th=num('f_th'),aN=num('f_aN'),aD=num('f_aD');$('f_tho').v
   const ok=Math.abs(r.est-th)<.5;
   $('f_work').textContent=`NED:  f = a − g = [${f(aN)}, ${f(aD)}] − [0, 9.81] = [f_N ${f(r.fN)}, f_D ${f(r.fD)}]\nbody (rotate by θ = ${th}°, R_bⁿᵀ):\n  f_x =  f_N cos θ − f_D sin θ = ${f(r.fx)} m/s²\n  f_z =  f_N sin θ + f_D cos θ = ${f(r.fz)} m/s²\nlevel shortcut (θ = 0): a_z = f_z + 9.81 = ${f(r.fz+G)}\ntilt estimate θ̂ = atan2(f_x, −f_z) = ${f(r.est)}°   true θ = ${th}°  → ${ok?'correct':'WRONG: translational acceleration looks like tilt'}`;F.r=r}
 const F={};['f_th','f_aN','f_aD'].forEach(id=>$(id).oninput=drawF);
-const PF={rest:[0,0,0],ff:[0,0,9.81],p14:[0,0,-2],p15:[30,0,0],fool:[0,2,0]};
+const PF={rest:[0,0,0],ff:[0,0,9.81],p14:[0,0,-2],p15:[30,0,0],fool:[0,2,0],t8:[0,0,-2.5]};
 document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const p=PF[b.dataset.pf];['f_th','f_aN','f_aD'].forEach((id,i)=>$(id).value=p[i]);drawF()});
 
 /* ---------- B4: calculators ---------- */
@@ -693,6 +697,7 @@ function drawP(){const dP=num('p_dP'),rho=num('p_rho'),dh=-dP/(rho*G);$('p_work'
   const vdP=num('v_dP'),vr=num('v_rho'),w=num('v_w'),V=Math.sqrt(2*vdP/vr);$('v_work').textContent=`V_air = √(2ΔP/ρ) = √(2·${f(vdP)}/${f(vr)}) = ${f(V)} m/s\nground speed = air + wind = ${f(V)} + ${sg(w)} = ${f(V+w)} m/s  (${w<0?'headwind':w>0?'tailwind':'no wind'})`;P4.V=V;
   const dt=num('g_dt'),re=3e8*dt*1e-9;$('g_work').textContent=`range error ≈ c·Δt = 3×10⁸ · ${f(dt)}×10⁻⁹ = ${f(re)} m\nunknowns: x, y, z + receiver clock offset = 4\n→ ≥ 4 satellites (1 pseudorange each) for a basic 3D fix\nDOP: spread-out satellites amplify range errors less than a cluster`;P4.re=re}
 const P4={};['p_dP','p_rho','v_dP','v_rho','v_w','g_dt'].forEach(id=>$(id).oninput=drawP);
+const setP4=v=>{['p_dP','p_rho','v_dP','v_rho','v_w'].forEach((id,i)=>$(id).value=v[i]);drawP()};$('p4_slide').onclick=()=>setP4([-100,1.2,60,1.2,-3]);$('p4_t8').onclick=()=>setP4([-58.86,1.2,86.4,1.2,-3]);
 
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView({behavior:'smooth'}));
 function all(){drawS();drawA();drawB();drawW();drawC();drawI();drawM();drawCl();drawN();drawF();drawP()}
@@ -725,6 +730,11 @@ if(location.hash==='#test'){const R=[];const chk=(n,got,exp,tol=1e-3)=>R.push(`$
   a=accel(0,2,0);chk('fool est (AI)',a.est,11.52,.01);
   chk('T7 p16 x err',.5*.1*100,5);chk('T7 p20',.5*60,30);
   drawP();chk('T7 p27 dh',P4.dh,8.49,5e-3);chk('T7 p29 V',P4.V,10);chk('T7 p32 range',P4.re,3,1e-9);
+  document.querySelector('[data-pcl="t8"]').click();chk('Tut8 Q1 k',CL.k,1.02);chk('Tut8 Q1 b',CL.b,.12);chk('Tut8 Q1 v',CL.x,1.5);
+  document.querySelector('[data-pf="t8"]').click();chk('Tut8 Q2 fz',F.r.fz,-12.31);chk('Tut8 Q2 az = fz + g',F.r.fz+G,-2.5);
+  chk('Tut8 Q3a drift',.3*20,6,1e-9);chk('Tut8 Q3b theta',2+(4.3-.3)*.5,4,1e-9);
+  $('p4_t8').click();chk('Tut8 Q4 dh',P4.dh,5,1e-3);chk('Tut8 Q4 Vair',P4.V,12);chk('Tut8 Q4 ground (headwind 3)',P4.V-3,9);
+  document.querySelector('[data-pcl="p8"]').click();$('p4_slide').click();document.querySelector('[data-pf="rest"]').click();
   const fails=R.filter(x=>x.startsWith('FAIL')).length;$('test').hidden=false;$('test').textContent=`${R.length-fails}/${R.length} pass\n`+R.join('\n');document.title=`TEST ${R.length-fails}/${R.length}`}
 </script>
 </body>
