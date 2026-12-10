@@ -27,7 +27,7 @@ Consequence: the project is not "fix freezing". It's "**does giving MPPI predict
 | A1 | A tuned detector + 2D tracker exists (boxes, IDs, class, confidence) | User's specialty; out of scope | [E] |
 | A2 | Obstacles ≈ discs on the floor plane, constant velocity over the horizon | Standard first model; error grows with horizon, so prediction uncertainty must grow too | [E] |
 | A3 | Planar world, flat floor, camera–LiDAR extrinsics known | True in sim; calibration is a hardware-track task | [E] |
-| A4 | Robot localisation is good enough (AMCL or sim odom) | Not what we're testing; use GT in early runs | [E] |
+| A4 | Robot localisation is good enough (AMCL or sim odom) | Not what we're testing. B0 and P use **sim odom** + static `map → odom` (decided 2026-12-10, replaces "use GT in early runs"): pose error at the goal 3.6–4.9 cm over 8–12 m (M1 step 4 `goal_check.py`, n = 6, agent + student runs) | [E] |
 | A5 | People don't react to the robot (scripted actors) | Makes runs repeatable; reactive humans are a later stress test | [E] |
 
 ## 4. Modules and interfaces

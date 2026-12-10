@@ -14,7 +14,7 @@ Status: ✅ done · 🎯 next · ⬜ later. Notes: the student's own in [`concep
 | URDF/xacro, robot_state_publisher, RViz2 | M1, M4 viz | Competent (xacro syntax: Delegate) | ✅ M1 step 2 | Your own robot's frame tree, built and checked in RViz |
 | Gazebo Harmonic: worlds, SDF, system plugins, actors | M1 | Competent | ✅ M1 step 3 (generated world, actors) | Your robot driving in a world, sensors on ROS topics |
 | `ros_gz_bridge`, `/clock`, `use_sim_time` | M1 | Competent | ✅ (2026-11-19) | Debug a missing bridge or a clock mismatch |
-| Nav2 architecture: map server, planner vs controller, costmaps, BT navigator, lifecycle | M1 | Competent | ⬜ | Read a Nav2 params file and say what each block does |
+| Nav2 architecture: map server, planner vs controller, costmaps, BT navigator, lifecycle | M1 | Competent | ✅ M1 step 4 ([lessons/M1_03](lessons/M1_03_nav2_flows.md)) | Read a Nav2 params file and say what each block does |
 | MPPI algorithm: sampling, rollouts, critics, softmax weighting, key params | M2–M3 | **Depth** | ⬜ | Predict what changing `temperature`, `batch_size`, `time_steps`, critic weights does. Old note to check: `archive/.../research/notes/4_1_*` |
 | pluginlib + MPPI `CriticFunction` (C++) | M1 hello, M3 | **Depth** | ⬜ | Write a critic that reads trajectories and adds cost |
 | Driving Nav2 from Python, headless Gazebo, batch runs | M2 | Competent | ⬜ | Harness runs unattended |
@@ -49,6 +49,12 @@ One line each, in the student's words. The agent finds them by searching the ses
 | 2026-12-07 | Reading generated geometry | "The square shrank but the aisles stay decoupled, so the total length has to be updated" |
 | 2026-12-07 | Sim vs measurement | "I should have rerun the sim for each case": the probe's arguments only say what world to expect; the launch makes the world |
 | 2026-12-07 | Actor path | "In the generator it's continuous, Gazebo uses discrete sampled points; dense waypoints keep it smooth" |
+| 2026-12-09 | Costmap | "Closer to a chess board: we have where the king is, and the board has obstacles and no-go places"; the map is "a big sheet with an origin point so we know where each pixel is" |
+| 2026-12-09 | Local costmap | "The local costmap is only in odom and isn't needed for localising, so it's fast and cheap": the windscreen view, not the city map |
+| 2026-12-10 | map → odom | "map → odom is where we set odom in the map; base_footprint moves 8-something metres from odom, and in map it's the addition, 12, via +4"; AMCL "simply means the TF map → odom is evolving too" |
+| 2026-12-10 | Velocity chain | "The smoother is like a saturation block for the motors, this one for acceleration"; MPPI as state-space control, with odom/AMCL as the observer |
+| 2026-12-10 | B0 vs a person | "Nav2 simply updates the path to curve around it" (the person's inflation bubble), round where they are, not where they're going |
+| 2026-12-10 | Robot size | The small robot makes it harder, not void: "it highlights the need for a huge manoeuvre, and early" |
 
 ## 3. Tools
 

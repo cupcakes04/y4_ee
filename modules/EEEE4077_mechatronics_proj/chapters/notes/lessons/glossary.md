@@ -77,3 +77,29 @@ flowchart TD
 | Occlusion | Something hidden behind something else (a person behind a wall) until it steps into view |
 | Control (test) | A check that the measurement itself works before trusting its result (Q3's cylinder; Q13's stray-hit count) |
 
+
+## 6. Nav2
+
+| Term | Plain meaning |
+|---|---|
+| Occupancy grid | The map as a picture: each pixel a floor cell, black occupied, white free, grey unknown |
+| Resolution | Metres per map pixel (e.g. 0.05) |
+| Origin (map yaml) | World position of the map picture's bottom-left pixel. A number, not a frame |
+| Transient local (QoS) | "Pinned message": a subscriber that starts late still gets the last message (`/map`, `/tf_static`) |
+| Costmap | Grid of how bad each cell is: 0 free … 254 lethal. Stacked from layers |
+| Static / obstacle / inflation layer | Walls from `/map` / cells the lidar hits now (cleared along rays) / a fading margin round every obstacle |
+| Voxel layer | A 3D version of the obstacle layer (stock local costmap) |
+| Lethal | Cost 254: the robot's centre there = a collision for sure |
+| Global vs local costmap | Whole map in `map`, inside planner_server, slow / 3 × 3 m rolling window in `odom`, inside controller_server, fast |
+| Rolling window | A costmap that moves with the robot |
+| Planner (NavFn) | Finds the cheapest route over the global costmap → a path (list of poses in `map`) |
+| Controller (MPPI) | Turns the path into (v, ω) about 20 times a second, on the local costmap |
+| Rollout / critic | MPPI: one sampled future (v, ω) sequence / a scoring rule applied to every rollout |
+| Receding horizon, MPC | Plan a short future, apply only the first command, replan. MPC = model predictive control |
+| bt_navigator, behaviour tree | The manager: runs a flowchart (XML) each tick: plan, follow, on failure clear and retry, then recoveries |
+| Recovery | A fallback move when stuck: spin, wait, back up (behavior_server) |
+| Action | A long ROS job: goal → feedback → result, cancellable (`NavigateToPose`) |
+| Lifecycle node / manager | A node that waits until configured, then activated / the checklist that takes a list of them through it in order |
+| AMCL | Localisation: compares the scan with the map and publishes `map → odom` (the drift correction) |
+| velocity_smoother | Rate limiter + saturation on the outgoing velocity |
+| collision_monitor | Last gate on the velocity, in series: slows/stops it if the raw scan predicts a hit |

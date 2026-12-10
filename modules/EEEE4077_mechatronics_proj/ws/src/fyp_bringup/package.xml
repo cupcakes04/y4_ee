@@ -3,7 +3,7 @@
 <package format="3">
   <name>fyp_bringup</name>
   <version>0.1.0</version>
-  <description>FYP bringup: generated corridor world (step 3); Nav2 joins at M1 step 4.</description>
+  <description>FYP bringup: generated corridor world + map (step 3-4), Nav2 with stock MPPI (B0, step 4).</description>
   <maintainer email="todo@todo.todo">nicholas</maintainer>
   <license>MIT</license>
 
@@ -11,6 +11,12 @@
 
   <exec_depend>fyp_description</exec_depend>
   <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>nav2_map_server</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>nav2_simple_commander</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>rviz2</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
