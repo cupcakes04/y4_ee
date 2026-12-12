@@ -12,6 +12,8 @@
   <exec_depend>fyp_description</exec_depend>
   <exec_depend>ros_gz_sim</exec_depend>
   <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>fyp_dynamic_critic</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
   <exec_depend>nav2_map_server</exec_depend>
   <exec_depend>nav2_lifecycle_manager</exec_depend>
   <exec_depend>nav2_simple_commander</exec_depend>

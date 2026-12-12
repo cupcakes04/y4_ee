@@ -16,7 +16,8 @@ Status: ✅ done · 🎯 next · ⬜ later. Notes: the student's own in [`concep
 | `ros_gz_bridge`, `/clock`, `use_sim_time` | M1 | Competent | ✅ (2026-11-19) | Debug a missing bridge or a clock mismatch |
 | Nav2 architecture: map server, planner vs controller, costmaps, BT navigator, lifecycle | M1 | Competent | ✅ M1 step 4 ([lessons/M1_03](lessons/M1_03_nav2_flows.md)) | Read a Nav2 params file and say what each block does |
 | MPPI algorithm: sampling, rollouts, critics, softmax weighting, key params | M2–M3 | **Depth** | ⬜ | Predict what changing `temperature`, `batch_size`, `time_steps`, critic weights does. Old note to check: `archive/.../research/notes/4_1_*` |
-| pluginlib + MPPI `CriticFunction` (C++) | M1 hello, M3 | **Depth** | ⬜ | Write a critic that reads trajectories and adds cost |
+| pluginlib + MPPI `CriticFunction` plumbing (C++) | M1 hello | Delegate (2026-12-12) | ✅ M1 step 5 (agent-built) | Say the load chain: `critics:` name → `mppi::critics::` prefix → registry → plugin XML → `.so` → `initialize()` |
+| The critic's cost (what P penalises, from rollouts + person tracks) | M3 | **Depth** | ⬜ | Spec the cost, predict its effect, make one real change; defend it in the viva |
 | Driving Nav2 from Python, headless Gazebo, batch runs | M2 | Competent | ⬜ | Harness runs unattended |
 | Experiment design + stats: baselines, seeded runs, distributions, paired comparisons | M2+ | **Depth** | ⬜ | Say why N runs, what a CI says, and what makes a comparison fair |
 | Camera model + box→LiDAR bearing geometry | M4 | **Depth** | ⬜ (math familiar) | Project a box to a bearing window and back |
@@ -54,6 +55,8 @@ One line each, in the student's words. The agent finds them by searching the ses
 | 2026-12-10 | map → odom | "map → odom is where we set odom in the map; base_footprint moves 8-something metres from odom, and in map it's the addition, 12, via +4"; AMCL "simply means the TF map → odom is evolving too" |
 | 2026-12-10 | Velocity chain | "The smoother is like a saturation block for the motors, this one for acceleration"; MPPI as state-space control, with odom/AMCL as the observer |
 | 2026-12-10 | B0 vs a person | "Nav2 simply updates the path to curve around it" (the person's inflation bubble), round where they are, not where they're going |
+| 2026-12-12 | Plugin loading | "The critic gets routed through their registry key, and the key has a way to take custom plugins, which is where our XML goes" |
+| 2026-12-12 | What P adds | Stock MPPI treats the person as static for all 0–2.8 s of every rollout; P makes the person's position change with each of the 56 steps. "Rebuilding the grid is computation; just design a critic that penalises as it gets closer to the person" |
 | 2026-12-10 | Robot size | The small robot makes it harder, not void: "it highlights the need for a huge manoeuvre, and early" |
 
 ## 3. Tools

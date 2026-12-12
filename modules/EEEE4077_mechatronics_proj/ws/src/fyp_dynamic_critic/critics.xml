@@ -1,0 +1,8 @@
+<!-- Address card: class type T, base class B, lives in library L (libfyp_dynamic_critic.so). -->
+<class_libraries>
+  <library path="fyp_dynamic_critic">
+    <class type="mppi::critics::DynamicObstacleCritic" base_class_type="mppi::critics::CriticFunction">
+      <description>FYP critic: cost for rollouts that pass near a tracked person's predicted path (M1: zero-cost shell)</description>
+    </class>
+  </library>
+</class_libraries>

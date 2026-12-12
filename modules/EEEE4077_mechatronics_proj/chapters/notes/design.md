@@ -10,7 +10,7 @@ Personal extension (unassessed): the same stack on a real Pi-class robot with a 
 
 | Claim | Status |
 |---|---|
-| Nav2 MPPI's shipped critics (13 on `main`) read the costmap / path only; none consumes tracked or predicted obstacles | [L1] (Jazzy branch to confirm — Q2) |
+| Nav2 MPPI's shipped critics (13 on `main` [L1]; 11 in Jazzy 1.3.14, 8 in the stock params) read the costmap, path, goal or speeds only; none consumes tracked or predicted obstacles | [L1], Jazzy: installed `critics.xml` [L15] + [L16] (Q2 closed) |
 | Default MPPI horizon is `time_steps 56 × model_dt 0.05` = 2.8 s; `batch_size` 1000 | [L1] |
 | Stock MPPI already reacts to moving obstacles "fluidly" without modelling them | Claimed by Nav2 maintainers [L1][L3]. **Threatens the premise** — the baseline may be good. Q1 |
 | Costmap obstacle layers can leave stale marks behind moved obstacles | Community reports only (debt D1). Will be visible in our own baseline runs (Q1) |

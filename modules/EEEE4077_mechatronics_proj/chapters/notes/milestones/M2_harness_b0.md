@@ -1,4 +1,4 @@
-status: planned (starts when M1 is done)
+status: active (M1 closed 2026-12-12)
 
 # M2 — harness + B0 (by Fri 18 Dec 2026, midterm meeting wk 16)
 

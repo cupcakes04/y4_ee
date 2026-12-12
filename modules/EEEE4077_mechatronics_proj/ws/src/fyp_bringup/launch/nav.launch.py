@@ -10,12 +10,15 @@ Starts:
   RViz                      Nav2's default view (Nav2 Goal button, map display set to transient local)
 
 Run:     ros2 launch fyp_bringup nav.launch.py
+Critic:  ros2 launch fyp_bringup nav.launch.py critic:=true   (step 5; B0's params file is never edited)
 Knobs:   ros2 launch fyp_bringup nav.launch.py people:=0 aisle_width:=1.0 x:=4.0
 Goal:    RViz "Nav2 Goal", or  ros2 run fyp_bringup goal_check.py
 """
 import importlib.util
 import os
 import tempfile
+
+import yaml
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -39,6 +42,25 @@ def _generator():
 
 GEN = _generator()
 KNOBS = list(GEN.Knobs.__dataclass_fields__)
+
+
+CRITIC = 'DynamicObstacleCritic'
+
+
+def _with_critic(params_file):
+    """Copy of the params with our critic appended to MPPI's list (step 5).
+
+    B0's file stays byte-for-byte as it is (done-when 6): the critic only exists in a temp copy.
+    """
+    with open(params_file) as f:
+        params = yaml.safe_load(f)
+    follow = params['controller_server']['ros__parameters']['FollowPath']
+    follow['critics'] = list(follow['critics']) + [CRITIC]
+    follow[CRITIC] = {'enabled': True, 'cost_power': 1, 'cost_weight': 0.0}
+    out = os.path.join(tempfile.gettempdir(), f'fyp_nav2_params_critic_{os.getpid()}.yaml')
+    with open(out, 'w') as f:
+        yaml.safe_dump(params, f, sort_keys=False)
+    return out
 
 
 def _launch(context):
@@ -74,10 +96,13 @@ def _launch(context):
     )
 
     # Spec 6: stock navigation_launch.py as is (10 servers); spec 1-4 live in our params file.
+    params_file = lc('params_file')
+    if lc('critic').lower() == 'true':
+        params_file = _with_critic(params_file)
     nav2 = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(NAV2, 'launch', 'navigation_launch.py')),
         launch_arguments={'use_sim_time': 'true', 'autostart': 'true',
-                          'params_file': lc('params_file')}.items(),
+                          'params_file': params_file}.items(),
     )
 
     rviz = Node(
@@ -86,7 +111,8 @@ def _launch(context):
         parameters=[{'use_sim_time': True}],
         condition=IfCondition(lc('rviz')),
     )
-    return [LogInfo(msg=f'map written to {map_yaml}'), sim, map_server, map_manager,
+    return [LogInfo(msg=f'map written to {map_yaml}'),
+            LogInfo(msg=f'Nav2 params: {params_file}'), sim, map_server, map_manager,
             map_to_odom, nav2, rviz]
 
 
@@ -101,5 +127,7 @@ def generate_launch_description():
         DeclareLaunchArgument('yaw', default_value='0.0'),
         DeclareLaunchArgument('params_file',
                               default_value=os.path.join(BRINGUP, 'config', 'nav2_params.yaml')),
+        DeclareLaunchArgument('critic', default_value='false',
+                              description='true = add our MPPI critic (temp params copy; B0 untouched)'),
     ]
     return LaunchDescription(args + [OpaqueFunction(function=_launch)])

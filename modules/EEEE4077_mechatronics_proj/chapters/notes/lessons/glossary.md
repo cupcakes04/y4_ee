@@ -103,3 +103,15 @@ flowchart TD
 | AMCL | Localisation: compares the scan with the map and publishes `map → odom` (the drift correction) |
 | velocity_smoother | Rate limiter + saturation on the outgoing velocity |
 | collision_monitor | Last gate on the velocity, in series: slows/stops it if the raw scan predicts a hit |
+
+## 7. Plugins and the critic (M1 step 5)
+
+| Term | Plain meaning |
+|---|---|
+| pluginlib | ROS's way to load a C++ class by its name, written in a config file, at run time, without recompiling the program that uses it |
+| Shared library (`.so`) | A compiled file of code that a running program opens and uses; your critic is built into one |
+| Base class / pure virtual | The template class every critic inherits (`CriticFunction`); *pure virtual* (`= 0`) = a function the base only names and each critic must write (`initialize`, `score`) |
+| Plugin XML | A small file saying "class X, of base type Y, lives in library Z"; pluginlib reads it to find the `.so` |
+| Export (`<export>`, `PLUGINLIB_EXPORT_CLASS`) | The two labels that make a class findable: one in `package.xml` (points pluginlib at the XML), one macro in the `.cpp` (registers the class inside the `.so`) |
+| Critic | One MPPI cost term: gets all sampled trajectories, adds a cost to each; the sum over critics decides the weighting |
+| xtensor | The C++ array library Jazzy's MPPI uses (NumPy-like); `main` moved to Eigen |

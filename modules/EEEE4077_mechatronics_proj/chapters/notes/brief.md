@@ -65,6 +65,8 @@ Context, **not rules**. Adopt a point only where it holds on its own merits; the
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-12 | The critic's plugin plumbing (pluginlib registration, plugin XML, CMake, class shell, Jazzy C++ types) is configuration code: the agent builds it. The critic's **cost** stays Depth under the 2026-12-03 rule | Student: a fixed pattern no assessment looks at, load chain already understood; the cost is the thesis contribution (P) and will be questioned. Revisit if a load failure costs > 30 min |
+| 2026-12-12 | Critic on/off by launch argument (`nav.launch.py critic:=true` writes a temp params copy with the critic appended); B0's params file is never edited. Class `mppi::critics::DynamicObstacleCritic` from the start | B0 can't drift by accident; one variable changes between B0 and P; no rename at M3 |
 | 2026-11-16 | "SOTA" = industry-grade rigour (tuned baselines, fair comparisons, standard packages), not novelty | Student's definition |
 | 2026-11-16 | Premise reframed from "fix freezing" to "does prediction help, by how much, under realistic perception error" | Nav2 maintainers state stock MPPI already handles dynamic obstacles well [L1]; must be measured (Q1) |
 | 2026-11-16 | Order: harness + B0 → critic on GT → fusion | Risk-first; isolates controller value from perception |
