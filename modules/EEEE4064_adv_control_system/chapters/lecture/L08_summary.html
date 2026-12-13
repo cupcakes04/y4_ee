@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-Space L08</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* One reading column. Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
+:root{
+  --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
+  --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
+  --added:#8a5a00; --addedbg:#fff4dc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
+  padding:1px 6px;border-radius:3px;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
+/* role legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
+.bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
+mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* big idea */
+.idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.idea .eq{font-size:1.15rem;overflow-x:auto}
+/* links strip */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
+.strip > div:last-child{border-right:0}
+.strip .q{font-weight:600}
+.strip .a{font-size:.88rem;color:var(--muted)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
+/* lecture sections */
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
+.lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+figure .scroll{overflow-x:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+/* canonical forms grid */
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
+.form .use{font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.forms{grid-template-columns:1fr}}
+/* memorise box */
+.mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.mem li{overflow-x:auto}
+/* watch-outs */
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
+.watch b{font-family:var(--cond)}
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:var(--mono);font-size:.85em}
+/* ---- widget ---- */
+.widget{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.wctl label{font-family:var(--mono);font-size:.85rem;display:flex;align-items:center;gap:10px}
+.wctl input[type=range]{width:min(320px,60vw);accent-color:var(--A)}
+.wctl output{font-family:var(--mono);min-width:3.5em;display:inline-block}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;font-size:.92rem}
+.wread .k{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.case{font-family:var(--cond);font-weight:600;font-size:1.1rem}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--A);border-right:1.5px solid var(--A);border-radius:3px;font-family:var(--mono);color:var(--A);text-align:right}
+.wplots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wplots figure{padding:10px}
+.wplots svg{display:block;width:100%;height:auto}
+.wplots svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots .axis{stroke:var(--muted);stroke-width:1}
+.wplots .grid{stroke:var(--rule);stroke-width:1}
+.wplots .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+@media (max-width:640px){.wplots{grid-template-columns:1fr}}
+.typo{border-left:3px solid #b3261e;padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.93rem;max-width:72ch}
+@media (prefers-color-scheme: dark){.typo{border-left-color:#f2a196}}
+.verdict{font-family:var(--cond);font-weight:600}
+.yes{color:var(--D)} .no{color:#b3261e}
+@media (prefers-color-scheme: dark){.no{color:#f2a196}}
+.wplots .zero{stroke:var(--C);stroke-width:2.2;fill:var(--panel)}
+.wplots .curve{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .here{fill:var(--C)}
+.wplots .hit{fill:none;stroke:#b3261e;stroke-width:1.5}
+.mat3{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:3px;font-family:var(--mono);text-align:right}
+.mat3 .cB{color:var(--B)}
+.sys{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+.sys:first-of-type{border-top:0}
+.mirror td, .mirror th{vertical-align:middle}
+.mirror td:first-child{white-space:normal}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.seg button{font:inherit;font-family:var(--mono);font-size:.8rem;padding:4px 10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.wplots .curveM{stroke:var(--B);stroke-width:2;fill:none}
+.wplots .curveO{stroke:var(--C);stroke-width:2;fill:none}
+.wplots .hereM{fill:var(--B)} .wplots .hereO{fill:var(--C)}
+.mtab{border-collapse:collapse;font-size:.85rem}
+.mtab td{padding:2px 10px 2px 0}
+.wplots3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wplots3 figure{padding:10px}
+.wplots3 svg{display:block;width:100%;height:auto}
+.wplots3 svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots3 .axis{stroke:var(--muted);stroke-width:1}
+.wplots3 .grid{stroke:var(--rule);stroke-width:1}
+.wplots3 .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots3 .olpole{stroke:var(--muted);stroke-width:1.6;fill:none}
+.wplots3 .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots3 .ol{stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+.wplots3 .uline{stroke:var(--B);stroke-width:2;fill:none}
+.sliders{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-family:var(--mono);font-size:.85rem;max-width:520px}
+.sliders input[type=range]{width:100%;accent-color:var(--A)}
+pre.code{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:.82rem;overflow-x:auto;line-height:1.5}
+.wplots3 .t0{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.wplots3 .ref1{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.wplots3 .dline{stroke:#b3261e;stroke-width:1;stroke-dasharray:3 3}
+.wplots3 .want{stroke:var(--A);stroke-width:1.4;fill:none}
+.scroll svg text.int{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-style:italic} .scroll svg text.serif{font-family:Georgia,"Times New Roman",serif;font-size:15px}
+.scroll svg .fI{fill:var(--D)} .scroll svg .sI{stroke:var(--D)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">EEEE4064 Advanced Control · L08 · read without the slides</span>
+  <h1>Controller design by pole placement (2): servo systems, L08</h1>
+  <p class="lede">Everything from L08 is on this page: servo types, the type-1 servo when the plant already has an integrator (Case A) and when it doesn't (Case B), and both lecture examples worked step by step. There's a slider that does the slide's "investigate the step response in MATLAB" step and shows <em>why</em> the integrator matters. Tutorial 8 is in the practice section. Working tagged <span class="skip">derivation · skippable</span> shows where something comes from. Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="sw bgA"></i><b class="tA">A</b>&nbsp;dynamics (holds the poles)</span>
+    <span><i class="sw bgB"></i><b class="tB">B</b>&nbsp;where u enters</span>
+    <span><i class="sw bgC"></i><b class="tC">C</b>&nbsp;how y is read off</span>
+    <span><i class="sw bgD"></i><b class="tD">∫</b>&nbsp;the added integrator (Case B)</span>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#types">1 Servo types</a>
+    <a href="#caseA">2 Case A</a>
+    <a href="#exA">3 Example 1</a>
+    <a href="#caseB">4 Case B</a>
+    <a href="#exB">5 Example 2</a>
+    <a href="#slider">6 Slider</a>
+    <a href="#practice">7 Practice (T08)</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">The one idea behind L08 <span class="add">added</span></span>
+  <p><b>L07 brought the state to zero. L08 makes the output follow a reference r. The trick is an integrator in the loop, because an integrator can only sit still when its input is zero.</b></p>
+  <p>Put the error r − y into an integrator. If the closed loop is stable, everything settles, so the integrator's output stops changing. That forces its input to zero: <b>r − y = 0, so y = r exactly</b>. This holds even if the model is a bit off or a constant disturbance pushes on the plant.</p>
+  <ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px">
+    <li><b>Case A</b>: the plant already has an integrator (a pole at s = 0). Use it, and do L07 pole placement as normal. The only change is that r enters through k₁.</li>
+    <li><b>Case B</b>: the plant has no integrator. Add one, \(\dot\xi=r-y\), and treat ξ as an <b>extra state</b>. Then it's L07 again on a system one size bigger, \((\hat{\mathbf A},\hat{\mathbf B})\), with the same three methods.</li>
+  </ul>
+  <p>Analogy: a thermostat that keeps nudging the heater for as long as the room is even slightly off. It only stops when the error is exactly zero.</p>
+</div>
+
+<!-- ======================================================= 1 TYPES -->
+<section class="lec" id="types">
+  <div class="lec-head"><span class="num">L08 · 1</span><h2>Servo systems and their types</h2></div>
+  <div class="part">
+    <ul>
+      <li><b>Regulator vs servo:</b> L07 designed <b>regulators</b>, where the input is constant (zero). A <b>servo system</b> (servomechanism) must closely <b>follow a changing input</b>. Servos are feedback systems with adjustable gains, tuned to get the output performance you want.</li>
+    </ul>
+  </div>
+  <div class="tablewrap">
+  <table class="cmp">
+    <tr><th>Type</th><th>Integrators in the loop</th><th>Steady-state error (step)</th><th>Verdict in the lecture</th></tr>
+    <tr><td>Type 0</td><td>none</td><td>non-zero: "error at rest"</td><td>generally unsatisfactory, since most servos need zero error</td></tr>
+    <tr><td>Type 1</td><td>one</td><td><b>zero</b></td><td><b>the focus of L08</b></td></tr>
+    <tr><td>Type 2</td><td>two</td><td>smaller errors still</td><td>a 180° lag round the loop and more complex to implement</td></tr>
+  </table>
+  </div>
+  <div class="part">
+    <h3>Rules for L08</h3>
+    <ol>
+      <li>Both the control signal u and the output y are <b>scalars</b> (one input, one output).</li>
+      <li>The system is <b>completely state controllable</b>.</li>
+      <li>K can be found with any L07 method: transformation matrix, direct substitution, or Ackermann.</li>
+    </ol>
+    <p><b>Which case?</b> Find the open-loop poles from |sI − A| = 0. <b>A root at s = 0 means the plant has an integrator: use Case A. No root at 0: use Case B.</b></p>
+  </div>
+</section>
+
+<!-- ======================================================= 2 CASE A -->
+<section class="lec" id="caseA">
+  <div class="lec-head"><span class="num">L08 · 2</span><h2>Case A: the plant has an integrator</h2></div>
+  <p style="max-width:70ch">The plant already contains an integrator, so <b>you don't add one</b> to the control loop.</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 64 680 190" role="img" aria-label="Case A block diagram: r minus y goes through gain k1 into a sum; the sum subtracts the feedback from states x2 to xn through gains k2 to kn; the result u drives the plant; y equals x1 is fed back to the first sum.">
+      <defs><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <text x="22" y="92">r</text>
+      <path class="wire" d="M14 100H55" marker-end="url(#arA)"/>
+      <circle class="box" cx="70" cy="100" r="13"/><text x="64" y="105">+</text><text x="52" y="128" class="lbl">−</text>
+      <path class="wire" d="M83 100H108" marker-end="url(#arA)"/>
+      <rect class="box" x="110" y="82" width="50" height="36" rx="3"/><text x="124" y="105" font-weight="600">k₁</text>
+      <path class="wire" d="M160 100H195" marker-end="url(#arA)"/>
+      <circle class="box" cx="210" cy="100" r="13"/><text x="204" y="105">+</text><text x="192" y="128" class="lbl">−</text>
+      <path class="wire" d="M223 100H258" marker-end="url(#arA)"/>
+      <text x="234" y="92">u</text>
+      <rect class="box" x="260" y="80" width="140" height="40" rx="3"/><text x="270" y="105"><tspan>ẋ = </tspan><tspan class="fA" font-weight="600">A</tspan><tspan>x + </tspan><tspan class="fB" font-weight="600">B</tspan><tspan>u</tspan></text>
+      <path class="wire" d="M400 100H470" marker-end="url(#arA)"/>
+      <text x="425" y="92">x</text>
+      <circle class="dot" cx="445" cy="100" r="3"/>
+      <rect class="box sC" x="472" y="82" width="72" height="36" rx="3"/><text x="482" y="105"><tspan>y = </tspan><tspan class="fC" font-weight="600">C</tspan><tspan>x</tspan></text>
+      <path class="wire" d="M544 100H640" marker-end="url(#arA)"/>
+      <text x="574" y="92">y = x₁</text>
+      <circle class="dot" cx="610" cy="100" r="3"/>
+      <path class="wire" d="M445 100V180H392" marker-end="url(#arA)"/>
+      <rect class="box" x="270" y="162" width="120" height="36" rx="3"/><text x="280" y="185" font-weight="600">[0 k₂ … kₙ]</text>
+      <path class="wire" d="M270 180H210V115" marker-end="url(#arA)"/>
+      <path class="wire" d="M610 100V238H70V115" marker-end="url(#arA)"/>
+      <text x="300" y="232" class="lbl">output fed back: r − x₁</text>
+    </svg>
+    </div>
+    <figcaption>Case A structure, matching the lecture. The slide draws x₂ … xₙ through separate boxes k₂ … kₙ; here they're merged into one row gain [0 k₂ … kₙ]. The output must be the integrated state: <b>y = x₁</b>.</figcaption>
+  </figure>
+
+  <div class="part">
+    <h3>The equations (memorise)</h3>
+    <p>For the completely state controllable system \(\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\class{mB}{\mathbf B}u,\ y=\class{mC}{\mathbf C}\mathbf x+\class{mD}{D}u\), read u off the diagram:</p>
+    <div class="m">\[u=-\begin{bmatrix}0&k_2&k_3&\cdots&k_n\end{bmatrix}\mathbf x+k_1(r-x_1)=-\mathbf K\mathbf x+k_1r,\qquad \mathbf K=\begin{bmatrix}k_1&k_2&\cdots&k_n\end{bmatrix}\]</div>
+    <p>The −k₁x₁ part of k₁(r − x₁) folds into −Kx, so K is an ordinary full-state gain. Substituting:</p>
+    <div class="m">\[\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\class{mB}{\mathbf B}u=(\class{mA}{\mathbf A}-\class{mB}{\mathbf B}\mathbf K)\mathbf x+\class{mB}{\mathbf B}k_1r\]</div>
+    <p>Error dynamics and steady-state control signal (step input r):</p>
+    <div class="m">\[\dot{\mathbf e}=(\class{mA}{\mathbf A}-\class{mB}{\mathbf B}\mathbf K)\,\mathbf e,\qquad u(\infty)=-\mathbf K\mathbf x(\infty)+k_1r=0\]</div>
+    <p><b>So the design of K is exactly L07</b>: place the eigenvalues of A − BK. The poles of the error are the poles you chose, so e → 0.</p>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Where ė comes from <span class="add">added</span>: for a step r, the state settles at a constant x(∞), so \(\mathbf 0=(\mathbf A-\mathbf B\mathbf K)\mathbf x(\infty)+\mathbf Bk_1r\). Subtract this from the ẋ equation. The \(\mathbf Bk_1r\) terms cancel, which leaves \(\dot{\mathbf e}=(\mathbf A-\mathbf B\mathbf K)\mathbf e\) with \(\mathbf e=\mathbf x-\mathbf x(\infty)\).</p>
+      <p>Why u(∞) = 0, and why that gives zero error <span class="add">added</span>: in a Case A plant like Example 1, x₁ is the integral of x₂, x₂ of x₃, and so on. At rest everything has stopped, so x₂ = … = xₙ = 0, and the plant's integrator can only stay put if u(∞) = 0. Then the control law says \(0=-0+k_1(r-x_1)\), so <b>x₁(∞) = r</b>. The plant's own integrator does the job that Case B's added ξ does.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 3 EXAMPLE A -->
+<section class="lec" id="exA">
+  <div class="lec-head"><span class="num">L08 · 3</span><h2>Example 1: Case A (direct substitution)</h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L08 Example 1</span><h4>Type 1 servo for a plant with an integrator</h4></div>
+    <p class="q">Design a type 1 servo system for \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\0&-2&-3\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\0\\1\end{bmatrix}}u,\ \ y=\class{mC}{[1\;0\;0]}\mathbf x\), with desired closed-loop poles \(s=-2\pm j2\sqrt3\) and \(s=-10\). Then investigate the step response in MATLAB.</p>
+    <ol class="steps">
+      <li><div><p><b>Which case?</b></p>
+        <div class="m">\[|s\mathbf I-\mathbf A|=\begin{vmatrix}s&-1&0\\0&s&-1\\0&2&s+3\end{vmatrix}=s^3+3s^2+2s=s(s+1)(s+2)\]</div>
+        <p>There's a pole at s = 0, so the plant has an integrator: <b>Case A</b>.</p></div></li>
+      <li><div><p><b>Controllability:</b></p>
+        <div class="m">\[|\mathbf M|=\big|\,\mathbf B\;\;\mathbf A\mathbf B\;\;\mathbf A^2\mathbf B\,\big|=\begin{vmatrix}0&0&1\\0&1&-3\\1&-3&7\end{vmatrix}=-1\neq0\]</div>
+        <p><span class="verdict yes">Completely state controllable.</span></p></div></li>
+      <li><div><p><b>Direct substitution</b>, with \(\mathbf K=[k_1\;k_2\;k_3]\). Since B = [0 0 1]ᵀ, BK only fills the bottom row:</p>
+        <div class="m">\[|s\mathbf I-\mathbf A+\mathbf B\mathbf K|=\begin{vmatrix}s&-1&0\\0&s&-1\\k_1&2+k_2&s+3+k_3\end{vmatrix}=s^3+(3+k_3)s^2+(2+k_2)s+k_1\]</div></div></li>
+      <li><div><p><b>Desired polynomial:</b> \((s+2-j2\sqrt3)(s+2+j2\sqrt3)(s+10)=(s^2+4s+16)(s+10)=s^3+14s^2+56s+160\).</p></div></li>
+      <li><div><p><b>Match coefficients:</b> \(3+k_3=14,\ \ 2+k_2=56,\ \ k_1=160\), so</p>
+        <div class="m">\[\mathbf K=[160\;\;54\;\;11]\]</div></div></li>
+      <li><div><p><b>The servo system</b> (slide 10): \(\dot{\mathbf x}=(\mathbf A-\mathbf B\mathbf K)\mathbf x+\mathbf Bk_1r\):</p>
+        <div class="m">\[\dot{\mathbf x}=\begin{bmatrix}0&1&0\\0&0&1\\-160&-56&-14\end{bmatrix}\mathbf x+\begin{bmatrix}0\\0\\160\end{bmatrix}r,\qquad y=[1\;0\;0]\,\mathbf x\]</div></div></li>
+      <li><div><p><b>Steady state:</b> with \(\mathbf x(\infty)=[r\;0\;0]^T\),</p>
+        <div class="m">\[u(\infty)=-[160\;\;54\;\;11]\begin{bmatrix}r\\0\\0\end{bmatrix}+160r=0\]</div>
+        <p>So y = x₁ → r: <b>zero steady-state error</b>.</p></div></li>
+    </ol>
+    <div class="typo">
+      <p><b>Two typos on slide 9</b> (checked in sympy; they don't change the answer):</p>
+      <ul style="margin:0;padding-left:1.2em">
+        <li>It writes \(|s\mathbf I-\mathbf A|=s^3+3s^2+2s+1=s(s+1)(s+2)\). The "+1" shouldn't be there: the determinant is \(s^3+3s^2+2s\). With +1 the factorisation would be false and there'd be no pole at 0, so no Case A.</li>
+        <li>In the |sI − A + BK| line it writes A with bottom row [−1 −2 −3]. The question (slide 8) has [0 −2 −3]. The next line uses k₁ (not 1 + k₁), which matches the question, so K = [160 54 11] is right.</li>
+      </ul>
+    </div>
+    <div class="watch">
+      <p>The slide's MATLAB step <span class="add">added</span>. In Case A the input matrix of the closed loop is B·k₁:</p>
+<pre class="code">A = [0 1 0; 0 0 1; 0 -2 -3];  B = [0; 0; 1];  C = [1 0 0];
+K = acker(A, B, [-2+2j*sqrt(3), -2-2j*sqrt(3), -10])   % -> [160 54 11]
+sys = ss(A - B*K, B*K(1), C, 0);
+step(sys)            % y settles at 1: zero steady-state error</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 4 CASE B -->
+<section class="lec" id="caseB">
+  <div class="lec-head"><span class="num">L08 · 4</span><h2>Case B: the plant has no integrator</h2></div>
+  <p style="max-width:70ch">The plant is type 0 (no pole at s = 0). The basic idea: <b>insert an integrator in the feedforward path</b>, between the error comparator and the plant.</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 64 740 210" role="img" aria-label="Case B block diagram: r minus y is integrated to give xi, multiplied by kI, then minus Kx gives u; u goes through B into a sum with Ax, integrated to x; x goes through C to y; y is fed back to the first sum.">
+      <defs><marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <text x="20" y="92">r</text>
+      <path class="wire" d="M12 100H45" marker-end="url(#arB)"/>
+      <circle class="box" cx="58" cy="100" r="13"/><text x="52" y="105">+</text><text x="40" y="128" class="lbl">−</text>
+      <path class="wire" d="M71 100H98" marker-end="url(#arB)"/>
+      <text x="76" y="90" class="lbl serif">ξ̇</text>
+      <rect class="box sI" x="100" y="82" width="42" height="36" rx="3"/><text x="114" y="108" class="fI int">∫</text>
+      <path class="wire" d="M142 100H170" marker-end="url(#arB)"/>
+      <text x="152" y="90">ξ</text>
+      <rect class="box sI" x="172" y="82" width="44" height="36" rx="3"/><text x="184" y="105" class="fI" font-weight="600">k<tspan font-size="10" dy="3">I</tspan></text>
+      <path class="wire" d="M216 100H235" marker-end="url(#arB)"/>
+      <circle class="box" cx="250" cy="100" r="13"/><text x="244" y="105">+</text><text x="232" y="128" class="lbl">−</text>
+      <path class="wire" d="M263 100H288" marker-end="url(#arB)"/>
+      <text x="270" y="92">u</text>
+      <rect class="box sB" x="290" y="82" width="42" height="36" rx="3"/><text x="305" y="105" class="fB" font-weight="600">B</text>
+      <path class="wire" d="M332 100H355" marker-end="url(#arB)"/>
+      <circle class="box" cx="370" cy="100" r="13"/><text x="364" y="105">+</text>
+      <path class="wire" d="M383 100H408" marker-end="url(#arB)"/>
+      <rect class="box" x="410" y="82" width="42" height="36" rx="3"/><text x="424" y="108" class="int">∫</text>
+      <path class="wire" d="M452 100H560" marker-end="url(#arB)"/>
+      <text x="490" y="92">x</text>
+      <circle class="dot" cx="515" cy="100" r="3"/><circle class="dot" cx="535" cy="100" r="3"/>
+      <rect class="box sC" x="562" y="82" width="42" height="36" rx="3"/><text x="577" y="105" class="fC" font-weight="600">C</text>
+      <path class="wire" d="M604 100H700" marker-end="url(#arB)"/>
+      <text x="708" y="104">y</text>
+      <circle class="dot" cx="650" cy="100" r="3"/>
+      <path class="wire" d="M515 100V160H454" marker-end="url(#arB)"/>
+      <rect class="box sA" x="410" y="142" width="42" height="36" rx="3"/><text x="425" y="165" class="fA" font-weight="600">A</text>
+      <path class="wire" d="M410 160H370V115" marker-end="url(#arB)"/>
+      <path class="wire" d="M535 100V215H454" marker-end="url(#arB)"/>
+      <rect class="box" x="410" y="197" width="42" height="36" rx="3"/><text x="425" y="220" font-weight="600">K</text>
+      <path class="wire" d="M410 215H250V115" marker-end="url(#arB)"/>
+      <path class="wire" d="M650 100V258H58V115" marker-end="url(#arB)"/>
+    </svg>
+    </div>
+    <figcaption>Case B structure, matching the lecture. The added integrator (green) turns the error r − y into ξ. Everything right of u is the plant from L02's block diagram, with K feeding back the plant state as in L07.</figcaption>
+  </figure>
+
+  <div class="part">
+    <h3>The equations (memorise)</h3>
+    <p>Read off the diagram:</p>
+    <div class="m">\[u=-\mathbf K\mathbf x+k_I\,\xi,\qquad \dot\xi=r-y=r-\class{mC}{\mathbf C}\mathbf x\]</div>
+    <p>ξ is a new state, so stack it under x. The system becomes order n + 1:</p>
+    <div class="m">\[\begin{bmatrix}\dot{\mathbf x}\\\dot\xi\end{bmatrix}=\begin{bmatrix}\class{mA}{\mathbf A}&\mathbf 0\\-\class{mC}{\mathbf C}&0\end{bmatrix}\begin{bmatrix}\mathbf x\\\xi\end{bmatrix}+\begin{bmatrix}\class{mB}{\mathbf B}\\0\end{bmatrix}u+\begin{bmatrix}\mathbf 0\\1\end{bmatrix}r,\qquad y=\begin{bmatrix}\class{mC}{\mathbf C}&0\end{bmatrix}\begin{bmatrix}\mathbf x\\\xi\end{bmatrix}\]</div>
+    <p>The error dynamics have the same shape as an L07 regulator, using hatted ("augmented") matrices:</p>
+    <div class="m">\[\dot{\mathbf e}=\hat{\mathbf A}\mathbf e+\hat{\mathbf B}u_e,\qquad \hat{\mathbf A}=\begin{bmatrix}\class{mA}{\mathbf A}&\mathbf 0\\-\class{mC}{\mathbf C}&0\end{bmatrix},\quad \hat{\mathbf B}=\begin{bmatrix}\class{mB}{\mathbf B}\\0\end{bmatrix},\qquad u_e=-\hat{\mathbf K}\mathbf e,\quad \hat{\mathbf K}=\begin{bmatrix}\mathbf K&-k_I\end{bmatrix}\]</div>
+    <div class="m">\[\Longrightarrow\quad \dot{\mathbf e}=(\hat{\mathbf A}-\hat{\mathbf B}\hat{\mathbf K})\,\mathbf e\]</div>
+    <p><b>Controllability:</b> the augmented system is fully state controllable if</p>
+    <div class="m">\[\mathbf P=\begin{bmatrix}\class{mA}{\mathbf A}&\class{mB}{\mathbf B}\\-\class{mC}{\mathbf C}&0\end{bmatrix}\ \text{ has full rank } (n+1).\]</div>
+    <p>The rest is ordinary L07 pole placement on \((\hat{\mathbf A},\hat{\mathbf B})\), for example with Ackermann. Then read off K (the first n entries of \(\hat{\mathbf K}\)) and \(k_I\) (<b>minus</b> the last entry).</p>
+    <div class="watch">
+      <p><b>Sign trap:</b> \(\hat{\mathbf K}=[\mathbf K\;\;-k_I]\). Ackermann hands you \(\hat{\mathbf K}\); its last entry is <b>−k<sub>I</sub></b>. In Example 2, \(\hat{\mathbf K}=[17\;148\;-250]\) means k<sub>I</sub> = +250. The minus comes from u = −Kx <b>+</b> k<sub>I</sub>ξ: the integrator path enters the sum with a + sign.</p>
+    </div>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Where the error dynamics come from <span class="add">added</span>: for a step r, everything settles, so x(∞), ξ(∞) and u(∞) are constants that satisfy the stacked equation with zero on the left. Define \(\mathbf e=[\mathbf x-\mathbf x(\infty);\ \xi-\xi(\infty)]\) and \(u_e=u-u(\infty)\), and subtract. The r term is constant, so it cancels, leaving \(\dot{\mathbf e}=\hat{\mathbf A}\mathbf e+\hat{\mathbf B}u_e\). Also \(u-u(\infty)=-\mathbf K(\mathbf x-\mathbf x(\infty))+k_I(\xi-\xi(\infty))=-\hat{\mathbf K}\mathbf e\).</p>
+      <p>Why y(∞) = r <span class="add">added</span>: at rest \(\dot\xi=0\), and \(\dot\xi=r-y\). That's the whole argument. It doesn't use A, B or K, so it still holds when the model is off or a constant disturbance acts. The only requirement is that the closed loop is stable (the slider in section 6 shows this).</p>
+      <p>What P full rank means <span class="add">added</span>: in Case B, A is invertible (no pole at 0), and \(|\mathbf P|=-|\mathbf A|\cdot G(0)\), where \(G(0)=\mathbf C(-\mathbf A)^{-1}\mathbf B\) is the plant's DC gain. So <b>P is full rank exactly when the plant's DC gain isn't zero</b>. A plant with a zero at s = 0 can't be pushed to a constant output, so no integrator can fix it.</p>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+  <table class="cmp">
+    <tr><th></th><th>Case A</th><th>Case B</th></tr>
+    <tr><td>Plant</td><td>has a pole at s = 0</td><td>no pole at s = 0 (type 0)</td></tr>
+    <tr><td>Where the integrator is</td><td>inside the plant</td><td>added: \(\dot\xi=r-y\)</td></tr>
+    <tr><td>Control law</td><td>\(u=-\mathbf K\mathbf x+k_1r\)</td><td>\(u=-\mathbf K\mathbf x+k_I\xi\)</td></tr>
+    <tr><td>Pole placement on</td><td>(A, B), order n</td><td>\((\hat{\mathbf A},\hat{\mathbf B})\), order <b>n + 1</b></td></tr>
+    <tr><td>Controllability check</td><td>M</td><td>M <b>and</b> P (the lecture examples check both)</td></tr>
+    <tr><td>Closed loop</td><td>\(\dot{\mathbf x}=(\mathbf A-\mathbf B\mathbf K)\mathbf x+\mathbf Bk_1r\)</td><td>\(\dot{\mathbf e}=(\hat{\mathbf A}-\hat{\mathbf B}\hat{\mathbf K})\mathbf e\)</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ======================================================= 5 EXAMPLE B -->
+<section class="lec" id="exB">
+  <div class="lec-head"><span class="num">L08 · 5</span><h2>Example 2: Case B (Ackermann)</h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L08 Example 2</span><h4>Type 1 servo for a plant without an integrator</h4></div>
+    <p class="q">Design a type 1 servo system for \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}-3&-2\\1&0\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}1\\0\end{bmatrix}}u,\ \ y=\class{mC}{[0\;2]}\mathbf x\), with desired closed-loop poles \(s=-5\pm j5\) and \(s=-10\). Then investigate the step response in MATLAB.</p>
+    <ol class="steps">
+      <li><div><p><b>Which case?</b> \(|s\mathbf I-\mathbf A|=\begin{vmatrix}s+3&2\\-1&s\end{vmatrix}=s^2+3s+2=(s+1)(s+2)\). There's no pole at 0, so <b>Case B</b>. Note that there are 3 desired poles for a 2-state plant: the third one is for ξ.</p></div></li>
+      <li><div><p><b>Plant controllability:</b> \(|\mathbf M|=\big|\,\mathbf B\;\;\mathbf A\mathbf B\,\big|=\begin{vmatrix}1&-3\\0&1\end{vmatrix}=1\neq0\). Controllable.</p></div></li>
+      <li><div><p><b>Augment:</b></p>
+        <div class="m">\[\hat{\mathbf A}=\begin{bmatrix}\mathbf A&\mathbf 0\\-\mathbf C&0\end{bmatrix}=\begin{bmatrix}-3&-2&0\\1&0&0\\0&-2&0\end{bmatrix},\qquad \hat{\mathbf B}=\begin{bmatrix}\mathbf B\\0\end{bmatrix}=\begin{bmatrix}1\\0\\0\end{bmatrix},\qquad \hat{\mathbf C}=[\mathbf C\;\;0]=[0\;2\;0]\]</div></div></li>
+      <li><div><p><b>P check:</b></p>
+        <div class="m">\[\mathbf P=\begin{bmatrix}\mathbf A&\mathbf B\\-\mathbf C&0\end{bmatrix}=\begin{bmatrix}-3&-2&1\\1&0&0\\0&-2&0\end{bmatrix}\]</div>
+        <p>P has full rank (|P| = −2 <span class="add">added</span>), so the augmented system is <span class="verdict yes">completely state controllable</span>.</p></div></li>
+      <li><div><p><b>Desired polynomial:</b> \((s^2+10s+50)(s+10)=s^3+20s^2+150s+500\), so \(\alpha_1=20,\ \alpha_2=150,\ \alpha_3=500\).</p></div></li>
+      <li><div><p><b>Ackermann</b>, step 1: \(\phi(\hat{\mathbf A})=\hat{\mathbf A}^3+20\hat{\mathbf A}^2+150\hat{\mathbf A}+500\mathbf I\):</p>
+        <div class="m">\[\phi(\hat{\mathbf A})=\begin{bmatrix}-3&-2&0\\1&0&0\\0&-2&0\end{bmatrix}^3+20\begin{bmatrix}-3&-2&0\\1&0&0\\0&-2&0\end{bmatrix}^2+150\begin{bmatrix}-3&-2&0\\1&0&0\\0&-2&0\end{bmatrix}+500\,\mathbf I=\begin{bmatrix}175&-194&0\\97&466&0\\-34&-296&500\end{bmatrix}\]</div></div></li>
+      <li><div><p><b>Ackermann</b>, step 2: the augmented controllability matrix and its inverse:</p>
+        <div class="m">\[\big[\hat{\mathbf B}\;\;\hat{\mathbf A}\hat{\mathbf B}\;\;\hat{\mathbf A}^2\hat{\mathbf B}\big]=\begin{bmatrix}1&-3&7\\0&1&-3\\0&0&-2\end{bmatrix},\qquad \big[\cdots\big]^{-1}=\begin{bmatrix}1&3&-1\\0&1&-1.5\\0&0&-0.5\end{bmatrix}\]</div></div></li>
+      <li><div><p><b>Ackermann</b>, step 3: the last row of the inverse times φ:</p>
+        <div class="m">\[\hat{\mathbf K}=[0\;0\;1]\begin{bmatrix}1&3&-1\\0&1&-1.5\\0&0&-0.5\end{bmatrix}\begin{bmatrix}175&-194&0\\97&466&0\\-34&-296&500\end{bmatrix}=-0.5\,[-34\;\;-296\;\;500]=[17\;\;148\;\;-250]\]</div></div></li>
+      <li><div><p><b>Read off</b> <span class="add">added</span>: \(\hat{\mathbf K}=[\mathbf K\;\;-k_I]\), so <b>K = [17 148]</b> and <b>k<sub>I</sub> = 250</b>. The slide stops at \(\hat{\mathbf K}\).</p></div></li>
+    </ol>
+    <div class="watch">
+      <p>Check <span class="add">added</span>: the eigenvalues of \(\hat{\mathbf A}-\hat{\mathbf B}\hat{\mathbf K}\) are exactly −5 ± j5 and −10. The slide's MATLAB step, with the closed loop built from the stacked equation:</p>
+<pre class="code">A = [-3 -2; 1 0];  B = [1; 0];  C = [0 2];
+Ah = [A zeros(2,1); -C 0];  Bh = [B; 0];
+Kh = acker(Ah, Bh, [-5+5j, -5-5j, -10])   % -> [17 148 -250]
+K = Kh(1:2);  kI = -Kh(3);                % K = [17 148], kI = 250
+Acl = [A - B*K, B*kI; -C, 0];             % states [x; xi]
+sys = ss(Acl, [0; 0; 1], [C 0], 0);       % r enters through xi_dot = r - y
+step(sys)                                 % y settles at 1</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 6 SLIDER -->
+<section class="lec" id="slider">
+  <div class="lec-head"><span class="num">L08 · 6</span><h2>Slider: why the integrator is worth it <span class="add">added</span></h2></div>
+  <div class="widget" id="svw">
+    <p style="font-size:.92rem">This uses the Example 2 plant with a step r = 1. The <b>solid</b> line is the type 1 servo (Case B). The page recomputes K and k<sub>I</sub> from your poles, using \(\hat{\mathbf K}=[\alpha_1-3,\ \alpha_2-2,\ -\alpha_3/2]\) for this plant. The <b>dashed</b> line is the best a type 0 design can do: u = −K₀x + Nr, with the same dominant pair placed by L07 and N chosen so that y → 1 <i>when the model is exact</i>. Then make the model wrong:</p>
+    <ul style="font-size:.88rem;margin:0;padding-left:1.2em">
+      <li><b>g</b>: the real plant's input gain is g × B, not B (a model error).</li>
+      <li><b>d</b>: a constant disturbance added to u, switching on 40% of the way through (the red dotted line).</li>
+    </ul>
+    <div class="wctl">
+      <div class="sliders">
+        <span>σ</span><input type="range" id="vs" min="0.5" max="8" step="0.1" value="5"><output id="vsv">5.0</output>
+        <span>ω</span><input type="range" id="vw" min="0" max="8" step="0.1" value="5"><output id="vwv">5.0</output>
+        <span>p</span><input type="range" id="vp" min="1" max="25" step="0.5" value="10"><output id="vpv">10</output>
+        <span>g</span><input type="range" id="vg" min="0.5" max="1.5" step="0.05" value="1"><output id="vgv">1.00</output>
+        <span>d</span><input type="range" id="vd" min="0" max="20" step="0.5" value="0"><output id="vdv">0</output>
+      </div>
+      <div class="presets" role="group" aria-label="Scenarios">
+        <button type="button" data-v="5,5,10,1,0">lecture design</button>
+        <button type="button" data-v="5,5,10,1,10">+ disturbance</button>
+        <button type="button" data-v="1,1,3,1.3,0">gentle, model 30% off</button>
+        <button type="button" data-v="1,1,3,1,1">gentle + disturbance</button>
+      </div>
+    </div>
+    <div class="wread">
+      <span class="k">Poles</span><span id="vpoles" style="font-family:var(--mono);font-size:.88rem" class="tA"></span>
+      <span class="k">Type 1</span><span id="vK" style="font-family:var(--mono);font-size:.95rem;font-weight:600"></span>
+      <span class="k">Type 0</span><span id="vK0" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">Settled y</span><span id="vy" style="font-family:var(--mono);font-size:.88rem"></span>
+    </div>
+    <div class="wplots3">
+      <figure><svg id="vsp" viewBox="0 0 260 200" role="img" aria-label="s-plane: desired poles as circles, actual type-1 closed-loop poles as crosses"></svg><figcaption>s-plane: desired (○) vs actual type 1 poles with the real plant (×). They differ when g ≠ 1.</figcaption></figure>
+      <figure><svg id="vy1" viewBox="0 0 260 200" role="img" aria-label="Step response y of t: type 1 solid, type 0 dashed"></svg><figcaption>y(t): type 1 (solid), type 0 + N (dashed), r = 1 (dotted).</figcaption></figure>
+      <figure><svg id="vu" viewBox="0 0 260 200" role="img" aria-label="Type 1 control signal u of t"></svg><figcaption>Type 1 control signal u(t). Watch the scale.</figcaption></figure>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">Things to notice:</p>
+    <ul style="font-size:.85rem;color:var(--muted);margin:0;padding-left:1.2em">
+      <li>With g = 1 and d = 0, both reach 1. <b>Type 0 only gets there because N was tuned on a perfect model.</b></li>
+      <li>Move g or d: the solid line always comes back to exactly 1, while the dashed one settles off target. The integrator ξ keeps winding until r − y = 0.</li>
+      <li>On the lecture design, the type 0 error is small but not zero: high gains hide it. On the gentle design it's large. Faster poles cost more control effort, the same trade-off as L07.</li>
+      <li>k<sub>I</sub> = α₃/2 = (σ² + ω²)p / 2: the faster you place the poles, the harder the integrator pushes.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 7 PRACTICE -->
+<section class="lec" id="practice">
+  <div class="lec-head"><span class="num">L08 · 7</span><h2>Practice</h2></div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">Tutorial 8</span><h4>Case B, four pole sets</h4></div>
+    <p class="q">Design a type 1 servo system for \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1\\-3&-4\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\1\end{bmatrix}}u,\ \ y=\class{mC}{[1\;0]}\mathbf x\). Assume the desired closed-loop poles are at: 1. [−2 −4 −6]; 2. [−4 −6 −8]; 3. [−6 −8 −10]; 4. [−8 −10 −12]. Then investigate the response of the system in MATLAB using a step input.</p>
+    <details class="ans"><summary>Hint (try first)</summary><div>
+      <p>Start with |sI − A|: is there a root at 0? That tells you which case. After that, the route is the same as Example 2.</p>
+    </div></details>
+    <details class="ans"><summary>Show answer (official T08 solution, recomputed in sympy)</summary><div>
+      <ol class="steps">
+        <li><div><p>\(|s\mathbf I-\mathbf A|=\begin{vmatrix}s&-1\\3&s+4\end{vmatrix}=s^2+4s+3=(s+1)(s+3)\). No integrator, so <b>Case B</b>.</p></div></li>
+        <li><div><p>\(|\mathbf M|=\begin{vmatrix}0&1\\1&-4\end{vmatrix}=-1\). Controllable.</p></div></li>
+        <li><div><div class="m">\[\hat{\mathbf A}=\begin{bmatrix}0&1&0\\-3&-4&0\\-1&0&0\end{bmatrix},\quad \hat{\mathbf B}=\begin{bmatrix}0\\1\\0\end{bmatrix},\quad \hat{\mathbf C}=[1\;0\;0],\quad \mathbf P=\begin{bmatrix}0&1&0\\-3&-4&1\\-1&0&0\end{bmatrix}\ \text{(full rank)}\]</div></div></li>
+        <li><div><p>Set 1: \((s+2)(s+4)(s+6)=s^3+12s^2+44s+48\), so \(\alpha=(12,44,48)\).</p></div></li>
+        <li><div><div class="m">\[\phi(\hat{\mathbf A})=\hat{\mathbf A}^3+12\hat{\mathbf A}^2+44\hat{\mathbf A}+48\mathbf I=\begin{bmatrix}24&9&0\\-27&-12&0\\-41&-8&48\end{bmatrix}\]</div></div></li>
+        <li><div><div class="m">\[\big[\hat{\mathbf B}\;\;\hat{\mathbf A}\hat{\mathbf B}\;\;\hat{\mathbf A}^2\hat{\mathbf B}\big]=\begin{bmatrix}0&1&-4\\1&-4&13\\0&0&-1\end{bmatrix},\qquad \big[\cdots\big]^{-1}=\begin{bmatrix}4&1&-3\\1&0&-4\\0&0&-1\end{bmatrix}\]</div></div></li>
+        <li><div><div class="m">\[\hat{\mathbf K}=[0\;0\;1]\,[\cdots]^{-1}\,\phi(\hat{\mathbf A})=-1\cdot[-41\;\;-8\;\;48]=[41\;\;8\;\;-48]\]</div>
+          <p>So K = [41 8] and k<sub>I</sub> = 48.</p></div></li>
+        <li><div><p>Repeat for the other sets: Set 2 \(\hat{\mathbf K}=[101\;14\;-192]\); Set 3 \([185\;20\;-480]\); Set 4 \([293\;26\;-960]\).</p></div></li>
+        <li><div><p>Step responses (from the official plot): all four settle at 1, as they should for type 1. The further left the poles, the faster the response, and the larger the gains (k<sub>I</sub> goes 48 → 960).</p></div></li>
+      </ol>
+      <p style="font-size:.88rem;color:var(--muted)">Notation note: one line of the official solution writes \(\phi(\hat{\mathbf A})=\mathbf A^3+12\mathbf A^2+\dots\) without the hats. The matrices it actually uses are the hatted 3×3 ones.</p>
+      <p style="font-size:.88rem;color:var(--muted)">Shortcut <span class="add">added</span>: by direct substitution, \(|s\mathbf I-\hat{\mathbf A}+\hat{\mathbf B}\hat{\mathbf K}|=s^3+(4+k_2)s^2+(3+k_1)s-k_3\) for this plant, so \(\hat{\mathbf K}=[\alpha_2-3,\ \alpha_1-4,\ -\alpha_3]\). That's all four sets in one line each.</p>
+    </div></details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">Practice</span><h4>Example 2 by direct substitution <span class="add">added</span></h4></div>
+    <p class="q">The lecture solved Example 2 with Ackermann. The rules say any L07 method works, so redo it by direct substitution: write \(\hat{\mathbf K}=[k_1\;k_2\;k_3]\), expand \(|s\mathbf I-\hat{\mathbf A}+\hat{\mathbf B}\hat{\mathbf K}|\), and match it to \(s^3+20s^2+150s+500\).</p>
+    <details class="ans"><summary>Show answer (checked in sympy)</summary><div>
+      <div class="m">\[|s\mathbf I-\hat{\mathbf A}+\hat{\mathbf B}\hat{\mathbf K}|=\begin{vmatrix}s+3+k_1&2+k_2&k_3\\-1&s&0\\0&2&s\end{vmatrix}=s^3+(3+k_1)s^2+(2+k_2)s-2k_3\]</div>
+      <p>\(3+k_1=20,\ 2+k_2=150,\ -2k_3=500\), so \(\hat{\mathbf K}=[17\;148\;-250]\). This matches Ackermann, with much less arithmetic. For n + 1 ≤ 3, direct substitution is usually the fastest by hand.</p>
+    </div></details>
+  </div>
+
+  <div class="mem">
+    <h3>Can't rebuild: memorise</h3>
+    <ul>
+      <li>Type 0: error at rest. Type 1: zero error (one integrator). Type 2: two integrators, 180° lag, complex.</li>
+      <li>Case test: does |sI − A| have a root at s = 0? Yes → Case A. No → Case B.</li>
+      <li>Case A: \(u=-\mathbf K\mathbf x+k_1r\), \(\dot{\mathbf x}=(\mathbf A-\mathbf B\mathbf K)\mathbf x+\mathbf Bk_1r\). K is ordinary L07 placement; y = x₁; u(∞) = 0.</li>
+      <li>Case B: \(u=-\mathbf K\mathbf x+k_I\xi\), \(\dot\xi=r-\mathbf C\mathbf x\). \(\hat{\mathbf A}=\begin{bmatrix}\mathbf A&\mathbf 0\\-\mathbf C&0\end{bmatrix}\), \(\hat{\mathbf B}=\begin{bmatrix}\mathbf B\\0\end{bmatrix}\), \(\hat{\mathbf K}=[\mathbf K\;\;-k_I]\), so \(\dot{\mathbf e}=(\hat{\mathbf A}-\hat{\mathbf B}\hat{\mathbf K})\mathbf e\).</li>
+      <li>Case B check: M for the plant, and \(\mathbf P=\begin{bmatrix}\mathbf A&\mathbf B\\-\mathbf C&0\end{bmatrix}\) full rank. Place n + 1 poles.</li>
+    </ul>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L08 points next</span>
+    <ul>
+      <li><b>L09 full-order state observers:</b> L07 and L08 both assume every state is measured. Observers estimate x from y, so you can feed back \(-\mathbf K\hat{\mathbf x}\). By duality, the observer gain uses the same three methods.</li>
+      <li><b>L11 observer-based controllers:</b> observers combined with the feedback designed here.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Checked in sympy on 2026-12-13 (all pass): Example 1's |sI − A|, |M|, desired polynomial, direct-substitution polynomial, K = [160 54 11] by direct substitution and by Ackermann, the A − BK bottom row, the closed-loop eigenvalues, x(∞) = [r 0 0] and u(∞) = 0; both slide-9 typos. Example 2's |sI − A|, |M|, Â, |P| = −2, the desired polynomial, φ(Â), the augmented controllability matrix and its inverse, K̂ = [17 148 −250] by Ackermann and by direct substitution, the closed-loop eigenvalues, and y(∞) = r for any plant gain g. |P| = −|A|·G(0) in general. T08: all four K̂, plus φ, the matrix and its inverse for Set 1. The slider's type 0 design and N. The slider's simulation was replicated in Python and matches.</p>
+  <p>Sources: lecture slides L08; Tutorial 8 official solution.</p>
+</footer>
+</div>
+
+<script>
+/* Servo widget. Plant (L08 Ex 2): A = [-3 -2; 1 0], B = [1; 0], C = [0 2].  Real plant: x' = A x + B(g u + d).
+   Type 1 (Case B): Khat = [a1-3, a2-2, -a3/2];  u = -K x + kI xi, xi' = r - y.
+   Type 0 (added):  K0 = [2σ-3, σ²+ω²-2] places -σ±jω;  N = (σ²+ω²)/2 so y→r when g = 1, d = 0. */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const ids=['vs','vw','vp','vg','vd'], E=ids.map(i=>document.getElementById(i));
+  const svgS=document.getElementById('vsp'),svgY=document.getElementById('vy1'),svgU=document.getElementById('vu');
+  const f=(v,d=2)=>{v=Math.abs(v)<5e-9?0:v;return (+v.toFixed(d)).toString().replace('-','−');};
+  function el(p,tag,a,t){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;}
+  function rk4(fx,x0,T,dt,out,every){
+    let x=x0.slice(),res=[];const N=Math.round(T/dt);
+    for(let i=0;i<=N;i++){const t=i*dt;
+      if(i%every===0) res.push([t,...out(t,x)]);
+      const k1=fx(t,x),k2=fx(t+dt/2,x.map((v,j)=>v+dt/2*k1[j])),k3=fx(t+dt/2,x.map((v,j)=>v+dt/2*k2[j])),k4=fx(t+dt,x.map((v,j)=>v+dt*k3[j]));
+      x=x.map((v,j)=>v+dt/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));}
+    return res;
+  }
+  // roots of monic cubic s^3+b s^2+c s+e (Durand–Kerner)
+  function cubicRoots(b,c,e){
+    const mul=(a,z)=>[a[0]*z[0]-a[1]*z[1],a[0]*z[1]+a[1]*z[0]],sub=(a,z)=>[a[0]-z[0],a[1]-z[1]],
+      div=(a,z)=>{const m=z[0]*z[0]+z[1]*z[1];return [(a[0]*z[0]+a[1]*z[1])/m,(a[1]*z[0]-a[0]*z[1])/m];},
+      P=z=>{const z2=mul(z,z),z3=mul(z2,z);return [z3[0]+b*z2[0]+c*z[0]+e,z3[1]+b*z2[1]+c*z[1]];};
+    let R=[[0.4,0.9],[-0.65,0.72],[-0.3,-1.1]].map(z=>[z[0]*(1+Math.abs(b)),z[1]*(1+Math.abs(b))]);
+    for(let it=0;it<500;it++){R=R.map((z,i)=>{let d=[1,0];R.forEach((w,j)=>{if(j!==i)d=mul(d,sub(z,w));});return sub(z,div(P(z),d));});}
+    return R;
+  }
+  function frame(svg,W,H,xr,yr,xt,yt,xl,yl){
+    svg.innerHTML='';
+    const X=v=>30+(v-xr[0])/(xr[1]-xr[0])*(W-38), Y=v=>10+(yr[1]-v)/(yr[1]-yr[0])*(H-32);
+    xt.forEach(v=>{el(svg,'line',{x1:X(v),x2:X(v),y1:Y(yr[0]),y2:Y(yr[1]),class:'grid'});el(svg,'text',{x:Math.max(30,Math.min(W-12,X(v))),y:H-8,'text-anchor':'middle'},xl(v));});
+    yt.forEach(v=>{el(svg,'line',{x1:X(xr[0]),x2:X(xr[1]),y1:Y(v),y2:Y(v),class:Math.abs(v)<1e-12?'axis':'grid'});el(svg,'text',{x:2,y:Y(v)+4},yl(v));});
+    return {X,Y};
+  }
+  const nice=m=>{const e=Math.pow(10,Math.floor(Math.log10(m)));const r=m/e;return (r<=1?1:r<=2?2:r<=5?5:10)*e;};
+  const ticks=(lo,hi,n)=>{const st=nice((hi-lo)/n),a=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)a.push(+v.toFixed(6));return a;};
+  const poly=(pts,X,Y,lo,hi)=>pts.map(q=>`${X(q[0]).toFixed(1)},${Y(Math.max(lo,Math.min(hi,q[1]))).toFixed(1)}`).join(' ');
+  function update(){
+    const [s,w,p,g,d]=E.map(e=>parseFloat(e.value));
+    document.getElementById('vsv').value=s.toFixed(1);document.getElementById('vwv').value=w.toFixed(1);
+    document.getElementById('vpv').value=String(p);document.getElementById('vgv').value=g.toFixed(2);document.getElementById('vdv').value=String(d);
+    const wn2=s*s+w*w, a1=2*s+p, a2=wn2+2*s*p, a3=wn2*p;
+    const K1=a1-3,K2=a2-2,kI=a3/2, K01=2*s-3,K02=wn2-2,N=wn2/2;
+    document.getElementById('vpoles').textContent=(w>0?`−${f(s,1)} ± j${f(w,1)}`:`−${f(s,1)} (double)`)+`,  −${f(p,1)}`;
+    document.getElementById('vK').textContent=`K̂ = [${f(K1)}  ${f(K2)}  ${f(-kI)}]  →  K = [${f(K1)}  ${f(K2)}],  kI = ${f(kI)}`;
+    document.getElementById('vK0').textContent=`K₀ = [${f(K01)}  ${f(K02)}],  N = ${f(N)}`;
+    // actual type-1 poles with real plant: s^3 + (3+gK1)s^2 + (2+gK2)s + 2g kI
+    const R=cubicRoots(3+g*K1,2+g*K2,2*g*kI);
+    const unstable=R.some(z=>z[0]>-1e-6);
+    const T=Math.min(14,Math.max(2.5,10/Math.min(s,p))), td=0.4*T, dt=Math.min(0.002,T/3000);
+    const dist=t=>t>=td?d:0;
+    const y1=rk4((t,x)=>{const u=-(K1*x[0]+K2*x[1])+kI*x[2];return [-3*x[0]-2*x[1]+g*u+dist(t),x[0],1-2*x[1]];},
+      [0,0,0],T,dt,(t,x)=>[2*x[1],-(K1*x[0]+K2*x[1])+kI*x[2]],10);
+    const y0=rk4((t,x)=>{const u=-(K01*x[0]+K02*x[1])+N;return [-3*x[0]-2*x[1]+g*u+dist(t),x[0]];},
+      [0,0],T,dt,(t,x)=>[2*x[1]],10);
+    // analytic final values (stable loops): type 1 → 1; type 0 → 2(gN + d)/(2 + g K02)
+    const yf0=2*(g*N+d)/(2+g*K02);
+    document.getElementById('vy').innerHTML=unstable?'<span class="no">type 1 loop unstable for this g</span>':
+      `type 1: <b>1</b> (error 0)   ·   type 0: <b>${f(yf0,3)}</b> (error ${f(1-yf0,3)})`;
+    // s-plane
+    const sp=frame(svgS,260,200,[-26,1],[-9,9],[-25,-20,-15,-10,-5,0],[-8,-4,0,4,8],v=>String(v).replace('-','−'),v=>String(v).replace('-','−'));
+    el(svgS,'line',{x1:sp.X(0),x2:sp.X(0),y1:sp.Y(-9),y2:sp.Y(9),class:'axis'});
+    const cl=v=>Math.max(-26,Math.min(1,v)),ci=v=>Math.max(-9,Math.min(9,v));
+    [[-s,w],[-s,-w],[-p,0]].forEach(z=>el(svgS,'circle',{cx:sp.X(z[0]),cy:sp.Y(z[1]),r:6,class:'want'}));
+    R.forEach(z=>{const x=sp.X(cl(z[0])),y=sp.Y(ci(z[1])),q=4.5;el(svgS,'path',{d:`M${x-q} ${y-q}L${x+q} ${y+q}M${x-q} ${y+q}L${x+q} ${y-q}`,class:'pole'});});
+    // y(t)
+    const all=y1.map(q=>q[1]).concat(y0.map(q=>q[1]));
+    let lo=Math.min(-0.1,...all),hi=Math.max(1.3,...all);lo=Math.max(lo,-2);hi=Math.min(hi,4);
+    const xt=ticks(0,T,5), ys=frame(svgY,260,200,[0,T],[lo,hi],xt,ticks(lo,hi,4),v=>f(v,1),v=>f(v,1));
+    el(svgY,'line',{x1:ys.X(0),x2:ys.X(T),y1:ys.Y(1),y2:ys.Y(1),class:'ref1'});
+    if(d>0) el(svgY,'line',{x1:ys.X(td),x2:ys.X(td),y1:ys.Y(lo),y2:ys.Y(hi),class:'dline'});
+    el(svgY,'polyline',{points:poly(y0,ys.X,ys.Y,lo,hi),class:'t0'});
+    el(svgY,'polyline',{points:poly(y1,ys.X,ys.Y,lo,hi),class:'resp'});
+    // u(t)
+    const umax=Math.max(1e-6,...y1.map(q=>Math.abs(q[2]))),um=nice(umax*1.05);
+    const us=frame(svgU,260,200,[0,T],[-um,um],xt,[-um,-um/2,0,um/2,um],v=>f(v,1),v=>f(v,0));
+    if(d>0) el(svgU,'line',{x1:us.X(td),x2:us.X(td),y1:us.Y(-um),y2:us.Y(um),class:'dline'});
+    el(svgU,'polyline',{points:y1.map(q=>`${us.X(q[0]).toFixed(1)},${us.Y(q[2]).toFixed(1)}`).join(' '),class:'uline'});
+    document.querySelectorAll('#svw .presets button').forEach(b=>{const v=b.dataset.v.split(',').map(Number);b.setAttribute('aria-pressed',String(v.every((x,i)=>Math.abs(x-[s,w,p,g,d][i])<1e-9)));});
+  }
+  E.forEach(e=>e.addEventListener('input',update));
+  document.querySelectorAll('#svw .presets button').forEach(b=>b.addEventListener('click',()=>{b.dataset.v.split(',').forEach((v,i)=>E[i].value=v);update();}));
+  update();
+})();
+</script>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>

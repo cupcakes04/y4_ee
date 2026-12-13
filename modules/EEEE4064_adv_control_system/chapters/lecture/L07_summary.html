@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-Space L07</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* One reading column. Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
+:root{
+  --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
+  --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
+  --added:#8a5a00; --addedbg:#fff4dc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
+  padding:1px 6px;border-radius:3px;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
+/* role legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
+.bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
+mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* big idea */
+.idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.idea .eq{font-size:1.15rem;overflow-x:auto}
+/* links strip */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
+.strip > div:last-child{border-right:0}
+.strip .q{font-weight:600}
+.strip .a{font-size:.88rem;color:var(--muted)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
+/* lecture sections */
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
+.lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+figure .scroll{overflow-x:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+/* canonical forms grid */
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
+.form .use{font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.forms{grid-template-columns:1fr}}
+/* memorise box */
+.mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.mem li{overflow-x:auto}
+/* watch-outs */
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
+.watch b{font-family:var(--cond)}
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:var(--mono);font-size:.85em}
+/* ---- widget ---- */
+.widget{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.wctl label{font-family:var(--mono);font-size:.85rem;display:flex;align-items:center;gap:10px}
+.wctl input[type=range]{width:min(320px,60vw);accent-color:var(--A)}
+.wctl output{font-family:var(--mono);min-width:3.5em;display:inline-block}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;font-size:.92rem}
+.wread .k{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.case{font-family:var(--cond);font-weight:600;font-size:1.1rem}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--A);border-right:1.5px solid var(--A);border-radius:3px;font-family:var(--mono);color:var(--A);text-align:right}
+.wplots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wplots figure{padding:10px}
+.wplots svg{display:block;width:100%;height:auto}
+.wplots svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots .axis{stroke:var(--muted);stroke-width:1}
+.wplots .grid{stroke:var(--rule);stroke-width:1}
+.wplots .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+@media (max-width:640px){.wplots{grid-template-columns:1fr}}
+.typo{border-left:3px solid #b3261e;padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.93rem;max-width:72ch}
+@media (prefers-color-scheme: dark){.typo{border-left-color:#f2a196}}
+.verdict{font-family:var(--cond);font-weight:600}
+.yes{color:var(--D)} .no{color:#b3261e}
+@media (prefers-color-scheme: dark){.no{color:#f2a196}}
+.wplots .zero{stroke:var(--C);stroke-width:2.2;fill:var(--panel)}
+.wplots .curve{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .here{fill:var(--C)}
+.wplots .hit{fill:none;stroke:#b3261e;stroke-width:1.5}
+.mat3{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:3px;font-family:var(--mono);text-align:right}
+.mat3 .cB{color:var(--B)}
+.sys{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+.sys:first-of-type{border-top:0}
+.mirror td, .mirror th{vertical-align:middle}
+.mirror td:first-child{white-space:normal}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.seg button{font:inherit;font-family:var(--mono);font-size:.8rem;padding:4px 10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.wplots .curveM{stroke:var(--B);stroke-width:2;fill:none}
+.wplots .curveO{stroke:var(--C);stroke-width:2;fill:none}
+.wplots .hereM{fill:var(--B)} .wplots .hereO{fill:var(--C)}
+.mtab{border-collapse:collapse;font-size:.85rem}
+.mtab td{padding:2px 10px 2px 0}
+.wplots3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wplots3 figure{padding:10px}
+.wplots3 svg{display:block;width:100%;height:auto}
+.wplots3 svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots3 .axis{stroke:var(--muted);stroke-width:1}
+.wplots3 .grid{stroke:var(--rule);stroke-width:1}
+.wplots3 .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots3 .olpole{stroke:var(--muted);stroke-width:1.6;fill:none}
+.wplots3 .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots3 .ol{stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+.wplots3 .uline{stroke:var(--B);stroke-width:2;fill:none}
+.sliders{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-family:var(--mono);font-size:.85rem;max-width:520px}
+.sliders input[type=range]{width:100%;accent-color:var(--A)}
+pre.code{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:.82rem;overflow-x:auto;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">EEEE4064 Advanced Control · L07 · read without the slides</span>
+  <h1>Controller design by pole placement (1), L07</h1>
+  <p class="lede">Everything from L07 is on this page: pole-placement theory, how to choose pole locations, regulator design, and three methods for finding K (transformation matrix, direct substitution, Ackermann). It includes the full worked example done all three ways, and a slider that replaces the slide's "check it in MATLAB" step. Working tagged <span class="skip">derivation · skippable</span> shows where something comes from. Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="sw bgA"></i><b class="tA">A</b>&nbsp;dynamics (holds the poles)</span>
+    <span><i class="sw bgB"></i><b class="tB">B</b>&nbsp;where u enters</span>
+    <span><i class="sw bgC"></i><b class="tC">C</b>&nbsp;how y is read off</span>
+    <span><i class="sw bgD"></i><b class="tD">D</b>&nbsp;u straight to y</span>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#theory">1 Theory</a>
+    <a href="#design">2 Regulator design</a>
+    <a href="#methods">3 Three methods</a>
+    <a href="#example">4 Worked example</a>
+    <a href="#slider">5 Pole slider</a>
+    <a href="#practice">6 Practice</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">The one idea behind L07 <span class="add">added</span></span>
+  <p><b>Feed every state back through a gain, u = −Kx, and choose K so that the closed-loop poles land where you want.</b> The system becomes \(\dot{\mathbf x}=(\class{mA}{\mathbf A}-\class{mB}{\mathbf B}\mathbf K)\mathbf x\), so its poles are the eigenvalues of A − BK, not A.</p>
+  <p>Why this works so neatly in CCF: A's bottom row is \(-a_n\;\dots\;-a_1\), and B = [0 … 0 1]ᵀ. So BK only touches the bottom row: A − BK has bottom row \(-(a_n+k_1)\;\dots\;-(a_1+k_n)\). <b>Each gain adds directly to one coefficient of the characteristic polynomial.</b> To get the desired \(\alpha_i\), set \(k=\alpha-a\). All three methods are ways of using that fact when the system isn't in CCF.</p>
+  <p>Analogy: a mixing desk with one fader per coefficient of the characteristic polynomial. L05's controllability is the guarantee that every fader is actually connected.</p>
+</div>
+
+<!-- ======================================================= 1 THEORY -->
+<section class="lec" id="theory">
+  <div class="lec-head"><span class="num">L07 · 1</span><h2>Pole-placement theory</h2></div>
+  <div class="part">
+    <ul>
+      <li><b>What it is:</b> pole placement, also called <b>full state feedback</b>, is like root locus in that you put closed-loop poles where you want them. The difference: root locus places only the <b>dominant</b> poles, while pole placement places <b>all</b> of them.</li>
+      <li><b>Possible when:</b> arbitrary pole placement is possible <b>if and only if the system is completely state controllable</b> (L05).</li>
+      <li><b>First step:</b> choose the desired closed-loop pole locations. Usually you use root-locus experience: put a <b>dominant pair</b> where it gives the response you want, and put the other poles <b>far to the left</b> of it, so they die out quickly and hardly affect the response.</li>
+    </ul>
+    <h3>Choosing pole locations: four trade-offs</h3>
+    <ol>
+      <li>Place a dominant pair of poles from root-locus experience, and put the other poles far to their left.</li>
+      <li>Poles placed too far left give a faster response, but also higher gains and a wider bandwidth. That makes <b>measurement noise</b> matter more.</li>
+      <li>Dominant poles too far left push the system into <b>nonlinear</b> regions: the signals get so large that the linear model stops being valid.</li>
+      <li>Dominant poles too far left need much more <b>control energy</b>. There's a balance between an acceptable response and the effort needed.</li>
+    </ol>
+    <p>The slider in section 5 shows these trade-offs: drag the poles left and watch the gains in K and the peak |u| grow.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 2 DESIGN -->
+<section class="lec" id="design">
+  <div class="lec-head"><span class="num">L07 · 2</span><h2>Regulator design</h2></div>
+  <div class="part">
+    <ul>
+      <li><b>Two kinds of system:</b> a <b>regulator</b> has a constant reference input, often zero: its job is to bring disturbances back to rest. A <b>control system</b> (servo) has a reference that changes over time. L07 covers regulators; L08 covers servo systems.</li>
+      <li><b>The pole-placement problem:</b> choose the state feedback gain matrix K so that the system's poles move to the desired locations.</li>
+    </ul>
+    <p><b>Assumptions for L07:</b></p>
+    <ol>
+      <li>all the state variables are measured and available for feedback (L09–11 remove this assumption, using observers);</li>
+      <li>the system is completely state controllable;</li>
+      <li>the input is constant, including zero (a regulator).</li>
+    </ol>
+    <h3>The equations (memorise)</h3>
+    <div class="m">\[\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\class{mB}{\mathbf B}u,\qquad u=-\mathbf K\mathbf x\qquad\Longrightarrow\qquad \dot{\mathbf x}(t)=(\class{mA}{\mathbf A}-\class{mB}{\mathbf B}\mathbf K)\,\mathbf x(t),\qquad \mathbf x(t)=e^{(\mathbf A-\mathbf B\mathbf K)t}\,\mathbf x(0)\]</div>
+    <p>Here K is the <b>state feedback gain matrix</b>, and x(0) is the initial state, caused by some outside disturbance.</p>
+  </div>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 640 250" role="img" aria-label="Regulator block diagram: u goes through B into a sum, integrated to x; A feeds x back into the sum; x goes through C to the output sum giving y; D feeds u to the output sum; x is also fed back through minus K to form u.">
+      <defs><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <text x="56" y="92">u</text>
+      <path class="wire" d="M44 100H78" marker-end="url(#arR)"/>
+      <circle class="dot" cx="44" cy="100" r="3"/>
+      <rect class="box sB" x="80" y="82" width="46" height="36" rx="3"/><text x="96" y="105" class="fB" font-weight="600">B</text>
+      <path class="wire" d="M126 100H162" marker-end="url(#arR)"/>
+      <circle class="box" cx="176" cy="100" r="13"/><text x="170" y="105">+</text>
+      <path class="wire" d="M189 100H232" marker-end="url(#arR)"/>
+      <text x="200" y="92" class="lbl">ẋ</text>
+      <rect class="box" x="234" y="82" width="48" height="36" rx="3"/><text x="247" y="105">∫dt</text>
+      <path class="wire" d="M282 100H378" marker-end="url(#arR)"/>
+      <text x="314" y="92">x</text>
+      <circle class="dot" cx="330" cy="100" r="3"/><circle class="dot" cx="350" cy="100" r="3"/>
+      <rect class="box sC" x="380" y="82" width="46" height="36" rx="3"/><text x="396" y="105" class="fC" font-weight="600">C</text>
+      <path class="wire" d="M426 100H470" marker-end="url(#arR)"/>
+      <circle class="box" cx="484" cy="100" r="13"/><text x="478" y="105">+</text>
+      <path class="wire" d="M497 100H570" marker-end="url(#arR)"/>
+      <text x="578" y="104">y</text>
+      <path class="wire" d="M330 100V160H284"/>
+      <rect class="box sA" x="236" y="142" width="46" height="36" rx="3"/><text x="252" y="165" class="fA" font-weight="600">A</text>
+      <path class="wire" d="M236 160H176V115" marker-end="url(#arR)"/>
+      <path class="wire" d="M44 100V34H380"/>
+      <rect class="box sD" x="382" y="16" width="46" height="36" rx="3"/><text x="398" y="39" class="fD" font-weight="600">D</text>
+      <path class="wire" d="M428 34H484V85" marker-end="url(#arR)"/>
+      <path class="wire" d="M350 100V218H284" marker-end="url(#arR)"/>
+      <rect class="box" x="236" y="200" width="46" height="36" rx="3"/><text x="248" y="223" font-weight="600">−K</text>
+      <path class="wire" d="M236 218H44V103"/>
+      <text x="120" y="210" class="lbl">u = −Kx</text>
+    </svg>
+    </div>
+    <figcaption>The regulator's structure, matching the lecture. It's the L02 vector block diagram with one extra loop: the state x is fed back through −K to make u. There's no reference input, so the only job is to drive x(0) back to zero.</figcaption>
+  </figure>
+
+  <div class="part">
+    <h3>Notes from the lecture</h3>
+    <ol>
+      <li>Stability and the transient response are set by the <b>eigenvalues of A − BK</b>.</li>
+      <li>With a suitable K, the system can be made <b>asymptotically stable</b>: it drives the state from any initial value to 0.</li>
+      <li>If the regulator poles are in the left half of the s-plane, x(t) → 0 as t → ∞.</li>
+      <li>K can be found by several methods: the transformation matrix, direct substitution, or Ackermann's formula.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= 3 METHODS -->
+<section class="lec" id="methods">
+  <div class="lec-head"><span class="num">L07 · 3</span><h2>Three ways to find K</h2></div>
+
+  <div class="tablewrap">
+  <table class="cmp">
+    <tr><th>Method</th><th>Core formula</th><th>Best when <span class="add">added</span></th></tr>
+    <tr><td>Transformation matrix (the CCF method)</td><td>\(\mathbf K=[\alpha_n-a_n\;\cdots\;\alpha_1-a_1]\,\mathbf T^{-1}\)</td><td>A is already in CCF (T = I), so you can just read K off</td></tr>
+    <tr><td>Direct substitution</td><td>\(|s\mathbf I-\mathbf A+\mathbf B\mathbf K|=\prod(s-\mu_i)\), then match coefficients</td><td>Small systems (n ≤ 3), any form</td></tr>
+    <tr><td>Ackermann's formula</td><td>\(\mathbf K=[0\;\cdots\;0\;1]\,\mathbf M^{-1}\phi(\mathbf A)\)</td><td>Any form; mechanical, and what <code>acker</code> computes in MATLAB</td></tr>
+  </table>
+  </div>
+  <p>All three need the system to be <b>controllable</b>, so step 1 of every method is to check M (L05). All three also need the desired characteristic polynomial:</p>
+  <div class="m">\[(s-\mu_1)(s-\mu_2)\cdots(s-\mu_n)=s^n+\alpha_1s^{n-1}+\dots+\alpha_{n-1}s+\alpha_n\]</div>
+  <p>where \(\mu_1,\dots,\mu_n\) are the desired closed-loop poles (eigenvalues).</p>
+
+  <div class="part">
+    <h3>3a · Transformation matrix method</h3>
+    <p>This is also called the <b>controllable canonical form method</b>. Steps:</p>
+    <ol class="steps">
+      <li><div><p>Check that the system is state controllable.</p></div></li>
+      <li><div><p>Find \(a_1,\dots,a_n\) from the <b>open-loop</b> characteristic equation: \(|s\mathbf I-\mathbf A|=s^n+a_1s^{n-1}+\dots+a_{n-1}s+a_n\).</p></div></li>
+      <li><div><p>Find \(\alpha_1,\dots,\alpha_n\) from the <b>desired</b> poles: \((s-\mu_1)\cdots(s-\mu_n)=s^n+\alpha_1s^{n-1}+\dots+\alpha_n\).</p></div></li>
+      <li><div><p>Find the transformation matrix T that puts the system into CCF. <b>If it's already in CCF, T = I.</b> Otherwise:</p>
+        <div class="m">\[\mathbf T=\mathbf M\mathbf W=\begin{bmatrix}\mathbf B&\mathbf A\mathbf B&\cdots&\mathbf A^{n-1}\mathbf B\end{bmatrix}\begin{bmatrix}a_{n-1}&a_{n-2}&\cdots&a_1&1\\a_{n-2}&a_{n-3}&\cdots&1&0\\\vdots&\vdots&&\vdots&\vdots\\a_1&1&\cdots&0&0\\1&0&\cdots&0&0\end{bmatrix}\]</div>
+        <p>W is a "staircase" (Hankel matrix): the coefficients run back along each anti-diagonal, with 1s on the main anti-diagonal and zeros below it. For n = 2, \(\mathbf W=\begin{bmatrix}a_1&1\\1&0\end{bmatrix}\). For n = 3, \(\mathbf W=\begin{bmatrix}a_2&a_1&1\\a_1&1&0\\1&0&0\end{bmatrix}\).</p>
+        <p>With this T, the system becomes CCF: \(\mathbf T^{-1}\mathbf A\mathbf T\) is the companion matrix and \(\mathbf T^{-1}\mathbf B=[0\;\cdots\;0\;1]^T\).</p></div></li>
+      <li><div><p>Then</p>
+        <div class="m">\[\mathbf K=\begin{bmatrix}\alpha_n-a_n&\alpha_{n-1}-a_{n-1}&\cdots&\alpha_1-a_1\end{bmatrix}\mathbf T^{-1}\]</div></div></li>
+    </ol>
+    <div class="typo">
+      <p><b>Slide typo</b> (checked in sympy): the slide writes \(\mathbf T\mathbf A\mathbf T^{-1}\) for the CCF matrix. It should be \(\mathbf T^{-1}\mathbf A\mathbf T\), consistent with the \(\mathbf T^{-1}\mathbf B\) written right next to it, and with L04's rule (x = Tz gives T⁻¹AT). On the practice system in section 6, T⁻¹AT is CCF and TAT⁻¹ isn't. In the lecture example T = I, so the mistake doesn't show.</p>
+    </div>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Why this formula <span class="add">added</span>: let \(\mathbf x=\mathbf T\hat{\mathbf x}\), so in the new coordinates the system is in CCF. There, as the top box explains, the gain that turns each \(a_i\) into \(\alpha_i\) is \(\hat{\mathbf K}=[\alpha_n-a_n\;\cdots\;\alpha_1-a_1]\). The feedback is \(u=-\hat{\mathbf K}\hat{\mathbf x}=-\hat{\mathbf K}\mathbf T^{-1}\mathbf x\), so in the original coordinates \(\mathbf K=\hat{\mathbf K}\mathbf T^{-1}\).</p>
+    </div>
+  </div>
+
+  <div class="part">
+    <h3>3b · Direct substitution</h3>
+    <p>Simplest for low-order systems (n ≤ 3); beyond that it gets very tedious.</p>
+    <ol class="steps">
+      <li><div><p>Check that the system is state controllable.</p></div></li>
+      <li><div><p>Write K with unknown entries. For n = 3: \(\mathbf K=[k_1\;\;k_2\;\;k_3]\).</p></div></li>
+      <li><div><p>Substitute into the closed-loop characteristic polynomial and set it equal to the desired one, then match the coefficients of each power of s:</p>
+        <div class="m">\[|s\mathbf I-\mathbf A+\mathbf B\mathbf K|=(s-\mu_1)(s-\mu_2)(s-\mu_3)\]</div></div></li>
+    </ol>
+  </div>
+
+  <div class="part">
+    <h3>3c · Ackermann's formula</h3>
+    <p>Proposed by Jürgen Ackermann.</p>
+    <ol class="steps">
+      <li><div><p>Check that the system is state controllable.</p></div></li>
+      <li><div><p>Plug A into the <b>desired</b> characteristic polynomial. The constant term becomes \(\alpha_n\mathbf I\):</p>
+        <div class="m">\[\phi(\mathbf A)=\mathbf A^n+\alpha_1\mathbf A^{n-1}+\dots+\alpha_{n-1}\mathbf A+\alpha_n\mathbf I\]</div></div></li>
+      <li><div><p>Then</p>
+        <div class="m">\[\mathbf K=\begin{bmatrix}0&0&\cdots&0&1\end{bmatrix}\begin{bmatrix}\mathbf B&\mathbf A\mathbf B&\cdots&\mathbf A^{n-1}\mathbf B\end{bmatrix}^{-1}\phi(\mathbf A)\]</div>
+        <p>In words: K is the <b>last row of M⁻¹</b>, multiplied by φ(A).</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= 4 EXAMPLE -->
+<section class="lec" id="example">
+  <div class="lec-head"><span class="num">L07 · 4</span><h2>Worked example: all three methods</h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L07 Example</span><h4>Regulator design for a third-order plant</h4></div>
+    <p class="q">Find the state feedback gain K for the regulator above, with plant \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-1&-5&-6\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\0\\1\end{bmatrix}}u,\ \ y=\class{mC}{[1\;0\;0]}\mathbf x\). The desired closed-loop poles are \(s=-2\pm j4\) and \(s=-10\). Use several methods, then look at the response from \(\mathbf x(0)=[1\;0\;0]^T\).</p>
+
+    <h4>Step 0 · controllability (all methods)</h4>
+    <div class="m">\[\mathbf M=[\mathbf B\;\;\mathbf A\mathbf B\;\;\mathbf A^2\mathbf B]=\begin{bmatrix}0&0&1\\0&1&-6\\1&-6&31\end{bmatrix},\qquad|\mathbf M|=-1\neq0\]</div>
+    <p><span class="verdict yes">Completely state controllable</span>, so the poles can be placed anywhere.</p>
+
+    <h4>Method 1 · transformation matrix</h4>
+    <ol class="steps">
+      <li><div><p>Open loop: \(|s\mathbf I-\mathbf A|=\begin{vmatrix}s&-1&0\\0&s&-1\\1&5&s+6\end{vmatrix}=s^3+6s^2+5s+1\), so \(a_1=6,\ a_2=5,\ a_3=1\). <span class="add">added</span>: the open-loop poles are ≈ −0.31, −0.64, −5.05, slow but stable.</p></div></li>
+      <li><div><p>Desired: \((s+2-j4)(s+2+j4)(s+10)=(s^2+4s+20)(s+10)=s^3+14s^2+60s+200\), so \(\alpha_1=14,\ \alpha_2=60,\ \alpha_3=200\).</p></div></li>
+      <li><div><p>The plant is <b>already in CCF</b>, so \(\mathbf T=\mathbf T^{-1}=\mathbf I\):</p>
+        <div class="m">\[\mathbf K=[\alpha_3-a_3\;\;\alpha_2-a_2\;\;\alpha_1-a_1]\,\mathbf I=[200-1\;\;60-5\;\;14-6]=[199\;\;55\;\;8]\]</div></div></li>
+    </ol>
+
+    <h4>Method 2 · direct substitution</h4>
+    <ol class="steps">
+      <li><div><p>\(s\mathbf I-\mathbf A+\mathbf B\mathbf K\). B = [0 0 1]ᵀ, so BK only fills the bottom row with \(k_1, k_2, k_3\):</p>
+        <div class="m">\[|s\mathbf I-\mathbf A+\mathbf B\mathbf K|=\begin{vmatrix}s&-1&0\\0&s&-1\\1+k_1&5+k_2&s+6+k_3\end{vmatrix}=s^3+(6+k_3)s^2+(5+k_2)s+(1+k_1)\]</div></div></li>
+      <li><div><p>Match with \(s^3+14s^2+60s+200\): \(6+k_3=14,\ 5+k_2=60,\ 1+k_1=200\), so \(\mathbf K=[199\;\;55\;\;8]\).</p></div></li>
+    </ol>
+
+    <h4>Method 3 · Ackermann</h4>
+    <ol class="steps">
+      <li><div><div class="m">\[\phi(\mathbf A)=\mathbf A^3+14\mathbf A^2+60\mathbf A+200\mathbf I=\begin{bmatrix}199&55&8\\-8&159&7\\-7&-43&117\end{bmatrix}\]</div></div></li>
+      <li><div><div class="m">\[\mathbf K=[0\;0\;1]\begin{bmatrix}0&0&1\\0&1&-6\\1&-6&31\end{bmatrix}^{-1}\phi(\mathbf A)=[0\;0\;1]\begin{bmatrix}5&6&1\\6&1&0\\1&0&0\end{bmatrix}\phi(\mathbf A)=[1\;0\;0]\,\phi(\mathbf A)=[199\;\;55\;\;8]\]</div>
+        <p>The last row of M⁻¹ is [1 0 0], so K is just the top row of φ(A).</p></div></li>
+    </ol>
+    <div class="watch">
+      <p><b>All three agree: K = [199 55 8].</b> Check <span class="add">added</span>: the eigenvalues of A − BK are exactly −2 ± j4 and −10.</p>
+      <p>The slide's last step is "find the response using MATLAB". The slider below simulates exactly that response. If you want to run it yourself <span class="add">added</span>:</p>
+<pre class="code">A = [0 1 0; 0 0 1; -1 -5 -6];  B = [0; 0; 1];
+p = [-2+4j, -2-4j, -10];
+K = acker(A, B, p)            % or place(A, B, p)  ->  [199 55 8]
+sys = ss(A - B*K, zeros(3,1), eye(3), 0);   % output all states
+initial(sys, [1; 0; 0])       % response from x(0) = [1 0 0]'</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 5 SLIDER -->
+<section class="lec" id="slider">
+  <div class="lec-head"><span class="num">L07 · 5</span><h2>Pole slider: the trade-offs, live</h2></div>
+  <div class="widget" id="ppw">
+    <p style="font-size:.92rem">This uses the same plant as the example. Choose the dominant pair \(-\sigma\pm j\omega\) and the third pole \(-p\). The page recomputes K (via CCF, \(k=\alpha-a\)) and simulates the regulator from \(\mathbf x(0)=[1\;0\;0]^T\). The dashed line is the open-loop response, with no feedback.</p>
+    <div class="wctl">
+      <div class="sliders">
+        <span>σ</span><input type="range" id="ps" min="0.5" max="8" step="0.1" value="2"><output id="psv">2.0</output>
+        <span>ω</span><input type="range" id="pw" min="0" max="8" step="0.1" value="4"><output id="pwv">4.0</output>
+        <span>p</span><input type="range" id="pp" min="1" max="25" step="0.5" value="10"><output id="ppv">10</output>
+      </div>
+      <div class="presets" role="group" aria-label="Designs">
+        <button type="button" data-v="2,4,10">lecture design</button>
+        <button type="button" data-v="2,4,3">third pole too close</button>
+        <button type="button" data-v="6,6,25">very fast</button>
+        <button type="button" data-v="0.8,1,4">gentle</button>
+      </div>
+    </div>
+    <div class="wread">
+      <span class="k">Poles</span><span id="ppoles" style="font-family:var(--mono);font-size:.88rem" class="tA"></span>
+      <span class="k">Desired</span><span id="palpha" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">K</span><span id="pK" style="font-family:var(--mono);font-size:.95rem;font-weight:600"></span>
+      <span class="k">Effort</span><span id="pu" style="font-family:var(--mono);font-size:.88rem"></span>
+    </div>
+    <div class="wplots3">
+      <figure><svg id="psp" viewBox="0 0 260 200" role="img" aria-label="s-plane with open-loop poles in grey and chosen closed-loop poles"></svg><figcaption>s-plane: open-loop (grey ×), closed-loop (blue ×).</figcaption></figure>
+      <figure><svg id="px" viewBox="0 0 260 200" role="img" aria-label="x1 of t, closed loop solid, open loop dashed"></svg><figcaption>x₁(t), the output y: closed loop (solid), open loop (dashed).</figcaption></figure>
+      <figure><svg id="pul" viewBox="0 0 260 200" role="img" aria-label="Control signal u of t"></svg><figcaption>Control signal u(t) = −Kx(t). Watch the scale.</figcaption></figure>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">Things to notice <span class="add">added</span>:</p>
+    <ul style="font-size:.85rem;color:var(--muted);margin:0;padding-left:1.2em">
+      <li>The response is faster when σ is larger, but \(k_1=\alpha_3-1=(\sigma^2+\omega^2)p-1\) grows fast. Since x(0) = [1 0 0]ᵀ, the first kick is \(u(0)=-k_1\). That's trade-offs 2–4 from section 1.</li>
+      <li>"Third pole too close" (p = 3) stops it from being negligible: the response no longer looks like a clean second-order one.</li>
+      <li>ω sets the oscillation: ω = 0 gives a repeated real pair (critically damped), and a larger ω gives more overshoot.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 6 PRACTICE -->
+<section class="lec" id="practice">
+  <div class="lec-head"><span class="num">L07 · 6</span><h2>Practice: when T \(\neq\) I <span class="add">added</span></h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">Practice</span><h4>A plant that isn't in CCF</h4></div>
+    <p class="q">The lecture example is already in CCF, so the transformation matrix never really appears. Try it on the L06 Example 1 plant: \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}1&1\\-2&-1\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\1\end{bmatrix}}u\), with desired poles −2 and −3. Use the transformation-matrix method, then check with direct substitution.</p>
+    <details class="ans"><summary>Show answer (checked in sympy)</summary><div>
+      <ol class="steps">
+        <li><div><p>Controllability: \(\mathbf M=\begin{bmatrix}0&1\\1&-1\end{bmatrix}\), \(|\mathbf M|=-1\). Controllable.</p></div></li>
+        <li><div><p>\(|s\mathbf I-\mathbf A|=(s-1)(s+1)+2=s^2+1\), so \(a_1=0,\ a_2=1\). (The open-loop poles are ±j, which oscillate forever.)</p></div></li>
+        <li><div><p>\((s+2)(s+3)=s^2+5s+6\), so \(\alpha_1=5,\ \alpha_2=6\).</p></div></li>
+        <li><div><p>\(\mathbf W=\begin{bmatrix}a_1&1\\1&0\end{bmatrix}=\begin{bmatrix}0&1\\1&0\end{bmatrix}\), so \(\mathbf T=\mathbf M\mathbf W=\begin{bmatrix}1&0\\-1&1\end{bmatrix}\) and \(\mathbf T^{-1}=\begin{bmatrix}1&0\\1&1\end{bmatrix}\).</p>
+          <p>Check: \(\mathbf T^{-1}\mathbf A\mathbf T=\begin{bmatrix}0&1\\-1&0\end{bmatrix}\), which is CCF for \(s^2+1\).</p></div></li>
+        <li><div><p>\(\mathbf K=[\alpha_2-a_2\;\;\alpha_1-a_1]\,\mathbf T^{-1}=[5\;\;5]\begin{bmatrix}1&0\\1&1\end{bmatrix}=[10\;\;5]\).</p></div></li>
+        <li><div><p>Direct substitution check: \(|s\mathbf I-\mathbf A+\mathbf B\mathbf K|=\begin{vmatrix}s-1&-1\\2+k_1&s+1+k_2\end{vmatrix}=s^2+k_2s+(1+k_1-k_2)\). Matching \(s^2+5s+6\) gives \(k_2=5\) and \(k_1=10\). Same K.</p></div></li>
+      </ol>
+      <p>Note that K \(\neq\) [α − a] directly, which would be [5 5]. You need the T⁻¹ step whenever the plant isn't in CCF.</p>
+    </div></details>
+  </div>
+
+  <div class="mem">
+    <h3>Can't rebuild: memorise</h3>
+    <ul>
+      <li>u = −Kx gives \(\dot{\mathbf x}=(\mathbf A-\mathbf B\mathbf K)\mathbf x\), with closed-loop poles = eig(A − BK). Arbitrary placement ⟺ controllable.</li>
+      <li>Desired polynomial: \(\prod(s-\mu_i)=s^n+\alpha_1s^{n-1}+\dots+\alpha_n\). Open loop: \(|s\mathbf I-\mathbf A|=s^n+a_1s^{n-1}+\dots+a_n\).</li>
+      <li>Transformation matrix: \(\mathbf K=[\alpha_n-a_n\;\cdots\;\alpha_1-a_1]\mathbf T^{-1}\), with T = MW (and T = I if the plant is in CCF).</li>
+      <li>Direct substitution: \(|s\mathbf I-\mathbf A+\mathbf B\mathbf K|=\prod(s-\mu_i)\), then match coefficients.</li>
+      <li>Ackermann: \(\mathbf K=[0\cdots0\;1]\mathbf M^{-1}\phi(\mathbf A)\), with \(\phi(\mathbf A)=\mathbf A^n+\alpha_1\mathbf A^{n-1}+\dots+\alpha_n\mathbf I\).</li>
+      <li>Pole choice: a dominant pair, with the rest far to the left. Too far left means noise, nonlinearity and a lot of control energy.</li>
+    </ul>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L07 points next</span>
+    <ul>
+      <li><b>L08 pole placement (2):</b> servo (tracking) systems and type-1 servo systems, where the reference isn't constant.</li>
+      <li><b>L09–11 observers:</b> remove assumption 1. Estimate x, then feed back \(-\mathbf K\hat{\mathbf x}\). By duality, observer gains use these same three methods on \((\mathbf A^T,\mathbf C^T)\).</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Checked in sympy on 2026-12-13 (13 checks, all pass): the example's M and |M|, the a's and α's, φ(A), M⁻¹, and K = [199 55 8] by all three methods; the closed-loop eigenvalues; the direct-substitution polynomial; that T⁻¹AT (not TAT⁻¹) is CCF; the practice K = [10 5] by all three methods; and the T-method agreeing with Ackermann on a general 3×3. The slider's numerical simulation agrees: peak |u| = 199 at t = 0.</p>
+  <p>Sources: lecture slides L07 only.</p>
+</footer>
+</div>
+
+<script>
+/* Pole-placement widget. Plant in CCF: A = [0 1 0; 0 0 1; -1 -5 -6], B = [0;0;1], a = (6,5,1).
+   Desired (s^2 + 2σ s + σ^2+ω^2)(s + p): α1 = 2σ+p, α2 = σ^2+ω^2+2σp, α3 = (σ^2+ω^2)p.  K = [α3-1, α2-5, α1-6]. */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const S=document.getElementById('ps'),Wd=document.getElementById('pw'),P=document.getElementById('pp');
+  const svgS=document.getElementById('psp'),svgX=document.getElementById('px'),svgU=document.getElementById('pul');
+  const f=(v,d=2)=>{v=Math.abs(v)<5e-9?0:v;return (+v.toFixed(d)).toString().replace('-','−');};
+  function el(p,tag,a,t){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;}
+  const OL=[-0.3080,-0.6431,-5.0489];
+  function sim(K,T){ // RK4 on x' = (A - BK)x, returns [t,x1,u]
+    const a=[1+K[0],5+K[1],6+K[2]];
+    const fx=x=>[x[1],x[2],-a[0]*x[0]-a[1]*x[1]-a[2]*x[2]];
+    let x=[1,0,0],dt=0.002,out=[];
+    const N=Math.round(T/dt);
+    for(let i=0;i<=N;i++){
+      if(i%10===0) out.push([i*dt,x[0],-(K[0]*x[0]+K[1]*x[1]+K[2]*x[2])]);
+      const k1=fx(x),x2=x.map((v,j)=>v+dt/2*k1[j]),k2=fx(x2),x3=x.map((v,j)=>v+dt/2*k2[j]),k3=fx(x3),x4=x.map((v,j)=>v+dt*k3[j]),k4=fx(x4);
+      x=x.map((v,j)=>v+dt/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));
+    }
+    return out;
+  }
+  function frame(svg,W,H,xr,yr,xt,yt,xl,yl){
+    svg.innerHTML='';
+    const X=v=>30+(v-xr[0])/(xr[1]-xr[0])*(W-38), Y=v=>10+(yr[1]-v)/(yr[1]-yr[0])*(H-32);
+    xt.forEach(v=>{el(svg,'line',{x1:X(v),x2:X(v),y1:Y(yr[0]),y2:Y(yr[1]),class:'grid'});el(svg,'text',{x:X(v)-6,y:H-8},xl(v));});
+    yt.forEach(v=>{el(svg,'line',{x1:X(xr[0]),x2:X(xr[1]),y1:Y(v),y2:Y(v),class:v===0?'axis':'grid'});el(svg,'text',{x:2,y:Y(v)+4},yl(v));});
+    return {X,Y};
+  }
+  const nice=m=>{const e=Math.pow(10,Math.floor(Math.log10(m)));const r=m/e;return (r<=1?1:r<=2?2:r<=5?5:10)*e;};
+  function update(){
+    const s=parseFloat(S.value),w=parseFloat(Wd.value),p=parseFloat(P.value);
+    document.getElementById('psv').value=s.toFixed(1);document.getElementById('pwv').value=w.toFixed(1);document.getElementById('ppv').value=String(p);
+    const wn2=s*s+w*w, al=[2*s+p, wn2+2*s*p, wn2*p], K=[al[2]-1,al[1]-5,al[0]-6];
+    document.getElementById('ppoles').textContent=(w>0?`−${f(s,1)} ± j${f(w,1)}`:`−${f(s,1)} (double)`)+`,  −${f(p,1)}`;
+    document.getElementById('palpha').textContent=`s³ + ${f(al[0])}s² + ${f(al[1])}s + ${f(al[2])}`;
+    document.getElementById('pK').textContent=`K = [${f(K[0])}  ${f(K[1])}  ${f(K[2])}]`;
+    const T=5, cl=sim(K,T), ol=sim([0,0,0],T);
+    const umax=Math.max(...cl.map(r=>Math.abs(r[2])));
+    document.getElementById('pu').textContent=`peak |u| = ${f(umax,1)}  (u(0) = −k₁ = ${f(-K[0],1)})`;
+    // s-plane: re in [-26,1], im in [-9,9]
+    const sp=frame(svgS,260,200,[-26,1],[-9,9],[-25,-20,-15,-10,-5,0],[-8,-4,0,4,8],v=>String(v).replace('-','−'),v=>String(v).replace('-','−'));
+    el(svgS,'line',{x1:sp.X(0),x2:sp.X(0),y1:sp.Y(-9),y2:sp.Y(9),class:'axis'});
+    const cross=(re,im,cls,d=5)=>{const x=sp.X(re),y=sp.Y(im);el(svgS,'path',{d:`M${x-d} ${y-d}L${x+d} ${y+d}M${x-d} ${y+d}L${x+d} ${y-d}`,class:cls});};
+    OL.forEach(r=>cross(r,0,'olpole',4));
+    cross(-s,w,'pole');cross(-s,-w,'pole');cross(-p,0,'pole');
+    // x1(t)
+    const xs=frame(svgX,260,200,[0,T],[-0.6,1.2],[0,1,2,3,4,5],[-0.5,0,0.5,1],v=>String(v),v=>String(v).replace('-','−'));
+    const clamp=v=>Math.max(-0.6,Math.min(1.2,v));
+    el(svgX,'polyline',{points:ol.map(r=>`${xs.X(r[0]).toFixed(1)},${xs.Y(clamp(r[1])).toFixed(1)}`).join(' '),class:'ol'});
+    el(svgX,'polyline',{points:cl.map(r=>`${xs.X(r[0]).toFixed(1)},${xs.Y(clamp(r[1])).toFixed(1)}`).join(' '),class:'resp'});
+    // u(t), auto-scaled
+    const um=nice(umax*1.05);
+    const us=frame(svgU,260,200,[0,T],[-um,um],[0,1,2,3,4,5],[-um,-um/2,0,um/2,um],v=>String(v),v=>f(v,0));
+    el(svgU,'polyline',{points:cl.map(r=>`${us.X(r[0]).toFixed(1)},${us.Y(r[2]).toFixed(1)}`).join(' '),class:'uline'});
+    document.querySelectorAll('#ppw .presets button').forEach(b=>{const v=b.dataset.v.split(',').map(Number);b.setAttribute('aria-pressed',String(v[0]===s&&v[1]===w&&v[2]===p));});
+  }
+  [S,Wd,P].forEach(e=>e.addEventListener('input',update));
+  document.querySelectorAll('#ppw .presets button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v.split(',');S.value=v[0];Wd.value=v[1];P.value=v[2];update();}));
+  update();
+})();
+</script>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>

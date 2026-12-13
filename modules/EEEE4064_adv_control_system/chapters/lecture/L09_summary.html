@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-Space L09</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* One reading column. Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
+:root{
+  --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
+  --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
+  --added:#8a5a00; --addedbg:#fff4dc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
+  padding:1px 6px;border-radius:3px;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
+/* role legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
+.bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
+mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* big idea */
+.idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.idea .eq{font-size:1.15rem;overflow-x:auto}
+/* links strip */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
+.strip > div:last-child{border-right:0}
+.strip .q{font-weight:600}
+.strip .a{font-size:.88rem;color:var(--muted)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
+/* lecture sections */
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
+.lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+figure .scroll{overflow-x:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+/* canonical forms grid */
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
+.form .use{font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.forms{grid-template-columns:1fr}}
+/* memorise box */
+.mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.mem li{overflow-x:auto}
+/* watch-outs */
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
+.watch b{font-family:var(--cond)}
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:var(--mono);font-size:.85em}
+/* ---- widget ---- */
+.widget{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.wctl label{font-family:var(--mono);font-size:.85rem;display:flex;align-items:center;gap:10px}
+.wctl input[type=range]{width:min(320px,60vw);accent-color:var(--A)}
+.wctl output{font-family:var(--mono);min-width:3.5em;display:inline-block}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;font-size:.92rem}
+.wread .k{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.case{font-family:var(--cond);font-weight:600;font-size:1.1rem}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--A);border-right:1.5px solid var(--A);border-radius:3px;font-family:var(--mono);color:var(--A);text-align:right}
+.wplots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wplots figure{padding:10px}
+.wplots svg{display:block;width:100%;height:auto}
+.wplots svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots .axis{stroke:var(--muted);stroke-width:1}
+.wplots .grid{stroke:var(--rule);stroke-width:1}
+.wplots .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+@media (max-width:640px){.wplots{grid-template-columns:1fr}}
+.typo{border-left:3px solid #b3261e;padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.93rem;max-width:72ch}
+@media (prefers-color-scheme: dark){.typo{border-left-color:#f2a196}}
+.verdict{font-family:var(--cond);font-weight:600}
+.yes{color:var(--D)} .no{color:#b3261e}
+@media (prefers-color-scheme: dark){.no{color:#f2a196}}
+.wplots .zero{stroke:var(--C);stroke-width:2.2;fill:var(--panel)}
+.wplots .curve{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .here{fill:var(--C)}
+.wplots .hit{fill:none;stroke:#b3261e;stroke-width:1.5}
+.mat3{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:3px;font-family:var(--mono);text-align:right}
+.mat3 .cB{color:var(--B)}
+.sys{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+.sys:first-of-type{border-top:0}
+.mirror td, .mirror th{vertical-align:middle}
+.mirror td:first-child{white-space:normal}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.seg button{font:inherit;font-family:var(--mono);font-size:.8rem;padding:4px 10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.wplots .curveM{stroke:var(--B);stroke-width:2;fill:none}
+.wplots .curveO{stroke:var(--C);stroke-width:2;fill:none}
+.wplots .hereM{fill:var(--B)} .wplots .hereO{fill:var(--C)}
+.mtab{border-collapse:collapse;font-size:.85rem}
+.mtab td{padding:2px 10px 2px 0}
+.wplots3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wplots3 figure{padding:10px}
+.wplots3 svg{display:block;width:100%;height:auto}
+.wplots3 svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots3 .axis{stroke:var(--muted);stroke-width:1}
+.wplots3 .grid{stroke:var(--rule);stroke-width:1}
+.wplots3 .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots3 .olpole{stroke:var(--muted);stroke-width:1.6;fill:none}
+.wplots3 .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots3 .ol{stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+.wplots3 .uline{stroke:var(--B);stroke-width:2;fill:none}
+.sliders{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-family:var(--mono);font-size:.85rem;max-width:520px}
+.sliders input[type=range]{width:100%;accent-color:var(--A)}
+pre.code{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:.82rem;overflow-x:auto;line-height:1.5}
+.wplots3 .t0{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.wplots3 .ref1{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.wplots3 .dline{stroke:#b3261e;stroke-width:1;stroke-dasharray:3 3}
+.wplots3 .want{stroke:var(--A);stroke-width:1.4;fill:none}
+.scroll svg text.int{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-style:italic} .scroll svg text.serif{font-family:Georgia,"Times New Roman",serif;font-size:15px}
+.scroll svg .fI{fill:var(--D)} .scroll svg .sI{stroke:var(--D)}
+.wplots3 .est{stroke:var(--A);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.wplots3 .e1{stroke:var(--C);stroke-width:2;fill:none}
+.wplots3 .e2{stroke:var(--B);stroke-width:2;fill:none}
+.scroll svg .obsbox{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:5 4}
+.scroll svg .fK{fill:var(--D)} .scroll svg .sK{stroke:var(--D)}
+.key{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-right:4px}
+.key.dash{border-top:2px dashed var(--A)} .key.c{border-top-color:var(--C)} .key.b{border-top-color:var(--B)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">EEEE4064 Advanced Control · L09 · read without the slides</span>
+  <h1>Full-order state observers, L09</h1>
+  <p class="lede">Everything from L09 is on this page: why observers are needed, the full-order observer and its error equation, the design notes, and three methods for finding the observer gain K<sub>e</sub> (transformation matrix, direct substitution, Ackermann). It includes the lecture example done all three ways, a slider for the slide's "investigate in MATLAB" step, and Tutorial 9 with every method. Working tagged <span class="skip">derivation · skippable</span> shows where something comes from. Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="sw bgA"></i><b class="tA">A</b>&nbsp;dynamics (holds the poles)</span>
+    <span><i class="sw bgB"></i><b class="tB">B</b>&nbsp;where u enters</span>
+    <span><i class="sw bgC"></i><b class="tC">C</b>&nbsp;how y is read off</span>
+    <span><i class="sw bgD"></i><b class="tD">K<sub>e</sub></b>&nbsp;observer correction</span>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#why">1 Why observers</a>
+    <a href="#structure">2 The observer</a>
+    <a href="#methods">3 Three methods</a>
+    <a href="#example">4 Worked example</a>
+    <a href="#slider">5 Slider</a>
+    <a href="#practice">6 Practice (T09)</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">The one idea behind L09 <span class="add">added</span></span>
+  <p><b>An observer is a copy of the plant running in software. It is fed the same u, and it is nudged by how far its predicted output is from the measured one: K<sub>e</sub>(y − Cx̃).</b></p>
+  <p>Subtract the copy from the real plant. The u terms are identical, so they cancel, and the error obeys \(\dot{\mathbf e}=(\class{mA}{\mathbf A}-\mathbf K_e\class{mC}{\mathbf C})\mathbf e\). Choosing K<sub>e</sub> is therefore <b>pole placement again</b>: place the eigenvalues of A − K<sub>e</sub>C instead of A − BK. Same three methods, mirrored. Where L07 needs controllability (M), L09 needs <b>observability</b> (O, from L06).</p>
+  <p>Analogy: dead reckoning on a ship. You predict your position from speed and heading (the model). Every time you glimpse a lighthouse (the measurement y), you correct the estimate by a fraction of the mismatch. K<sub>e</sub> is that fraction.</p>
+</div>
+
+<div class="tablewrap">
+<table class="cmp mirror">
+  <tr><th>L07 state feedback <span class="add">added</span></th><th>L09 observer</th></tr>
+  <tr><td>u = −Kx, closed loop \(\mathbf A-\mathbf B\mathbf K\)</td><td>correction K<sub>e</sub>(y − Cx̃), error matrix \(\mathbf A-\mathbf K_e\mathbf C\)</td></tr>
+  <tr><td>K is a row (1 × n)</td><td>K<sub>e</sub> is a column (n × 1)</td></tr>
+  <tr><td>needs controllable: \(\mathbf M=[\mathbf B\;\mathbf A\mathbf B\;\cdots]\)</td><td>needs observable: \(\mathbf O=[\mathbf C^T\;\mathbf A^T\mathbf C^T\;\cdots]\)</td></tr>
+  <tr><td>CCF: B = [0 … 1]ᵀ, so BK changes the bottom row</td><td>OCF: C = [0 … 1], so K<sub>e</sub>C changes the last column</td></tr>
+  <tr><td>\(\mathbf K=[\alpha_n-a_n\;\cdots\;\alpha_1-a_1]\,\mathbf T^{-1}\)</td><td>\(\mathbf K_e=\mathbf Q\,[\alpha_n-a_n\;\cdots\;\alpha_1-a_1]^T\)</td></tr>
+  <tr><td>\(\mathbf K=[0\cdots0\;1]\,\mathbf M^{-1}\phi(\mathbf A)\)</td><td>\(\mathbf K_e=\phi(\mathbf A)\begin{bmatrix}\mathbf C\\\vdots\\\mathbf C\mathbf A^{n-1}\end{bmatrix}^{-1}\begin{bmatrix}0\\\vdots\\1\end{bmatrix}\)</td></tr>
+  <tr><td colspan="2">Duality shortcut: \(\mathbf K_e\) = (the L07 gain for the system \(\mathbf A^T,\mathbf C^T\))ᵀ. In MATLAB: <code>Ke = acker(A', C', p)'</code>.</td></tr>
+</table>
+</div>
+
+<!-- ======================================================= 1 WHY -->
+<section class="lec" id="why">
+  <div class="lec-head"><span class="num">L09 · 1</span><h2>Why observers</h2></div>
+  <div class="part">
+    <p>State feedback (L07, L08) needs <b>every</b> state measured. Some states may not be measurable because:</p>
+    <ol>
+      <li>a large number of sensors might be required;</li>
+      <li>getting, for instance, speed from a position measurement can be very noisy (differentiating amplifies noise);</li>
+      <li>the measurement itself might be noisy;</li>
+      <li>transducers might be expensive;</li>
+      <li>states might be inaccessible (e.g. in the chemical or nuclear industry).</li>
+    </ol>
+    <p>The fix is a <b>state estimator</b>, or <b>state observer</b>. It is just a simulation of the actual process: it takes the process inputs and outputs and produces an estimate of the actual state.</p>
+  </div>
+  <div class="two">
+    <div><span class="when">L09 (this lecture)</span><b>Full-order observer</b><p>Estimates <b>all</b> n states, even ones that are measured directly.</p></div>
+    <div><span class="when">L10 ⏭</span><b>Reduced-order observer</b><p>Estimates <b>fewer than n</b> states, typically only the ones you can't measure.</p></div>
+  </div>
+</section>
+
+<!-- ======================================================= 2 STRUCTURE -->
+<section class="lec" id="structure">
+  <div class="lec-head"><span class="num">L09 · 2</span><h2>The full-order observer</h2></div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 20 720 380" role="img" aria-label="Plant and full-order observer block diagram. Top: the plant, u through B into a sum with Ax, integrated to x, then through C to y. Bottom, inside a dashed box: the observer, u through B into a sum with the correction Ke times (y minus y-tilde), then a sum with A x-tilde, integrated to x-tilde, then through C to y-tilde. y minus y-tilde is formed at a comparator and fed back through Ke.">
+      <defs><marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <text x="18" y="168">u</text>
+      <path class="wire" d="M12 175H60"/><circle class="dot" cx="60" cy="175" r="3"/>
+      <path class="wire" d="M60 175V60H98" marker-end="url(#arO)"/>
+      <path class="wire" d="M60 175V250H98" marker-end="url(#arO)"/>
+      <!-- plant -->
+      <text x="180" y="36" class="lbl">plant</text>
+      <rect class="box sB" x="100" y="42" width="40" height="36" rx="3"/><text x="114" y="65" class="fB" font-weight="600">B</text>
+      <path class="wire" d="M140 60H175" marker-end="url(#arO)"/>
+      <circle class="box" cx="190" cy="60" r="13"/><text x="184" y="65">+</text>
+      <path class="wire" d="M203 60H238" marker-end="url(#arO)"/>
+      <rect class="box" x="240" y="42" width="40" height="36" rx="3"/><text x="253" y="68" class="int">∫</text>
+      <path class="wire" d="M280 60H420" marker-end="url(#arO)"/>
+      <text x="360" y="52">x</text><circle class="dot" cx="320" cy="60" r="3"/>
+      <rect class="box sC" x="422" y="42" width="40" height="36" rx="3"/><text x="436" y="65" class="fC" font-weight="600">C</text>
+      <path class="wire" d="M462 60H690" marker-end="url(#arO)"/>
+      <text x="694" y="64">y</text><circle class="dot" cx="640" cy="60" r="3"/>
+      <path class="wire" d="M320 60V115H282" marker-end="url(#arO)"/>
+      <rect class="box sA" x="240" y="97" width="40" height="36" rx="3"/><text x="254" y="120" class="fA" font-weight="600">A</text>
+      <path class="wire" d="M240 115H190V75" marker-end="url(#arO)"/>
+      <!-- observer -->
+      <rect class="obsbox" x="78" y="200" width="584" height="190" rx="6"/>
+      <text x="420" y="384" class="lbl">full-order state observer</text>
+      <rect class="box sB" x="100" y="232" width="40" height="36" rx="3"/><text x="114" y="255" class="fB" font-weight="600">B</text>
+      <path class="wire" d="M140 250H175" marker-end="url(#arO)"/>
+      <circle class="box" cx="190" cy="250" r="13"/><text x="184" y="255">+</text>
+      <path class="wire" d="M203 250H253" marker-end="url(#arO)"/>
+      <circle class="box" cx="268" cy="250" r="13"/><text x="262" y="255">+</text>
+      <path class="wire" d="M281 250H318" marker-end="url(#arO)"/>
+      <rect class="box" x="320" y="232" width="40" height="36" rx="3"/><text x="333" y="258" class="int">∫</text>
+      <path class="wire" d="M360 250H460" marker-end="url(#arO)"/>
+      <text x="410" y="244">x̃</text>
+      <circle class="dot" cx="390" cy="250" r="3"/><circle class="dot" cx="430" cy="250" r="3"/>
+      <path class="wire" d="M430 250V212" marker-end="url(#arO)"/><text x="438" y="222" class="lbl">x̃ out (to −Kx̃, L11)</text>
+      <rect class="box sC" x="462" y="232" width="40" height="36" rx="3"/><text x="476" y="255" class="fC" font-weight="600">C</text>
+      <path class="wire" d="M502 250H555" marker-end="url(#arO)"/>
+      <text x="520" y="242">ỹ</text>
+      <circle class="box" cx="570" cy="250" r="13"/><text x="560" y="255">−</text><text x="572" y="255">+</text>
+      <path class="wire" d="M640 60V250H585" marker-end="url(#arO)"/>
+      <path class="wire" d="M390 250V305H362" marker-end="url(#arO)"/>
+      <rect class="box sA" x="320" y="287" width="40" height="36" rx="3"/><text x="334" y="310" class="fA" font-weight="600">A</text>
+      <path class="wire" d="M320 305H268V265" marker-end="url(#arO)"/>
+      <path class="wire" d="M570 263V355H412" marker-end="url(#arO)"/>
+      <text x="480" y="348" class="lbl">y − ỹ</text>
+      <rect class="box sK" x="370" y="337" width="40" height="36" rx="3"/><text x="379" y="360" class="fK" font-weight="600">K<tspan font-size="10" dy="3">e</tspan></text>
+      <path class="wire" d="M370 355H190V265" marker-end="url(#arO)"/>
+    </svg>
+    </div>
+    <figcaption>The lecture's structure. Top: the real plant. Bottom (dashed): the observer, an exact copy of the plant (same B, A, C) plus one extra path. The output mismatch y − ỹ goes back through K<sub>e</sub> into the copy's sum.</figcaption>
+  </figure>
+
+  <div class="part">
+    <h3>The equations (memorise)</h3>
+    <p>Plant: \(\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\class{mB}{\mathbf B}u,\ y=\class{mC}{\mathbf C}\mathbf x+\class{mD}{D}u\). The observer's model is the same as the plant's, plus a correction term. The correction compensates for inaccuracies in A and B and for the unknown initial state.</p>
+    <div class="m">\[\dot{\tilde{\mathbf x}}=\class{mA}{\mathbf A}\tilde{\mathbf x}+\class{mB}{\mathbf B}u+\mathbf K_e\,(y-\class{mC}{\mathbf C}\tilde{\mathbf x})=(\class{mA}{\mathbf A}-\mathbf K_e\class{mC}{\mathbf C})\,\tilde{\mathbf x}+\class{mB}{\mathbf B}u+\mathbf K_e\,y\]</div>
+    <ul>
+      <li>\(\tilde{\mathbf x}\) is the <b>estimated state</b>, and \(\mathbf C\tilde{\mathbf x}\) is the <b>estimated output</b> ỹ.</li>
+      <li>The observer's inputs are <b>y and u</b>.</li>
+      <li>K<sub>e</sub> is the <b>observer gain matrix</b>: a weighting on the correction term y − Cx̃. This term continuously corrects the model output.</li>
+      <li><b>Observation error</b>: measured output minus estimated output. <b>Initial error</b>: initial state minus initial estimated state.</li>
+    </ul>
+    <h3>Observer error</h3>
+    <div class="m">\[\dot{\mathbf x}-\dot{\tilde{\mathbf x}}=\mathbf A\mathbf x-\mathbf A\tilde{\mathbf x}-\mathbf K_e(\mathbf C\mathbf x-\mathbf C\tilde{\mathbf x})=(\mathbf A-\mathbf K_e\mathbf C)(\mathbf x-\tilde{\mathbf x}),\qquad \mathbf e=\mathbf x-\tilde{\mathbf x}\]</div>
+    <div class="m">\[\dot{\mathbf e}=(\class{mA}{\mathbf A}-\mathbf K_e\class{mC}{\mathbf C})\,\mathbf e\]</div>
+    <ul>
+      <li>The error's behaviour is set by the <b>eigenvalues of A − K<sub>e</sub>C</b>. If A − K<sub>e</sub>C is stable, e → 0 for <b>any</b> e(0): x̃(t) converges to x(t) whatever x(0) and x̃(0) are.</li>
+      <li>Choose those eigenvalues so the error dynamics are asymptotically stable and adequately fast. Then any error dies out quickly enough.</li>
+    </ul>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>The step the slide skips <span class="add">added</span>: subtract the observer equation from the plant equation. \(\mathbf Bu\) appears in both, so it cancels. Then substitute y = Cx into the correction term (taking D = 0, as in the lecture's example). What's left is \(\mathbf A(\mathbf x-\tilde{\mathbf x})-\mathbf K_e\mathbf C(\mathbf x-\tilde{\mathbf x})\). Because u cancels, <b>the error doesn't depend on what the controller does</b>. That's why L11 can design K and K<sub>e</sub> separately.</p>
+    </div>
+  </div>
+
+  <div class="part">
+    <h3>Design notes from the lecture</h3>
+    <ol>
+      <li>If the plant is <b>completely observable</b>, K<sub>e</sub> can be chosen so that A − K<sub>e</sub>C has any desired eigenvalues.</li>
+      <li>Designing a full-order observer means finding K<sub>e</sub> so that the error dynamics are asymptotically stable with enough speed. Stability and speed are set by the eigenvalues of A − K<sub>e</sub>C.</li>
+      <li>So the design becomes <b>the same as the pole-placement problem</b>.</li>
+      <li>Complete observability is <b>necessary and sufficient</b> for observing the state.</li>
+      <li>Once you've chosen the desired eigenvalues (the desired characteristic equation), you can design the observer, provided the plant is completely observable.</li>
+      <li>Choose the observer eigenvalues so that the observer responds <b>at least 2 to 5 times faster</b> than the closed-loop system it serves.</li>
+      <li>K<sub>e</sub> can be found with the transformation matrix, direct substitution, or Ackermann's formula.</li>
+    </ol>
+    <p>Why not make the observer infinitely fast <span class="add">added</span>: a large K<sub>e</sub> multiplies y, so measurement noise passes straight into x̃. The same trade-off as L07's "too far left", and the slider in section 5 shows it.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 3 METHODS -->
+<section class="lec" id="methods">
+  <div class="lec-head"><span class="num">L09 · 3</span><h2>Three ways to find K<sub>e</sub></h2></div>
+  <p style="max-width:70ch">All three start with the same two things: an <b>observability check</b> (L06), and the desired polynomial \((s-\mu_1)\cdots(s-\mu_n)=s^n+\alpha_1s^{n-1}+\dots+\alpha_n\).</p>
+
+  <div class="part">
+    <h3>3a · Transformation matrix</h3>
+    <p>Also called the <b>observable canonical form method</b>. Steps:</p>
+    <ol class="steps">
+      <li><div><p>Check the system is completely observable.</p></div></li>
+      <li><div><p>Find \(a_1,\dots,a_n\) from the open-loop \(|s\mathbf I-\mathbf A|=s^n+a_1s^{n-1}+\dots+a_{n-1}s+a_n\).</p></div></li>
+      <li><div><p>Find \(\alpha_1,\dots,\alpha_n\) from the desired poles.</p></div></li>
+      <li><div><p>Find Q, which transforms the system into <b>observable canonical form</b>. <b>If it's already in OCF, Q = I.</b> Otherwise:</p>
+        <div class="m">\[\mathbf Q=(\mathbf W\mathbf O^T)^{-1}=\left(\begin{bmatrix}a_{n-1}&a_{n-2}&\cdots&a_1&1\\a_{n-2}&a_{n-3}&\cdots&1&0\\\vdots&\vdots&&\vdots&\vdots\\a_1&1&\cdots&0&0\\1&0&\cdots&0&0\end{bmatrix}\begin{bmatrix}\mathbf C^T&\mathbf A^T\mathbf C^T&\cdots&(\mathbf A^T)^{n-1}\mathbf C^T\end{bmatrix}^T\right)^{-1}\]</div>
+        <p>W is the same staircase as L07. \(\mathbf O^T\) is just the rows \(\mathbf C,\ \mathbf C\mathbf A,\ \dots,\ \mathbf C\mathbf A^{n-1}\) stacked. In the new coordinates:</p>
+        <div class="m">\[\mathbf Q^{-1}\mathbf A\mathbf Q=\begin{bmatrix}0&0&\cdots&0&-a_n\\1&0&\cdots&0&-a_{n-1}\\\vdots&\vdots&&\vdots&\vdots\\0&0&\cdots&1&-a_1\end{bmatrix},\qquad \mathbf Q^{-1}\mathbf B=\begin{bmatrix}b_n-a_nb_0\\b_{n-1}-a_{n-1}b_0\\\vdots\\b_1-a_1b_0\end{bmatrix},\qquad \mathbf C\mathbf Q=[0\;0\;\cdots\;0\;1]\]</div></div></li>
+      <li><div><p>Then</p>
+        <div class="m">\[\mathbf K_e=\mathbf Q\begin{bmatrix}\alpha_n-a_n\\\alpha_{n-1}-a_{n-1}\\\vdots\\\alpha_1-a_1\end{bmatrix}\]</div></div></li>
+    </ol>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Why this works <span class="add">added</span>: in OCF, C = [0 … 0 1], so \(\mathbf K_e\mathbf C\) is a matrix whose only non-zero column is the last one, holding K<sub>e</sub>. OCF's last column is \(-a_n,\dots,-a_1\), so \(\mathbf A-\mathbf K_e\mathbf C\) has last column \(-(a_n+k_{e1}),\dots,-(a_1+k_{en})\). Each gain adds to one coefficient, and you need \(k=\alpha-a\). This is the mirror of L07's bottom-row trick. Going back to the original coordinates (x = Qz) multiplies the gain by Q.</p>
+    </div>
+  </div>
+
+  <div class="part">
+    <h3>3b · Direct substitution</h3>
+    <p>As in pole placement, this is often simplest for low order (n ≤ 3).</p>
+    <ol class="steps">
+      <li><div><p>Check the system is completely observable.</p></div></li>
+      <li><div><p>Write K<sub>e</sub> with unknowns. For n = 3: \(\mathbf K_e=[k_{e1}\;\;k_{e2}\;\;k_{e3}]^T\).</p></div></li>
+      <li><div><p>Substitute and match the coefficients:</p>
+        <div class="m">\[|s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|=(s-\mu_1)(s-\mu_2)(s-\mu_3)\]</div></div></li>
+    </ol>
+  </div>
+
+  <div class="part">
+    <h3>3c · Ackermann's formula</h3>
+    <ol class="steps">
+      <li><div><p>Check the system is completely observable.</p></div></li>
+      <li><div><p>\(\phi(\mathbf A)=\mathbf A^n+\alpha_1\mathbf A^{n-1}+\dots+\alpha_{n-1}\mathbf A+\alpha_n\mathbf I\), exactly as in L07.</p></div></li>
+      <li><div><div class="m">\[\mathbf K_e=\phi(\mathbf A)\begin{bmatrix}\mathbf C\\\mathbf C\mathbf A\\\vdots\\\mathbf C\mathbf A^{n-2}\\\mathbf C\mathbf A^{n-1}\end{bmatrix}^{-1}\begin{bmatrix}0\\0\\\vdots\\0\\1\end{bmatrix}\]</div>
+        <p>In words: φ(A) times the <b>last column</b> of the inverse of the stacked-rows matrix. Compare L07, where K is the last <b>row</b> of M⁻¹ times φ(A).</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= 4 EXAMPLE -->
+<section class="lec" id="example">
+  <div class="lec-head"><span class="num">L09 · 4</span><h2>Worked example: all three methods</h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L09 Example</span><h4>Full-order observer for a second-order plant</h4></div>
+    <p class="q">Consider \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&-6\\1&-5\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}2\\2\end{bmatrix}}u,\ \ y=\class{mC}{[0\;1]}\mathbf x\). Design a full-order state observer with the configuration in section 2, and desired observer eigenvalues \(\mu_1=-10,\ \mu_2=-10\). Then investigate the response in MATLAB with initial conditions x(0) = [0.1 0.1].</p>
+
+    <h4>Step 0 · observability (all methods)</h4>
+    <div class="m">\[|\mathbf O|=\big|\,\mathbf C^T\;\;\mathbf A^T\mathbf C^T\,\big|=\begin{vmatrix}0&1\\1&-5\end{vmatrix}=-1\neq0\]</div>
+    <p><span class="verdict yes">Completely observable.</span></p>
+
+    <h4>Method 1 · transformation matrix</h4>
+    <ol class="steps">
+      <li><div><p>\(|s\mathbf I-\mathbf A|=\begin{vmatrix}s&6\\-1&s+5\end{vmatrix}=s^2+5s+6\), so \(a_1=5,\ a_2=6\). <span class="add">added</span>: the plant's poles are −2 and −3.</p></div></li>
+      <li><div><p>\((s+10)(s+10)=s^2+20s+100\), so \(\alpha_1=20,\ \alpha_2=100\).</p></div></li>
+      <li><div><p>The system is <b>already in OCF</b> (A = [0 −a₂; 1 −a₁], C = [0 1]), so Q = Q⁻¹ = I:</p>
+        <div class="m">\[\mathbf K_e=\mathbf Q\begin{bmatrix}\alpha_2-a_2\\\alpha_1-a_1\end{bmatrix}=\begin{bmatrix}1&0\\0&1\end{bmatrix}\begin{bmatrix}100-6\\20-5\end{bmatrix}=\begin{bmatrix}94\\15\end{bmatrix}\]</div></div></li>
+    </ol>
+
+    <h4>Method 2 · direct substitution</h4>
+    <ol class="steps">
+      <li><div><div class="m">\[|s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|=\left|\begin{bmatrix}s&0\\0&s\end{bmatrix}-\begin{bmatrix}0&-6\\1&-5\end{bmatrix}+\begin{bmatrix}k_{e1}\\k_{e2}\end{bmatrix}[0\;\;1]\right|=\begin{vmatrix}s&6+k_{e1}\\-1&s+k_{e2}+5\end{vmatrix}=s^2+(k_{e2}+5)s+k_{e1}+6\]</div>
+        <p>C = [0 1], so K<sub>e</sub>C only fills the <b>last column</b>.</p></div></li>
+      <li><div><p>Match with \(s^2+20s+100\): \(k_{e2}+5=20,\ k_{e1}+6=100\), so \(\mathbf K_e=[94\;\;15]^T\).</p></div></li>
+    </ol>
+
+    <h4>Method 3 · Ackermann</h4>
+    <ol class="steps">
+      <li><div><div class="m">\[\phi(\mathbf A)=\mathbf A^2+20\mathbf A+100\mathbf I=\begin{bmatrix}0&-6\\1&-5\end{bmatrix}^2+20\begin{bmatrix}0&-6\\1&-5\end{bmatrix}+100\begin{bmatrix}1&0\\0&1\end{bmatrix}=\begin{bmatrix}94&-90\\15&19\end{bmatrix}\]</div></div></li>
+      <li><div><div class="m">\[\begin{bmatrix}\mathbf C\\\mathbf C\mathbf A\end{bmatrix}=\begin{bmatrix}0&1\\1&-5\end{bmatrix},\qquad \mathbf K_e=\begin{bmatrix}94&-90\\15&19\end{bmatrix}\begin{bmatrix}0&1\\1&-5\end{bmatrix}^{-1}\begin{bmatrix}0\\1\end{bmatrix}=\begin{bmatrix}94&-90\\15&19\end{bmatrix}\begin{bmatrix}1\\0\end{bmatrix}=\begin{bmatrix}94\\15\end{bmatrix}\]</div>
+        <p><span class="add">added</span>: the inverse is \(\begin{bmatrix}5&1\\1&0\end{bmatrix}\), and its last column is [1 0]ᵀ, so K<sub>e</sub> is just the first column of φ(A).</p></div></li>
+    </ol>
+
+    <h4>The observer</h4>
+    <div class="m">\[\dot{\tilde{\mathbf x}}=(\mathbf A-\mathbf K_e\mathbf C)\tilde{\mathbf x}+\mathbf Bu+\mathbf K_ey:\qquad \begin{bmatrix}\dot{\tilde x}_1\\\dot{\tilde x}_2\end{bmatrix}=\begin{bmatrix}0&-100\\1&-20\end{bmatrix}\begin{bmatrix}\tilde x_1\\\tilde x_2\end{bmatrix}+\begin{bmatrix}2\\2\end{bmatrix}u+\begin{bmatrix}94\\15\end{bmatrix}y\]</div>
+    <div class="watch">
+      <p><b>All three agree: K<sub>e</sub> = [94 15]ᵀ.</b> Check <span class="add">added</span>: the eigenvalues of A − K<sub>e</sub>C are −10 and −10, five times faster than the slower plant pole (−2).</p>
+      <p>The slide's MATLAB step. The slides don't give x̃(0) or u; the slider below and this snippet use x̃(0) = 0 and u = 0 <span class="add">added</span>:</p>
+<pre class="code">A = [0 -6; 1 -5];  B = [2; 2];  C = [0 1];
+Ke = acker(A', C', [-10 -10])'        % duality -> [94; 15]
+% (place() refuses this: a repeated pole more times than there are outputs)
+Aaug = [A, zeros(2); Ke*C, A - Ke*C];  % states [x; x~]
+sys  = ss(Aaug, [B; B], eye(4), 0);
+initial(sys, [0.1; 0.1; 0; 0])        % x(0) = [0.1 0.1], x~(0) = 0</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 5 SLIDER -->
+<section class="lec" id="slider">
+  <div class="lec-head"><span class="num">L09 · 5</span><h2>Slider: watch the estimate catch up</h2></div>
+  <div class="widget" id="obw">
+    <p style="font-size:.92rem">This uses the lecture plant, with x(0) = [0.1 0.1] and the observer starting from x̃(0) = 0. Choose the observer's double pole −μ. The page recomputes K<sub>e</sub> = [μ² − 6, 2μ − 5]ᵀ (from direct substitution) and simulates both. <span class="add">added</span>: you can also add noise to the measured y, and switch K<sub>e</sub> off to see the copy run with no correction.</p>
+    <div class="wctl">
+      <div class="sliders">
+        <span>μ</span><input type="range" id="om" min="1" max="30" step="0.5" value="10"><output id="omv">10</output>
+        <span>noise</span><input type="range" id="on" min="0" max="0.02" step="0.001" value="0"><output id="onv">0</output>
+      </div>
+      <div class="seg" role="group" aria-label="Input u">
+        <button type="button" id="u0" aria-pressed="true">u = 0</button><button type="button" id="u1" aria-pressed="false">u = 1 (step)</button>
+      </div>
+      <div class="seg" role="group" aria-label="Correction">
+        <button type="button" id="kon" aria-pressed="true">K<sub>e</sub> on</button><button type="button" id="koff" aria-pressed="false">K<sub>e</sub> = 0 (copy only)</button>
+      </div>
+      <div class="presets" role="group" aria-label="Scenarios">
+        <button type="button" data-v="10,0,1">lecture design</button>
+        <button type="button" data-v="3,0,1">as slow as the plant</button>
+        <button type="button" data-v="10,0.01,1">lecture + noise</button>
+        <button type="button" data-v="30,0.01,1">very fast + noise</button>
+      </div>
+    </div>
+    <div class="wread">
+      <span class="k">K<sub>e</sub></span><span id="oK" style="font-family:var(--mono);font-size:.95rem;font-weight:600"></span>
+      <span class="k">Poles</span><span id="op" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">Error</span><span id="oe" style="font-family:var(--mono);font-size:.88rem"></span>
+    </div>
+    <div class="wplots3">
+      <figure><svg id="ox1" viewBox="0 0 260 200" role="img" aria-label="x1 true and estimated"></svg><figcaption><i class="key"></i>x₁ true · <i class="key dash"></i>x̃₁ estimate (x₁ isn't measured)</figcaption></figure>
+      <figure><svg id="ox2" viewBox="0 0 260 200" role="img" aria-label="x2 true and estimated"></svg><figcaption><i class="key"></i>x₂ true · <i class="key dash"></i>x̃₂ estimate (x₂ = y is measured)</figcaption></figure>
+      <figure><svg id="oer" viewBox="0 0 260 200" role="img" aria-label="estimation error components"></svg><figcaption><i class="key c"></i>e₁ · <i class="key b"></i>e₂, where e = x − x̃</figcaption></figure>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">Things to notice <span class="add">added</span>:</p>
+    <ul style="font-size:.85rem;color:var(--muted);margin:0;padding-left:1.2em">
+      <li>The estimate reaches the true state within about 5/μ seconds, even for x₁, which is never measured. Observability is what makes that possible.</li>
+      <li>"K<sub>e</sub> = 0" still converges here, but only at the plant's own speed (poles −2, −3), because this plant is stable. For an unstable plant the copy would drift away.</li>
+      <li>Switching to u = 1 doesn't change the error plot at all: u cancels in ė = (A − K<sub>e</sub>C)e.</li>
+      <li>Add noise and push μ up: K<sub>e</sub> grows like μ², so x̃₁ gets much noisier. That's why the lecture asks for an observer only 2 to 5 times faster, not "as fast as possible".</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 6 PRACTICE -->
+<section class="lec" id="practice">
+  <div class="lec-head"><span class="num">L09 · 6</span><h2>Practice</h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">Tutorial 9</span><h4>A third-order observer, by every method</h4></div>
+    <p class="q">Consider \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-5&-6&-6\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\0\\5\end{bmatrix}}u,\ \ y=\class{mC}{[1\;0\;0]}\mathbf x\). Design a full-order state observer, with the desired observer poles at s = −10, s = −10, s = −15. Investigate the step response of the observer using MATLAB when the initial conditions of the system and the observer are [0.2 0.4 0.6] and [0 0 0], respectively.</p>
+    <details class="ans"><summary>Hint (try first)</summary><div>
+      <p>The plant is in <b>CCF</b>, not OCF, so for the transformation-matrix method Q ≠ I. Direct substitution is the quickest by hand; Ackermann has a nice surprise here, so look at O first.</p>
+    </div></details>
+    <details class="ans"><summary>Show answer: direct substitution (official T09 solution)</summary><div>
+      <ol class="steps">
+        <li><div><div class="m">\[|\mathbf O|=\big|\,\mathbf C^T\;\;\mathbf A^T\mathbf C^T\;\;(\mathbf A^T)^2\mathbf C^T\,\big|=\begin{vmatrix}1&0&0\\0&1&0\\0&0&1\end{vmatrix}=1\]</div><p>Completely observable.</p></div></li>
+        <li><div><div class="m">\[|s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|=\begin{vmatrix}s+k_{e1}&-1&0\\k_{e2}&s&-1\\k_{e3}+5&6&s+6\end{vmatrix}=s^3+(k_{e1}+6)s^2+(6k_{e1}+k_{e2}+6)s+6k_{e1}+6k_{e2}+k_{e3}+5\]</div></div></li>
+        <li><div><p>Desired: \((s+10)^2(s+15)=s^3+35s^2+400s+1500\).</p></div></li>
+        <li><div><p>Match the coefficients <b>top down</b> <span class="add">added</span>: \(k_{e1}=29\); then \(6(29)+k_{e2}+6=400\), so \(k_{e2}=220\); then \(6(29)+6(220)+k_{e3}+5=1500\), so \(k_{e3}=1\).</p>
+          <div class="m">\[\mathbf K_e=\begin{bmatrix}29\\220\\1\end{bmatrix}\]</div></div></li>
+      </ol>
+    </div></details>
+    <details class="ans"><summary>Show answer: Ackermann and transformation matrix (the tutorial says "solve using other methods"; computed in sympy, not official)</summary><div>
+      <p><b>Ackermann.</b> Here \([\mathbf C;\mathbf C\mathbf A;\mathbf C\mathbf A^2]=\mathbf I\), so its inverse's last column is [0 0 1]ᵀ, and K<sub>e</sub> is simply the <b>last column of φ(A)</b>:</p>
+      <div class="m">\[\phi(\mathbf A)=\mathbf A^3+35\mathbf A^2+400\mathbf A+1500\mathbf I=\begin{bmatrix}1495&394&29\\-145&1321&220\\-1100&-1465&1\end{bmatrix}\quad\Rightarrow\quad \mathbf K_e=\begin{bmatrix}29\\220\\1\end{bmatrix}\]</div>
+      <p><b>Transformation matrix.</b> \(|s\mathbf I-\mathbf A|=s^3+6s^2+6s+5\), so \(a=(6,6,5)\) and \(\alpha-a\) gives \([\alpha_3-a_3,\ \alpha_2-a_2,\ \alpha_1-a_1]^T=[1495,\ 394,\ 29]^T\).</p>
+      <div class="m">\[\mathbf W=\begin{bmatrix}a_2&a_1&1\\a_1&1&0\\1&0&0\end{bmatrix}=\begin{bmatrix}6&6&1\\6&1&0\\1&0&0\end{bmatrix},\quad \mathbf O^T=\mathbf I,\quad \mathbf Q=(\mathbf W\mathbf O^T)^{-1}=\begin{bmatrix}0&0&1\\0&1&-6\\1&-6&30\end{bmatrix}\]</div>
+      <div class="m">\[\mathbf K_e=\mathbf Q\begin{bmatrix}1495\\394\\29\end{bmatrix}=\begin{bmatrix}29\\394-174\\1495-2364+870\end{bmatrix}=\begin{bmatrix}29\\220\\1\end{bmatrix}\]</div>
+      <p>Check: \(\mathbf Q^{-1}\mathbf A\mathbf Q\) is OCF (last column −5, −6, −6) and \(\mathbf C\mathbf Q=[0\;0\;1]\). All three methods agree.</p>
+      <p>MATLAB for the response:</p>
+<pre class="code">A = [0 1 0; 0 0 1; -5 -6 -6];  B = [0; 0; 5];  C = [1 0 0];
+Ke = acker(A', C', [-10 -10 -15])'      % -> [29; 220; 1]
+Aaug = [A, zeros(3); Ke*C, A - Ke*C];   % states [x; x~]
+sys  = ss(Aaug, [B; B], eye(6), 0);
+t = 0:0.001:3;  u = ones(size(t));     % unit step input
+lsim(sys, u, t, [0.2 0.4 0.6 0 0 0]')  % x(0) = [0.2 0.4 0.6], x~(0) = 0</pre>
+    </div></details>
+  </div>
+
+  <div class="mem">
+    <h3>Can't rebuild: memorise</h3>
+    <ul>
+      <li>Observer: \(\dot{\tilde{\mathbf x}}=\mathbf A\tilde{\mathbf x}+\mathbf Bu+\mathbf K_e(y-\mathbf C\tilde{\mathbf x})=(\mathbf A-\mathbf K_e\mathbf C)\tilde{\mathbf x}+\mathbf Bu+\mathbf K_ey\). Inputs: y and u.</li>
+      <li>Error: e = x − x̃, \(\dot{\mathbf e}=(\mathbf A-\mathbf K_e\mathbf C)\mathbf e\). Arbitrary placement ⟺ completely observable.</li>
+      <li>Observer poles 2 to 5 times faster than the closed-loop system.</li>
+      <li>Transformation matrix: \(\mathbf K_e=\mathbf Q[\alpha_n-a_n\;\cdots\;\alpha_1-a_1]^T\), \(\mathbf Q=(\mathbf W\mathbf O^T)^{-1}\) (Q = I if the plant is in OCF).</li>
+      <li>Direct substitution: \(|s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|=\prod(s-\mu_i)\).</li>
+      <li>Ackermann: \(\mathbf K_e=\phi(\mathbf A)\,[\mathbf C;\mathbf C\mathbf A;\dots;\mathbf C\mathbf A^{n-1}]^{-1}[0\;\cdots\;0\;1]^T\).</li>
+    </ul>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L09 points next</span>
+    <ul>
+      <li><b>L10 reduced-order observers:</b> don't re-estimate what you already measure; estimate only the rest.</li>
+      <li><b>L11 observer-based controllers:</b> feed back u = −Kx̃. Since u cancels in the error equation, K (L07) and K<sub>e</sub> (L09) can be designed separately.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Checked in sympy on 2026-12-13 (18 checks, all pass): the example's O and |O|, a's and α's, that the plant is in OCF, K<sub>e</sub> = [94 15]ᵀ by all three methods, the direct-substitution polynomial, φ(A), the inverse of [C; CA], A − K<sub>e</sub>C and its eigenvalues, and duality (K<sub>e</sub> = acker(Aᵀ, Cᵀ)ᵀ). For T09: O = I, the direct-substitution matrix and polynomial, the desired polynomial, K<sub>e</sub> = [29 220 1]ᵀ by direct substitution, Ackermann and the transformation matrix, φ(A), W, Q, and that Q⁻¹AQ is OCF with CQ = [0 0 1].</p>
+  <p>Sources: lecture slides L09; Tutorial 9 official solution (direct-substitution answer). The T09 Ackermann and transformation-matrix answers are my working.</p>
+</footer>
+</div>
+
+<script>
+/* Observer widget. Plant (L09 example): A = [0 -6; 1 -5], B = [2; 2], C = [0 1].
+   Double observer pole at -μ: Ke = [μ²-6, 2μ-5]ᵀ.  x(0) = [0.1, 0.1], x~(0) = 0.  Noise: fixed pseudo-random ZOH sequence on y. */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const M=document.getElementById('om'),Nn=document.getElementById('on');
+  let U=0, KON=true;
+  const f=(v,d=2)=>{v=Math.abs(v)<5e-9?0:v;return (+v.toFixed(d)).toString().replace('-','−');};
+  function el(p,tag,a,t){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;}
+  // fixed noise sequence (mulberry32), uniform in [-1,1]*sqrt(3) → unit variance, held per 5 ms
+  const NOISE=(()=>{let a=20261213;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
+    const out=[];for(let i=0;i<2000;i++)out.push((2*r()-1)*Math.sqrt(3));return out;})();
+  function frame(svg,W,H,xr,yr,xt,yt,xl,yl){
+    svg.innerHTML='';
+    const X=v=>30+(v-xr[0])/(xr[1]-xr[0])*(W-38), Y=v=>10+(yr[1]-v)/(yr[1]-yr[0])*(H-32);
+    xt.forEach(v=>{el(svg,'line',{x1:X(v),x2:X(v),y1:Y(yr[0]),y2:Y(yr[1]),class:'grid'});el(svg,'text',{x:Math.max(30,Math.min(W-12,X(v))),y:H-8,'text-anchor':'middle'},xl(v));});
+    yt.forEach(v=>{el(svg,'line',{x1:X(xr[0]),x2:X(xr[1]),y1:Y(v),y2:Y(v),class:Math.abs(v)<1e-12?'axis':'grid'});el(svg,'text',{x:2,y:Y(v)+4},yl(v));});
+    return {X,Y};
+  }
+  const nice=m=>{const e=Math.pow(10,Math.floor(Math.log10(m)));const r=m/e;return (r<=1?1:r<=2?2:r<=5?5:10)*e;};
+  const ticks=(lo,hi,n)=>{const st=nice((hi-lo)/n),a=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)a.push(+v.toFixed(6));return a;};
+  function plot(svg,T,series){
+    let lo=Infinity,hi=-Infinity;series.forEach(s=>s.pts.forEach(q=>{lo=Math.min(lo,q[1]);hi=Math.max(hi,q[1]);}));
+    const pad=0.08*Math.max(hi-lo,0.02);lo-=pad;hi+=pad;if(lo>0)lo=Math.min(lo,0);if(hi<0)hi=Math.max(hi,0);
+    const fr=frame(svg,260,200,[0,T],[lo,hi],ticks(0,T,5),ticks(lo,hi,4),v=>f(v,1),v=>f(v,3));
+    series.forEach(s=>el(svg,'polyline',{points:s.pts.map(q=>`${fr.X(q[0]).toFixed(1)},${fr.Y(q[1]).toFixed(1)}`).join(' '),class:s.cls}));
+  }
+  function update(){
+    const mu=parseFloat(M.value),nz=parseFloat(Nn.value);
+    document.getElementById('omv').value=String(mu);document.getElementById('onv').value=nz.toFixed(3);
+    const k1=KON?mu*mu-6:0,k2=KON?2*mu-5:0;
+    document.getElementById('oK').textContent=`Ke = [${f(k1)}  ${f(k2)}]ᵀ`;
+    document.getElementById('op').innerHTML=KON?`observer −${f(mu,1)}, −${f(mu,1)} · plant −2, −3 · <b>${f(mu/2,1)}×</b> the slower plant pole`:'observer = plant poles −2, −3 (no correction)';
+    const T=3,dt=0.0005,N=Math.round(T/dt);
+    let x=[0.1,0.1],z=[0,0];const pts={x1:[],x2:[],z1:[],z2:[],e1:[],e2:[]};let late=0,cnt=0;
+    const fx=(x,z,n)=>{const y=x[1]+n;return [[-6*x[1]+2*U,x[0]-5*x[1]+2*U],[-6*z[1]+2*U+k1*(y-z[1]),z[0]-5*z[1]+2*U+k2*(y-z[1])]];};
+    for(let i=0;i<=N;i++){
+      const t=i*dt,n=nz*NOISE[Math.min(NOISE.length-1,Math.floor(t/0.005))];
+      if(i%10===0){pts.x1.push([t,x[0]]);pts.x2.push([t,x[1]]);pts.z1.push([t,z[0]]);pts.z2.push([t,z[1]]);pts.e1.push([t,x[0]-z[0]]);pts.e2.push([t,x[1]-z[1]]);}
+      if(t>=2){late=Math.max(late,Math.abs(x[0]-z[0]),Math.abs(x[1]-z[1]));cnt++;}
+      const a=fx(x,z,n),b=fx(x.map((v,j)=>v+dt/2*a[0][j]),z.map((v,j)=>v+dt/2*a[1][j]),n),
+            c=fx(x.map((v,j)=>v+dt/2*b[0][j]),z.map((v,j)=>v+dt/2*b[1][j]),n),d=fx(x.map((v,j)=>v+dt*c[0][j]),z.map((v,j)=>v+dt*c[1][j]),n);
+      x=x.map((v,j)=>v+dt/6*(a[0][j]+2*b[0][j]+2*c[0][j]+d[0][j]));z=z.map((v,j)=>v+dt/6*(a[1][j]+2*b[1][j]+2*c[1][j]+d[1][j]));
+    }
+    document.getElementById('oe').textContent=`largest |e| after t = 2 s: ${late<1e-4?late.toExponential(1).replace('-','−'):f(late,4)}`;
+    plot(document.getElementById('ox1'),T,[{pts:pts.x1,cls:'resp'},{pts:pts.z1,cls:'est'}]);
+    plot(document.getElementById('ox2'),T,[{pts:pts.x2,cls:'resp'},{pts:pts.z2,cls:'est'}]);
+    plot(document.getElementById('oer'),T,[{pts:pts.e1,cls:'e1'},{pts:pts.e2,cls:'e2'}]);
+    document.getElementById('u0').setAttribute('aria-pressed',String(U===0));document.getElementById('u1').setAttribute('aria-pressed',String(U===1));
+    document.getElementById('kon').setAttribute('aria-pressed',String(KON));document.getElementById('koff').setAttribute('aria-pressed',String(!KON));
+    document.querySelectorAll('#obw .presets button').forEach(b=>{const v=b.dataset.v.split(',').map(Number);b.setAttribute('aria-pressed',String(v[0]===mu&&Math.abs(v[1]-nz)<1e-9&&(v[2]===1)===KON));});
+  }
+  [M,Nn].forEach(e=>e.addEventListener('input',update));
+  document.getElementById('u0').addEventListener('click',()=>{U=0;update();});
+  document.getElementById('u1').addEventListener('click',()=>{U=1;update();});
+  document.getElementById('kon').addEventListener('click',()=>{KON=true;update();});
+  document.getElementById('koff').addEventListener('click',()=>{KON=false;update();});
+  document.querySelectorAll('#obw .presets button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v.split(',');M.value=v[0];Nn.value=v[1];KON=v[2]==='1';update();}));
+  update();
+})();
+</script>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>
