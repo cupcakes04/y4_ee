@@ -1,0 +1,15 @@
+quantity,supplied_cw2_main,changed_cw2_explore_C4
+lambda_1,75.38,75.38
+lambda_2,40.44,40.44
+lambda_3,30.82,30.82
+lambda_10,-7.997e-16,-7.997e-16
+k_T,5,5
+score N1 on u_1,24.13,24.13
+score N1 on u_2,-3.532,-3.532
+score N1 on u_3,0.007761,0.007761
+residual H1 (k=5),0.8849,0.849
+residual S2 (k=5),0.9287,0.8773
+nearest to H1 (1..k_T),E3,N1
+nearest to S2 (1..k_T),E2,N6
+nearest to H1 (4..9),N1,N6
+nearest to S2 (4..9),N1,N6

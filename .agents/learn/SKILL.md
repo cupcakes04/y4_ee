@@ -84,6 +84,20 @@ Add new exercises at the bottom. Never edit the student's **Me:** text. Distil a
 
 > Note: exercise is for the ai to invoke when deemed appropriate, not all modules need this.
 
+### Coursework mode (`chapters/cwN/`; from EEEE3116 CW2, 2026-12-13)
+
+When the student says a coursework is "just to finish" (not a topic of interest), the roles above flip. The AI does the run and drafts the answers, and the student learns passively from a guide.
+
+- **Deliverables:**
+  - the submission folder
+  - a `guide.md`: what is needed → what each question asks → how to answer it → their answer, using their numbers
+  - an `analysis_draft.md` to copy out
+- **Draft style:** point form, crude intuition, written like the student writes. Their meeting records (`EEEE4077…/deliverables/meetings`) are the reference: arrows, "(basically …)" in brackets, short phrases.
+- **Mark target about 70 %, effort balanced against it:**
+  - read the rubric and keep the cheap, high-value parts (own numbers in every point, short required proofs)
+  - tag high-effort or low-return points **(optional)** rather than dropping them silently
+- **Must-meet rules** (handwriting, unchanged supplied files, AI declaration): check and flag them; the student decides.
+
 **Stay within what's been lectured.** Check "lectured so far" in the module file. Material beyond it is marked
 ⏭ and isn't set as an exercise.
 

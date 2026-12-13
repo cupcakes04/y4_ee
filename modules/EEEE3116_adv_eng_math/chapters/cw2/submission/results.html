@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>EEEE3116 CW2 Results</title>
+<style>
+@page { size: A4 portrait; margin: 10mm; }
+* { box-sizing: border-box; }
+body { font-family: Calibri, Arial, sans-serif; font-size: 8.4pt; margin: 0; color: #000; background: #fff; }
+h1 { font-size: 12pt; margin: 0 0 1mm; }
+.sub { font-size: 8.6pt; margin-bottom: 2mm; }
+.row { display: flex; gap: 4mm; margin-bottom: 2mm; align-items: flex-start; }
+.cap { font-weight: bold; margin: 0 0 0.8mm; font-size: 8.4pt; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.6pt solid #555; padding: 0.4mm 1.2mm; text-align: right; white-space: nowrap; }
+th { background: #e8e8e8; text-align: center; }
+td.l { text-align: left; }
+tr.kt td { background: #ffe08a; font-weight: bold; }
+tr.chg td { background: #fde2e2; }
+.note { font-size: 7.6pt; margin-top: 0.6mm; }
+img { width: 100%; display: block; }
+.fig1 { height: 34mm; object-fit: cover; object-position: center; }
+.fig2 { width: 82%; margin: 0 auto; }
+.decl { border-top: 0.8pt solid #000; padding-top: 1.2mm; margin-top: 1.5mm; font-size: 8.4pt; }
+</style></head><body>
+
+<h1>EEEE3116 Coursework 2 – Personal Eigenfaces: Results Page</h1>
+<div class="sub">Student ID 20617556 &nbsp;|&nbsp; variance target T = 90 % &nbsp;|&nbsp; <b>k<sub>T</sub> = 5</b> &nbsp;|&nbsp; code experiment C = 4 (held-out photos not centred) &nbsp;|&nbsp; training set N1–N6, E1–E4 (n = 10), 16384 pixels</div>
+
+<div class="row">
+ <div style="flex: 1.15">
+  <div class="cap">Table 1 – Eigenvalues of L = XᵀX/(n−1) and check from svd(X) (k<sub>T</sub> highlighted)</div>
+  <table>
+   <tr><th>i</th><th>λ<sub>i</sub></th><th>% variance</th><th>cumulative %</th><th>σ<sub>i</sub>²/(n−1)</th></tr>
+   <tr><td>1</td><td>75.3828</td><td>41.068</td><td>41.068</td><td>75.3828</td></tr>
+   <tr><td>2</td><td>40.4423</td><td>22.033</td><td>63.101</td><td>40.4423</td></tr>
+   <tr><td>3</td><td>30.8161</td><td>16.788</td><td>79.889</td><td>30.8161</td></tr>
+   <tr><td>4</td><td>18.4857</td><td>10.071</td><td>89.960</td><td>18.4857</td></tr>
+   <tr class="kt"><td>5 ← k<sub>T</sub></td><td>6.54646</td><td>3.566</td><td>93.526</td><td>6.54646</td></tr>
+   <tr><td>6</td><td>5.84645</td><td>3.185</td><td>96.711</td><td>5.84645</td></tr>
+   <tr><td>7</td><td>2.97102</td><td>1.619</td><td>98.330</td><td>2.97102</td></tr>
+   <tr><td>8</td><td>2.07002</td><td>1.128</td><td>99.458</td><td>2.07002</td></tr>
+   <tr><td>9</td><td>0.995832</td><td>0.543</td><td>100.000</td><td>0.995832</td></tr>
+   <tr><td>10</td><td>−7.997×10⁻¹⁶</td><td>−4.4×10⁻¹⁶</td><td>100.000</td><td>3.946×10⁻²⁹</td></tr>
+  </table>
+  <div class="note">k<sub>T</sub> = 5 is the smallest k with cumulative variance ≥ 90 % (89.96 % at k = 4, 93.53 % at k = 5).</div>
+ </div>
+ <div style="flex: 1">
+  <div class="cap">Table 3 – Nearest training photo (Step 8)</div>
+  <table>
+   <tr><th>held-out</th><th>eigenfaces 1–k<sub>T</sub> (1–5)</th><th>eigenfaces 4–9</th></tr>
+   <tr><td class="l">H1 (new lighting)</td><td>E3</td><td>N1</td></tr>
+   <tr><td class="l">S2 (second smile)</td><td>E2</td><td>N1</td></tr>
+  </table>
+  <div class="cap" style="margin-top:2mm">Table 4 – Code experiment C = 4</div>
+  <table>
+   <tr><th>quantity</th><th>supplied cw2_main</th><th>changed cw2_explore (C = 4)</th></tr>
+   <tr><td class="l">λ₁</td><td>75.38</td><td>75.38</td></tr>
+   <tr><td class="l">λ₂</td><td>40.44</td><td>40.44</td></tr>
+   <tr><td class="l">λ₃</td><td>30.82</td><td>30.82</td></tr>
+   <tr><td class="l">λ₁₀</td><td>−7.997e−16</td><td>−7.997e−16</td></tr>
+   <tr><td class="l">k<sub>T</sub></td><td>5</td><td>5</td></tr>
+   <tr><td class="l">score N1 on u₁</td><td>24.13</td><td>24.13</td></tr>
+   <tr><td class="l">score N1 on u₂</td><td>−3.532</td><td>−3.532</td></tr>
+   <tr><td class="l">score N1 on u₃</td><td>0.007761</td><td>0.007761</td></tr>
+   <tr class="chg"><td class="l">residual H1 (k = 5)</td><td>0.8849</td><td>0.849</td></tr>
+   <tr class="chg"><td class="l">residual S2 (k = 5)</td><td>0.9287</td><td>0.8773</td></tr>
+   <tr class="chg"><td class="l">nearest to H1 (1..k<sub>T</sub>)</td><td>E3</td><td>N1</td></tr>
+   <tr class="chg"><td class="l">nearest to S2 (1..k<sub>T</sub>)</td><td>E2</td><td>N6</td></tr>
+   <tr class="chg"><td class="l">nearest to H1 (4..9)</td><td>N1</td><td>N6</td></tr>
+   <tr class="chg"><td class="l">nearest to S2 (4..9)</td><td>N1</td><td>N6</td></tr>
+  </table>
+  <div class="note">Shaded rows differ between the supplied and the changed code.</div>
+ </div>
+</div>
+
+<div class="cap">Table 2 – Scores z = U<sub>k</sub>ᵀ(x − m) of the training photos on eigenfaces 1–6</div>
+<table style="margin-bottom:2mm">
+ <tr><th>eigenface</th><th>N1</th><th>N2</th><th>N3</th><th>N4</th><th>N5</th><th>N6</th><th>E1</th><th>E2</th><th>E3</th><th>E4</th></tr>
+ <tr><td>u₁</td><td>24.133</td><td>−6.233</td><td>1.476</td><td>−2.736</td><td>−2.657</td><td>−1.935</td><td>−2.884</td><td>−2.906</td><td>−2.688</td><td>−3.570</td></tr>
+ <tr><td>u₂</td><td>−3.532</td><td>−8.633</td><td>14.812</td><td>−6.853</td><td>1.944</td><td>2.057</td><td>−0.243</td><td>−0.607</td><td>1.432</td><td>−0.377</td></tr>
+ <tr><td>u₃</td><td>0.008</td><td>10.666</td><td>8.302</td><td>2.923</td><td>−1.675</td><td>−3.842</td><td>−3.794</td><td>−4.039</td><td>−3.461</td><td>−5.087</td></tr>
+ <tr><td>u₄</td><td>−0.942</td><td>−6.084</td><td>1.448</td><td>10.451</td><td>1.286</td><td>−3.698</td><td>−0.229</td><td>−0.495</td><td>−0.870</td><td>−0.867</td></tr>
+ <tr><td>u₅</td><td>−0.328</td><td>−0.541</td><td>0.405</td><td>1.873</td><td>−4.830</td><td>5.264</td><td>0.405</td><td>0.177</td><td>−0.630</td><td>−1.795</td></tr>
+ <tr><td>u₆</td><td>0.026</td><td>0.089</td><td>1.050</td><td>−0.587</td><td>−3.901</td><td>−3.550</td><td>2.296</td><td>4.177</td><td>−0.322</td><td>0.721</td></tr>
+</table>
+
+<div class="cap">Figure 1 – Mean face m and eigenfaces u₁–u₆ (fig1_cw2.png)</div>
+<img src="_page/fig1_cw2.png" alt="Mean face and eigenfaces 1 to 6">
+
+<div class="cap" style="margin-top:2mm">Figure 2 – Relative residual ‖y − U<sub>k</sub>U<sub>k</sub>ᵀy‖/‖y‖ of H1 and S2 against k (left); S2 and its reconstruction from k<sub>T</sub> = 5 eigenfaces (right) (fig2_cw2.png)</div>
+<img class="fig2" src="_page/fig2_cw2.png" alt="Residual curves and S2 reconstruction">
+
+<div class="decl"><b>AI declaration:</b> Claude (Anthropic) was used to explain the supplied code and the PCA mathematics, to make the C = 4 change in cw2_explore.m, and to lay out this results page. All results come from running the supplied cw2_main.m and cw2_figures.m (unchanged) and my cw2_explore.m on my own photos. The analysis is handwritten by me.</div>
+</body></html>
