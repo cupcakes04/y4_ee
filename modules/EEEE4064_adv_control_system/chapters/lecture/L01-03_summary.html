@@ -1,10 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>State-Space L01–L03</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
-/* Layout: one narrow reading column; per lecture = core picture → key lines → procedure → memorise box.
-   Colour encodes matrix role (A dynamics, B input, C output, D feedthrough) everywhere on the page. */
+/* One reading column. Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
 :root{
   --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
   --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
@@ -19,23 +24,25 @@
 :root[data-theme="dark"]{
   --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
   --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
-
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
-.wrap{max-width:860px;margin:0 auto;padding-block:28px 64px;
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   display:flex;flex-direction:column;gap:40px}
-h1,h2,h3{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
 h1{font-size:2rem;font-weight:600}
 h2{font-size:1.45rem;font-weight:600}
-h3{font-size:1rem;font-weight:600;letter-spacing:.02em}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
 p{margin:0}
-.lede{color:var(--muted);max-width:65ch}
+.lede{color:var(--muted);max-width:68ch}
 .eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
 .add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
   padding:1px 6px;border-radius:3px;white-space:nowrap}
 header{display:flex;flex-direction:column;gap:10px}
-
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
 /* role legend */
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -43,116 +50,218 @@ header{display:flex;flex-direction:column;gap:10px}
 .tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
 .bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
 mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
-
+mjx-container[display="true"]{margin:.4em 0 !important}
 /* big idea */
 .idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
 .idea .eq{font-size:1.15rem;overflow-x:auto}
-
 /* links strip */
-.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
-.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule);position:relative}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
 .strip > div:last-child{border-right:0}
 .strip .q{font-weight:600}
 .strip .a{font-size:.88rem;color:var(--muted)}
-.fwd{display:flex;flex-direction:column;gap:6px;font-size:.9rem}
-.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px}
 @media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
-
 /* lecture sections */
-section.lec{display:flex;flex-direction:column;gap:16px;padding-top:28px;border-top:2px solid var(--ink)}
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
 .lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
 .lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
 figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
 figure .scroll{overflow-x:auto}
-figure svg{display:block;width:100%;min-width:520px;height:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
 figcaption{font-size:.85rem;color:var(--muted)}
-svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
-svg .lbl{fill:var(--muted);font-size:12px}
-svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
-svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
-svg .sA{stroke:var(--A)} svg .sB{stroke:var(--B)} svg .sC{stroke:var(--C)} svg .sD{stroke:var(--D)}
-svg .fA{fill:var(--A)} svg .fB{fill:var(--B)} svg .fC{fill:var(--C)} svg .fD{fill:var(--D)}
-svg .dot{fill:var(--ink)}
-svg .arrowhead{fill:var(--ink)}
-
-.lines{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:6px;max-width:68ch}
-.lines li::marker{color:var(--muted)}
-
-/* procedure flow */
-.flow{display:flex;flex-direction:column;gap:0}
-.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
-.step .k{font-family:var(--mono);font-size:.75rem;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 6px;margin-top:3px}
-.step .body{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-x:auto;padding-bottom:4px}
-.branch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 0}
-.branch > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;overflow-x:auto;background:var(--panel)}
-.branch .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
-@media (max-width:640px){.branch{grid-template-columns:1fr}}
-
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
 /* canonical forms grid */
 .forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.form .name{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.form .name b{font-family:var(--cond);font-size:1.05rem}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
 .form .use{font-size:.85rem;color:var(--muted)}
-.form .m{overflow-x:auto;font-size:.95rem}
 @media (max-width:640px){.forms{grid-template-columns:1fr}}
-
 /* memorise box */
 .mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
 .mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
 .mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
 .mem li{overflow-x:auto}
-
 /* watch-outs */
-.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
 .watch b{font-family:var(--cond)}
-
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
 footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
 code{font-family:var(--mono);font-size:.85em}
 </style>
-
+</head>
+<body>
 <div class="wrap">
 
 <header>
-  <span class="eyebrow">EEEE4064 Advanced Control · recall map · draft 1</span>
-  <h1>State-Space L01–L03</h1>
-  <p class="lede">For revising material you've already been through. Each lecture has one picture to rebuild it from, the procedure as steps, and a dashed box for the few things that can't be rebuilt. References like <span class="ref">L02·s14</span> are slide numbers. <span class="add">added</span> marks framing that isn't on the slides (checked in sympy, not lectured).</p>
+  <span class="eyebrow">EEEE4064 Advanced Control · L01–L03 · read without the slides</span>
+  <h1>State space, L01–L03</h1>
+  <p class="lede">Everything from the three lectures is on this page, so you don't need the slides open. That includes the definitions, every worked example step by step, and the exercises with hidden answers. The admin slides from L01 (module info, textbooks) are left out. Working tagged <span class="skip">derivation · skippable</span> shows where a formula comes from; you can skip it and just use the formula. Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy.</p>
   <div class="legend" aria-label="Colour key">
     <span><i class="sw bgA"></i><b class="tA">A</b>&nbsp;dynamics (holds the poles)</span>
     <span><i class="sw bgB"></i><b class="tB">B</b>&nbsp;where u enters</span>
     <span><i class="sw bgC"></i><b class="tC">C</b>&nbsp;how y is read off</span>
     <span><i class="sw bgD"></i><b class="tD">D</b>&nbsp;u straight to y</span>
   </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#l01">L01 Why state space</a>
+    <a href="#l02">L02 ODE → state space</a>
+    <a href="#l03">L03 Canonical forms and back to G(s)</a>
+  </nav>
 </header>
 
 <div class="idea">
   <span class="eyebrow">The one idea behind all three lectures <span class="add">added</span></span>
+  <p>A transfer function and a state-space model describe the same system. You can always get back to the transfer function with:</p>
   <div class="eq">\[ G(s)=\frac{Y(s)}{U(s)}=\class{mC}{\mathbf C}\,(s\mathbf I-\class{mA}{\mathbf A})^{-1}\class{mB}{\mathbf B}+\class{mD}{D} \]</div>
-  <p>The <b class="tA">denominator</b> always lives in <b class="tA">A</b>; the companion and diagonal forms put the \(a_i\) or the poles there directly. The <b>numerator</b> gets split between <b class="tB">B</b> and <b class="tC">C</b>, and \(b_0\) (only nonzero when the numerator and denominator have equal degree) goes to <b class="tD">D</b>. Every form in L02 and L03 is one way of making that split. The formula is <span class="ref">L03·s16</span>; the "only B and D change" observation is <span class="ref">L02·s21</span>.</p>
+  <p>The <b class="tA">denominator</b> (the poles) always lives in <b class="tA">A</b>. The <b>numerator</b> gets shared out between <b class="tB">B</b> and <b class="tC">C</b>. The leading numerator coefficient \(b_0\) goes into <b class="tD">D</b>; it is nonzero only when the numerator has the same degree as the denominator. Every form in L02 and L03 is a different way of sharing out the numerator. Think of the same recipe written on different cards: the ingredients (poles) stay the same, only where you write them changes.</p>
 </div>
 
-<div class="fwd">
-  <div class="strip" aria-label="How L01 to L03 connect">
-    <div><span class="ref">L01</span><span class="q">What and why</span><span class="a">Replace one nth-order ODE / TF with n first-order equations in matrix form. Handles MIMO; you work in the time domain.</span></div>
-    <div><span class="ref">L02</span><span class="q">ODE → state space</span><span class="a">Pick the states (y, ẏ, …), read off A, B, C, D. If u has derivatives, use the β trick.</span></div>
-    <div><span class="ref">L03</span><span class="q">TF ⇄ state space</span><span class="a">One TF gives many realisations (CCF, OCF, DCF, JCF). The way back is C(sI−A)⁻¹B+D.</span></div>
-  </div>
-  <span class="eyebrow" style="margin-top:6px">Where L03 points next (lectured, not summarised here)</span>
-  <ul>
-    <li><b>L04 analysis</b>: diagonal/Jordan forms "show the system eigenvalues" <span class="ref">L03·s10</span>. A change of states x = Tz keeps the eigenvalues and G(s) <span class="add">added</span></li>
-    <li><b>L05 controllability</b> and <b>L07–08 pole placement</b>: CCF "represents the controllable system" and is "important in … pole placement" <span class="ref">L03·s5</span></li>
-    <li><b>L06 observability</b>: OCF "represents an observable system" <span class="ref">L03·s7</span>. OCF is CCF transposed, which is the seed of duality <span class="add">added</span></li>
-  </ul>
+<div class="strip" aria-label="How L01 to L03 connect">
+  <div><span class="ref">L01</span><span class="q">What and why</span><span class="a">Replace one nth-order ODE or TF with n first-order equations in matrix form. Works for MIMO; done in the time domain.</span></div>
+  <div><span class="ref">L02</span><span class="q">ODE → state space</span><span class="a">Choose the states (y, ẏ, …), then read off A, B, C, D. If u has derivatives, use the β trick.</span></div>
+  <div><span class="ref">L03</span><span class="q">TF ⇄ state space</span><span class="a">One TF gives several forms (CCF, OCF, DCF, JCF). The way back is C(sI−A)⁻¹B+D.</span></div>
 </div>
 
-<!-- ============ L01 ============ -->
+<!-- ======================================================= L01 -->
 <section class="lec" id="l01">
-  <div class="lec-head"><span class="num">L01</span><h2>Introduction: the state-space picture</h2></div>
+  <div class="lec-head"><span class="num">L01</span><h2>Introduction: why state space</h2></div>
+
+  <div class="part">
+    <p><b>In one sentence:</b> classical control describes a system by one input-to-output equation, the transfer function (TF). Modern control instead tracks a few internal quantities, the <i>states</i>, each with its own first-order equation, and stacks them into matrices.</p>
+    <p>Analogy: a TF is like knowing only how far a car travels for a given push on the pedal. A state-space model also tracks the car's speed and position at every instant. That fuller inside view is what later lectures use for feedback design.</p>
+  </div>
+
+  <div class="part">
+    <h3>Classical vs modern control</h3>
+    <div class="tablewrap">
+    <table class="cmp">
+      <tr><th></th><th>Classical</th><th>Modern (state space)</th></tr>
+      <tr><td>Model</td><td>Transfer function, via the Laplace transform</td><td>n first-order ODEs written as matrices</td></tr>
+      <tr><td>Domain</td><td>s-domain, s-plane</td><td>Time domain, matrix operations</td></tr>
+      <tr><td>Systems</td><td>Linear time-invariant (LTI), single-input single-output (SISO)</td><td>Multi-input multi-output (MIMO) handled directly</td></tr>
+      <tr><td>Design tools</td><td>Root locus, Bode plot</td><td>Pole placement (L07–08), observers (L09–11)</td></tr>
+      <tr><td>Who solves it</td><td>Easier for humans</td><td>Easier for computers; simple to program</td></tr>
+    </table>
+    </div>
+    <p>Both workflows follow the same steps: model the system, analyse its response, set performance targets, design a compensator and verify the closed loop. Modern control adds one step after modelling: <b>convert to state space</b>. The slides also call state space "the third design technique, after root locus and frequency response". Nonlinear systems are first <b>linearised</b>, which gives a vector-matrix set of n first-order equations.</p>
+  </div>
+
+  <div class="part">
+    <h3>Two definitions</h3>
+    <ul>
+      <li><b>State variables:</b> the <i>smallest</i> set of variables that fully determines the state of the system. If you know them now, and you know the input from now on, you can predict everything that follows.</li>
+      <li><b>State-space representation:</b> a model built from input, output and state variables, linked by first-order differential equations (continuous time) or difference equations (discrete time, L12).</li>
+    </ul>
+  </div>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 640 210" role="img" aria-label="A MIMO system block with m inputs u1 to um on the left, p outputs y1 to yp on the right and n state variables x1 to xn inside it, drawn along the bottom.">
+      <defs><marker id="arM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <text x="40" y="104" class="lbl">Inputs</text>
+      <text x="112" y="54">u₁</text><path class="wire sB" style="stroke:var(--B)" d="M136 50H236" marker-end="url(#arM)"/>
+      <text x="112" y="84">u₂</text><path class="wire sB" style="stroke:var(--B)" d="M136 80H236" marker-end="url(#arM)"/>
+      <text x="118" y="112">⋮</text>
+      <text x="112" y="144">uₘ</text><path class="wire sB" style="stroke:var(--B)" d="M136 140H236" marker-end="url(#arM)"/>
+      <rect class="box" x="238" y="30" width="164" height="130" rx="6"/>
+      <text x="294" y="90" font-weight="600">MIMO</text>
+      <text x="282" y="108" class="lbl">system</text>
+      <path class="wire sC" style="stroke:var(--C)" d="M402 50H500" marker-end="url(#arM)"/><text x="508" y="54">y₁</text>
+      <path class="wire sC" style="stroke:var(--C)" d="M402 80H500" marker-end="url(#arM)"/><text x="508" y="84">y₂</text>
+      <text x="512" y="112">⋮</text>
+      <path class="wire sC" style="stroke:var(--C)" d="M402 140H500" marker-end="url(#arM)"/><text x="508" y="144">yₚ</text>
+      <text x="548" y="104" class="lbl">Outputs</text>
+      <path class="wire" d="M262 160V180"/><text x="254" y="196">x₁</text>
+      <path class="wire" d="M292 160V180"/><text x="284" y="196">x₂</text>
+      <text x="314" y="190">…</text>
+      <path class="wire" d="M372 160V180"/><text x="364" y="196">xₙ</text>
+      <text x="404" y="196" class="lbl">state variables</text>
+    </svg>
+    </div>
+    <figcaption>The general picture: m inputs, p outputs and n states. The states are internal and need not be measurable.</figcaption>
+  </figure>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L01 teaser</span><h4>The same system, written both ways</h4></div>
+    <div class="two">
+      <div><span class="when">Classical</span><div class="m">\[G(s)=\frac{1}{s^3+2s^2+5s+8}\]</div></div>
+      <div><span class="when">Modern</span><div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}-2&-5&-8\\1&0&0\\0&1&0\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}1\\0\\0\end{bmatrix}}u,\quad y=\class{mC}{\begin{bmatrix}0&0&1\end{bmatrix}}\mathbf x\]</div></div>
+    </div>
+    <p>The denominator coefficients 2, 5, 8 show up in A's top row with minus signs. These states are numbered from the highest derivative down (\(x_1=\ddot y,\ x_3=y\)). L02 explains how to read this off. Example 3 there uses the same ordering.</p>
+  </div>
+</section>
+
+<!-- ======================================================= L02 -->
+<section class="lec" id="l02">
+  <div class="lec-head"><span class="num">L02</span><h2>State-space representation: ODE → A, B, C, D</h2></div>
+
+  <div class="part">
+    <p><b>In one sentence:</b> take one nth-order ODE, call y and its derivatives the states, and split it into n first-order equations. Then copy the coefficients into matrices.</p>
+    <p>Analogy: a ladder. Each rung is a state, and each state's derivative is simply the next rung up (\(\dot x_1=x_2\)). Only the top rung needs the real physics, which is the ODE solved for its highest derivative.</p>
+  </div>
+
+  <div class="part">
+    <h3>The general form, with every symbol named</h3>
+    <div class="m">\[\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\class{mB}{\mathbf B}\mathbf u\quad\text{(state equation)}\qquad \mathbf y=\class{mC}{\mathbf C}\mathbf x+\class{mD}{\mathbf D}\mathbf u\quad\text{(output equation)}\]</div>
+    <div class="tablewrap">
+    <table class="cmp">
+      <tr><th>Symbol</th><th>Name</th><th>Size (n states, m inputs, p outputs) <span class="add">added</span></th></tr>
+      <tr><td>\(\mathbf x\)</td><td>state vector (\(\dot{\mathbf x}\) is its time derivative)</td><td>n×1</td></tr>
+      <tr><td>\(\mathbf u\)</td><td>input or control vector</td><td>m×1</td></tr>
+      <tr><td>\(\mathbf y\)</td><td>output vector</td><td>p×1</td></tr>
+      <tr><td class="tA">\(\mathbf A\)</td><td>system matrix</td><td>n×n</td></tr>
+      <tr><td class="tB">\(\mathbf B\)</td><td>input matrix</td><td>n×m</td></tr>
+      <tr><td class="tC">\(\mathbf C\)</td><td>output matrix</td><td>p×n</td></tr>
+      <tr><td class="tD">\(\mathbf D\)</td><td>feedforward matrix</td><td>p×m</td></tr>
+    </table>
+    </div>
+    <p>Bold letters are vectors or matrices. The "(t)" is usually left off, since everything is in the time domain.</p>
+  </div>
+
   <figure>
     <div class="scroll">
     <svg viewBox="0 0 640 210" role="img" aria-label="Vector block diagram: u through B into a summing junction, integrated to give x, x through C into a summing junction to give y; A feeds x back to the first sum; D feeds u forward to the second sum.">
       <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
-      <!-- main path -->
       <text x="8" y="104">u</text>
       <path class="wire" d="M22 100H78" marker-end="url(#ar)"/>
       <circle class="dot" cx="44" cy="100" r="3"/>
@@ -170,166 +279,418 @@ code{font-family:var(--mono);font-size:.85em}
       <circle class="box" cx="484" cy="100" r="13"/><text x="478" y="105">+</text>
       <path class="wire" d="M497 100H570" marker-end="url(#ar)"/>
       <text x="578" y="104">y</text>
-      <!-- A feedback -->
       <path class="wire" d="M330 100V168H284"/>
       <rect class="box sA" x="236" y="150" width="46" height="36" rx="3"/><text x="252" y="173" class="fA" font-weight="600">A</text>
       <path class="wire" d="M236 168H176V115" marker-end="url(#ar)"/>
-      <!-- D feedforward -->
       <path class="wire" d="M44 100V34H380"/>
       <rect class="box sD" x="382" y="16" width="46" height="36" rx="3"/><text x="398" y="39" class="fD" font-weight="600">D</text>
       <path class="wire" d="M428 34H484V85" marker-end="url(#ar)"/>
-      <text x="520" y="196" class="lbl">integrator output = state</text>
+      <text x="440" y="196" class="lbl">integrator output = state</text>
     </svg>
     </div>
-    <figcaption>The vector block diagram from <span class="ref">L02·s6</span>. Everything left of ∫ is the state equation and everything right of it is the output equation. Each state is the output of an integrator.</figcaption>
+    <figcaption>The vector block diagram, drawn the same way as in the lecture. Everything left of ∫ is the state equation and everything right of it is the output equation. Each state is the output of an integrator, which is the rule for reading any block diagram into state space.</figcaption>
   </figure>
-  <ul class="lines">
-    <li><b>State variables</b> are the smallest set of variables that fix the state of the system <span class="ref">L01·s10</span>. They don't have to be measurable <span class="ref">L02·s7</span>.</li>
-    <li>An nth-order system gives n first-order equations, so A is n×n <span class="ref">L02·s7</span>.</li>
-    <li>Classical = TF, s-domain, SISO, root locus/Bode. Modern = state space, time domain, matrices, MIMO, pole placement, easy to program <span class="ref">L01·s5–9</span>.</li>
-  </ul>
-  <div class="mem">
-    <h3>Can't rebuild: memorise</h3>
-    <ul>
-      <li>\(\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\class{mB}{\mathbf B}\mathbf u,\quad \mathbf y=\class{mC}{\mathbf C}\mathbf x+\class{mD}{\mathbf D}\mathbf u\)<br>A system, B input, C output, D feedforward matrix <span class="ref">L02·s6</span></li>
-    </ul>
+
+  <div class="part">
+    <h3>Four notes from the lecture</h3>
+    <ol>
+      <li>State variables don't have to be physically measurable or observable quantities.</li>
+      <li>In practice, choose easily measured quantities as states where possible. Optimal control laws feed back <i>all</i> the states, each with its own weighting.</li>
+      <li>The "(t)" can be dropped; it's understood that everything is in the time domain.</li>
+      <li>The state equation has <b>n first-order ODEs, where n is the system order</b>. So A is n×n.</li>
+    </ol>
   </div>
-</section>
 
-<!-- ============ L02 ============ -->
-<section class="lec" id="l02">
-  <div class="lec-head"><span class="num">L02</span><h2>State-space representation: ODE → A, B, C, D</h2></div>
-  <figure>
-    <div class="scroll">
-    <svg viewBox="0 0 640 236" role="img" aria-label="Chain of three integrators for a third-order system: the input enters a sum giving the third derivative of y, integrated three times to give y double-dot, y dot and y. These are states x3, x2, x1. Each is fed back with gain minus a1, minus a2, minus a3 into the sum.">
-      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
-      <text x="6" y="64">u</text>
-      <path class="wire sB" d="M20 60H74" marker-end="url(#ar2)" style="stroke:var(--B)"/>
-      <text x="30" y="48" class="lbl fB">enters top</text>
-      <circle class="box" cx="88" cy="60" r="13"/><text x="82" y="65">Σ</text>
-      <path class="wire" d="M101 60H146" marker-end="url(#ar2)"/>
-      <text x="112" y="50" class="lbl">y⃛</text>
-      <rect class="box" x="148" y="44" width="40" height="32" rx="3"/><text x="162" y="65">∫</text>
-      <path class="wire" d="M188 60H286" marker-end="url(#ar2)"/>
-      <circle class="dot" cx="236" cy="60" r="3"/><text x="226" y="48">ÿ</text><text x="222" y="32" class="lbl">x₃</text>
-      <rect class="box" x="288" y="44" width="40" height="32" rx="3"/><text x="302" y="65">∫</text>
-      <path class="wire" d="M328 60H426" marker-end="url(#ar2)"/>
-      <circle class="dot" cx="376" cy="60" r="3"/><text x="368" y="48">ẏ</text><text x="364" y="32" class="lbl">x₂</text>
-      <rect class="box" x="428" y="44" width="40" height="32" rx="3"/><text x="442" y="65">∫</text>
-      <path class="wire" d="M468 60H600" marker-end="url(#ar2)" style="stroke:var(--C)"/>
-      <circle class="dot" cx="516" cy="60" r="3"/><text x="510" y="48">y</text><text x="506" y="32" class="lbl">x₁</text>
-      <text x="606" y="64" class="fC">y</text>
-      <text x="540" y="84" class="lbl fC">C=[1 0 0]</text>
-      <!-- feedback -->
-      <path class="wire" d="M236 60V122H190"/>
-      <rect class="box sA" x="146" y="108" width="44" height="28" rx="3"/><text x="154" y="127" class="fA">−a₁</text>
-      <path class="wire" d="M376 60V164H190"/>
-      <rect class="box sA" x="146" y="150" width="44" height="28" rx="3"/><text x="154" y="169" class="fA">−a₂</text>
-      <path class="wire" d="M516 60V206H190"/>
-      <rect class="box sA" x="146" y="192" width="44" height="28" rx="3"/><text x="154" y="211" class="fA">−a₃</text>
-      <path class="wire" d="M146 122H88"/><path class="wire" d="M146 164H88"/><path class="wire" d="M146 206H88V75" marker-end="url(#ar2)"/>
-    </svg>
-    </div>
-    <figcaption>Phase-variable (Case 1) form, drawn for n = 3 and read straight off the ODE. Solve for the top derivative; integrate down to y. The integrator outputs are the states. Each ẋᵢ = xᵢ₊₁ link gives one "1" on A's superdiagonal, and the <span class="tA">−aᵢ</span> feedbacks give A's bottom row. Same structure as the diagrams on <span class="ref">L02·s9, s11</span>.</figcaption>
-  </figure>
+  <!-- Example 1 -->
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L02 Example 1</span><h4>A general second-order ODE</h4></div>
+    <p class="q">Find the state-space form of \(\ddot y+a_1\dot y+a_2y=u\), where \(a_1, a_2\) are constants, u is the input and y is the output.</p>
+    <ol class="steps">
+      <li><div><p>Choose the states: \(x_1=y,\ x_2=\dot y\).</p></div></li>
+      <li><div><p>Differentiate each one. The first is free because it's the next rung up. The second comes from solving the ODE for \(\ddot y\):</p>
+        <div class="m">\[\dot x_1=\dot y=x_2,\qquad \dot x_2=\ddot y=-a_2x_1-a_1x_2+u,\qquad y=x_1\]</div></div></li>
+      <li><div><p>Write every equation with every term present, including the zeros, so the matrix entries are visible:</p>
+        <div class="m">\[\dot x_1=0\cdot x_1+1\cdot x_2+0\cdot u,\quad \dot x_2=-a_2x_1-a_1x_2+1\cdot u,\quad y=1\cdot x_1+0\cdot x_2+0\cdot u\]</div></div></li>
+      <li><div><p>Copy the coefficients into matrices:</p>
+        <div class="m">\[\begin{bmatrix}\dot x_1\\\dot x_2\end{bmatrix}=\class{mA}{\begin{bmatrix}0&1\\-a_2&-a_1\end{bmatrix}}\begin{bmatrix}x_1\\x_2\end{bmatrix}+\class{mB}{\begin{bmatrix}0\\1\end{bmatrix}}u,\qquad y=\class{mC}{\begin{bmatrix}1&0\end{bmatrix}}\begin{bmatrix}x_1\\x_2\end{bmatrix}\]</div>
+        <p>Here \(x_1, x_2\) are the state variables. The equations for \(\dot x_1, \dot x_2\) and y are the state-space equations.</p></div></li>
+    </ol>
+  </div>
 
-  <div class="flow">
-    <div class="step"><span class="k">1</span><div class="body">
-      <p>Write the ODE as \(y^{(n)}+a_1y^{(n-1)}+\dots+a_ny=\;\)<i>right-hand side</i>. For a physical system, derive this first, e.g. mass-spring-damper \(m\ddot y+b\dot y+ky=u\) <span class="ref">L02·s8–9</span>. Divide through so \(y^{(n)}\) has coefficient 1.</p>
-    </div></div>
-    <div class="step"><span class="k">2</span><div class="body">
-      <p>Does the right-hand side contain derivatives of u?</p>
-      <div class="branch">
-        <div>
-          <span class="when">No: Case 1 <span class="ref">L02·s13–14</span></span>
-          <p>\(x_1=y,\;x_2=\dot y,\dots,x_n=y^{(n-1)}\)</p>
-          <p>\(\class{mA}{\mathbf A}=\begin{bmatrix}0&1&&\\&\ddots&\ddots&\\&&0&1\\-a_n&\cdots&\cdots&-a_1\end{bmatrix}\)</p>
-          <p>\(\class{mB}{\mathbf B}=\begin{bmatrix}0\\\vdots\\0\\1\end{bmatrix},\;\class{mC}{\mathbf C}=[1\;0\cdots0],\;\class{mD}{D}=0\)</p>
-        </div>
-        <div>
-          <span class="when">Yes: Case 2 <span class="ref">L02·s15–17</span></span>
-          <p>Same <b class="tA">A</b>, same <b class="tC">C</b>. The u-derivatives get absorbed into the states (\(x_1=y-\beta_0u\), …), so they only show up in <b class="tB">B</b> and <b class="tD">D</b>:</p>
-          <p>\(\class{mB}{\mathbf B}=\begin{bmatrix}\beta_1\\\vdots\\\beta_n\end{bmatrix},\;\class{mD}{D}=\beta_0\)</p>
-          <p>\(\beta_0=b_0,\;\;\beta_k=b_k-a_1\beta_{k-1}-a_2\beta_{k-2}-\dots-a_k\beta_0\)</p>
-        </div>
+  <!-- Example 2 -->
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L02 Example 2</span><h4>Mass-spring-damper (second order)</h4></div>
+    <p class="q">A mass m hangs from a spring k, with a damper b underneath. The external force u(t) is the input and the displacement y(t) is the output, measured from the equilibrium position with no force applied. The system is linear and SISO. Find the state-space form and sketch the vector block diagram.</p>
+    <ol class="steps">
+      <li><div><p>Derive the ODE. On the mass, the applied force minus the spring and damper forces equals mass × acceleration: \(u-ky-b\dot y=m\ddot y\) <span class="add">added: the slide states the result</span>, so</p>
+        <div class="m">\[m\ddot y+b\dot y+ky=u\]</div></div></li>
+      <li><div><p>Choose the states \(x_1=y,\ x_2=\dot y\), and get three first-order equations: two for the state equation and one for the output equation.</p>
+        <div class="m">\[\dot x_1=x_2,\qquad \dot x_2=\ddot y=\tfrac{1}{m}(-ky-b\dot y)+\tfrac1m u=-\tfrac km x_1-\tfrac bm x_2+\tfrac1m u,\qquad y=x_1\]</div></div></li>
+      <li><div><p>Write them as matrices:</p>
+        <div class="m">\[\begin{bmatrix}\dot x_1\\\dot x_2\end{bmatrix}=\class{mA}{\begin{bmatrix}0&1\\-\frac km&-\frac bm\end{bmatrix}}\begin{bmatrix}x_1\\x_2\end{bmatrix}+\class{mB}{\begin{bmatrix}0\\\frac1m\end{bmatrix}}u,\qquad y=\class{mC}{\begin{bmatrix}1&0\end{bmatrix}}\begin{bmatrix}x_1\\x_2\end{bmatrix}\]</div>
+        <p>This is Example 1 again with \(a_1=b/m\) and \(a_2=k/m\), except that B is \(1/m\) instead of 1, because the ODE wasn't divided through by m first.</p></div></li>
+    </ol>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 640 205" role="img" aria-label="Block diagram: u through gain 1 over m into a summing junction giving x2-dot, integrated to x2, integrated again to x1 equals y. x2 is fed back through b over m and x1 through k over m, both subtracted at the sum.">
+        <defs><marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+        <text x="8" y="68">u</text>
+        <path class="wire" d="M22 64H72" marker-end="url(#arS)"/>
+        <rect class="box sB" x="74" y="46" width="46" height="36" rx="3"/><text x="86" y="69" class="fB">1/m</text>
+        <path class="wire" d="M120 64H157" marker-end="url(#arS)"/>
+        <circle class="box" cx="172" cy="64" r="13"/><text x="166" y="69">Σ</text>
+        <text x="146" y="58" class="lbl">+</text><text x="176" y="96" class="lbl">−</text>
+        <path class="wire" d="M185 64H240" marker-end="url(#arS)"/>
+        <text x="200" y="54">ẋ₂</text>
+        <rect class="box" x="242" y="46" width="42" height="36" rx="3"/><text x="257" y="69">∫</text>
+        <path class="wire" d="M284 64H386" marker-end="url(#arS)"/>
+        <circle class="dot" cx="334" cy="64" r="3"/><text x="326" y="54">x₂</text>
+        <rect class="box" x="388" y="46" width="42" height="36" rx="3"/><text x="403" y="69">∫</text>
+        <path class="wire sC" style="stroke:var(--C)" d="M430 64H584" marker-end="url(#arS)"/>
+        <circle class="dot" cx="490" cy="64" r="3"/>
+        <text x="590" y="68" class="fC">x₁ = y</text>
+        <path class="wire" d="M334 64V128H286"/>
+        <rect class="box sA" x="240" y="112" width="46" height="32" rx="3"/><text x="252" y="133" class="fA">b/m</text>
+        <path class="wire" d="M240 128H172V79" marker-end="url(#arS)"/>
+        <path class="wire" d="M490 64V178H286"/>
+        <rect class="box sA" x="240" y="162" width="46" height="32" rx="3"/><text x="252" y="183" class="fA">k/m</text>
+        <path class="wire" d="M240 178H172V128"/>
+      </svg>
       </div>
-    </div></div>
-    <div class="step"><span class="k">3</span><div class="body">
-      <p>Check with Example 4 <span class="ref">L02·s18–19</span>: \(\dddot y+2\ddot y+3\dot y+4y=5\dddot u+6\ddot u+7\dot u+8u\) gives \(\beta=5,-4,0,0\), so \(\class{mB}{\mathbf B}=[-4\;0\;0]^T\), \(\class{mD}{D}=5\), and A has bottom row \([-4\;-3\;-2]\).</p>
-    </div></div>
+      <figcaption>Vector block diagram for Example 2 (the lecture draws two summing junctions; one with both minus inputs is the same thing). The two integrators are the two states. The b/m and k/m feedbacks are A's bottom row, and 1/m is B.</figcaption>
+    </figure>
+  </div>
+
+  <!-- Example 3 -->
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L02 Example 3</span><h4>A third-order ODE, with the states numbered in reverse</h4></div>
+    <p class="q">Find the state-space form of \(\dddot y+6\ddot y+11\dot y+6y=6u\) and draw its vector block diagram.</p>
+    <ol class="steps">
+      <li><div><p>Solve for the top derivative: \(\dddot y=-6\ddot y-11\dot y-6y+6u\).</p></div></li>
+      <li><div><p>The lecture numbers the states <b>from the top down</b>: \(x_1=\ddot y,\ x_2=\dot y,\ x_3=y\). Then</p>
+        <div class="m">\[\dot x_1=\dddot y=-6x_1-11x_2-6x_3+6u,\qquad \dot x_2=\ddot y=x_1,\qquad \dot x_3=\dot y=x_2,\qquad y=x_3\]</div></div></li>
+      <li><div><div class="m">\[\class{mA}{\mathbf A=\begin{bmatrix}-6&-11&-6\\1&0&0\\0&1&0\end{bmatrix}},\quad \class{mB}{\mathbf B=\begin{bmatrix}6\\0\\0\end{bmatrix}},\quad \class{mC}{\mathbf C=\begin{bmatrix}0&0&1\end{bmatrix}},\quad \class{mD}{D=0}\]</div></div></li>
+    </ol>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 640 232" role="img" aria-label="Block diagram: u through gain 6 into a sum giving y triple-dot, through three 1 over s blocks to y double-dot, y dot and y. Each is fed back with gains minus 6, minus 11 and minus 6 into the sum.">
+        <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+        <text x="6" y="64">u</text>
+        <path class="wire" d="M18 60H42" marker-end="url(#ar3)"/>
+        <rect class="box sB" x="44" y="44" width="36" height="32" rx="3"/><text x="58" y="65" class="fB">6</text>
+        <path class="wire" d="M80 60H103" marker-end="url(#ar3)"/>
+        <circle class="box" cx="118" cy="60" r="13"/><text x="112" y="65">Σ</text>
+        <path class="wire" d="M131 60H174" marker-end="url(#ar3)"/>
+        <text x="146" y="52">y</text><text x="144" y="41" style="font-size:10px">...</text>
+        <rect class="box" x="176" y="44" width="40" height="32" rx="3"/><text x="186" y="65">1/s</text>
+        <path class="wire" d="M216 60H302" marker-end="url(#ar3)"/>
+        <circle class="dot" cx="258" cy="60" r="3"/><text x="250" y="48">ÿ</text><text x="242" y="30" class="lbl">x₁</text>
+        <rect class="box" x="304" y="44" width="40" height="32" rx="3"/><text x="314" y="65">1/s</text>
+        <path class="wire" d="M344 60H430" marker-end="url(#ar3)"/>
+        <circle class="dot" cx="386" cy="60" r="3"/><text x="378" y="48">ẏ</text><text x="370" y="30" class="lbl">x₂</text>
+        <rect class="box" x="432" y="44" width="40" height="32" rx="3"/><text x="442" y="65">1/s</text>
+        <path class="wire sC" style="stroke:var(--C)" d="M472 60H600" marker-end="url(#ar3)"/>
+        <circle class="dot" cx="526" cy="60" r="3"/><text x="520" y="48">y</text><text x="512" y="30" class="lbl">x₃</text>
+        <text x="606" y="64" class="fC">y</text>
+        <path class="wire" d="M258 60V118H208"/>
+        <rect class="box sA" x="164" y="104" width="44" height="28" rx="3"/><text x="174" y="123" class="fA">−6</text>
+        <path class="wire" d="M386 60V160H208"/>
+        <rect class="box sA" x="164" y="146" width="44" height="28" rx="3"/><text x="170" y="165" class="fA">−11</text>
+        <path class="wire" d="M526 60V202H208"/>
+        <rect class="box sA" x="164" y="188" width="44" height="28" rx="3"/><text x="174" y="207" class="fA">−6</text>
+        <path class="wire" d="M164 118H118"/><path class="wire" d="M164 160H118"/><path class="wire" d="M164 202H118V75" marker-end="url(#ar3)"/>
+      </svg>
+      </div>
+      <figcaption>The lecture's diagram for Example 3. The input gain 6 is B. The three feedbacks are A's coefficient row, which sits at the <i>top</i> of A here because \(x_1\) is the highest derivative.</figcaption>
+    </figure>
+    <div class="watch">
+      <p><b>Same chain, numbered the usual way</b> <span class="add">added</span>. With \(x_1=y,\ x_2=\dot y,\ x_3=\ddot y\), as in Examples 1, 2 and 4, the coefficient row moves to the <i>bottom</i> of A:</p>
+      <div class="m">\[\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{bmatrix}},\quad \class{mB}{\begin{bmatrix}0\\0\\6\end{bmatrix}},\quad \class{mC}{\begin{bmatrix}1&0&0\end{bmatrix}}\]</div>
+      <p>Both versions give the same \(G(s)=6/(s^3+6s^2+11s+6)\). If your answer looks "upside down" compared with a solution, check the state numbering before assuming it's wrong.</p>
+    </div>
+  </div>
+
+  <!-- Exercise 1 -->
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">L02 Exercise 1</span><h4>Try it</h4></div>
+    <p class="q">Find the state-space form of \(\dddot c+9\ddot c+26\dot c+24c=24r\), and draw its block diagram. Here c is the output and r is the input.</p>
+    <details class="ans"><summary>Show answer (checked in sympy)</summary><div>
+      <p>With \(x_1=c,\ x_2=\dot c,\ x_3=\ddot c\):</p>
+      <div class="m">\[\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-24&-26&-9\end{bmatrix}},\quad \class{mB}{\begin{bmatrix}0\\0\\24\end{bmatrix}},\quad \class{mC}{\begin{bmatrix}1&0&0\end{bmatrix}},\quad \class{mD}{D=0}\]</div>
+      <p>Numbered top-down like Example 3 (\(x_1=\ddot c\)): \(\mathbf A=\begin{bmatrix}-9&-26&-24\\1&0&0\\0&1&0\end{bmatrix}\), \(\mathbf B=[24\;0\;0]^T\), \(\mathbf C=[0\;0\;1]\). The block diagram is Example 3's with gains 24 and −9, −26, −24.</p>
+    </div></details>
+  </div>
+
+  <!-- Case 1 / Case 2 -->
+  <div class="part">
+    <h3>The general nth-order recipe: two cases</h3>
+    <p>The only question is whether the right-hand side contains <b>derivatives of u</b>.</p>
+  </div>
+
+  <div class="two">
+    <div>
+      <span class="when">Case 1: no derivatives of u</span>
+      <div class="m">\[y^{(n)}+a_1y^{(n-1)}+\dots+a_{n-1}\dot y+a_ny=u\]</div>
+      <p>States: \(x_1=y,\ x_2=\dot y,\ \dots,\ x_n=y^{(n-1)}\). Then \(\dot x_1=x_2,\ \dots,\ \dot x_{n-1}=x_n\), and \(\dot x_n=-a_nx_1-\dots-a_1x_n+u\).</p>
+      <div class="m">\[\class{mA}{\begin{bmatrix}0&1&0&\cdots&0\\0&0&1&\cdots&0\\\vdots&&&\ddots&\vdots\\0&0&0&\cdots&1\\-a_n&-a_{n-1}&-a_{n-2}&\cdots&-a_1\end{bmatrix}}\]</div>
+      <p>\(\class{mB}{\mathbf B=[0\;\cdots\;0\;1]^T},\ \class{mC}{\mathbf C=[1\;0\;\cdots\;0]},\ \class{mD}{D=0}\)</p>
+      <p>\(\dfrac{Y(s)}{U(s)}=\dfrac{1}{s^n+a_1s^{n-1}+\dots+a_{n-1}s+a_n}\)</p>
+    </div>
+    <div>
+      <span class="when">Case 2: derivatives of u on the right</span>
+      <div class="m">\[y^{(n)}+a_1y^{(n-1)}+\dots+a_ny=b_0u^{(n)}+b_1u^{(n-1)}+\dots+b_nu\]</div>
+      <p>Problem: if you choose \(x_1=y\) and so on, then \(\dot{\mathbf x}\) contains \(\dot u, \ddot u,\dots\), which isn't allowed in \(\dot{\mathbf x}=\mathbf A\mathbf x+\mathbf B\mathbf u\). The fix is to <b>subtract the u-terms out of each state</b>, so that they never appear differentiated.</p>
+      <p>Result: <b class="tA">A</b> and <b class="tC">C</b> are the <i>same as Case 1</i>, and only <b class="tB">B</b> and <b class="tD">D</b> change:</p>
+      <p>\(\class{mB}{\mathbf B=[\beta_1\;\beta_2\;\cdots\;\beta_n]^T},\ \class{mD}{D=\beta_0}\)</p>
+      <p>\(\dfrac{Y(s)}{U(s)}=\dfrac{b_0s^n+b_1s^{n-1}+\dots+b_n}{s^n+a_1s^{n-1}+\dots+a_n}\)</p>
+    </div>
   </div>
 
   <div class="watch">
-    <p><b>Watch the state ordering.</b> Examples 1, 2 and 4 use \(x_1=y\). Example 3 <span class="ref">L02·s10–11</span> numbers the states the other way round (\(x_1=\ddot y,\;x_3=y\)). The coefficient row then sits at the <i>top</i> of A, and \(\class{mB}{\mathbf B}=[6\;0\;0]^T\), \(\class{mC}{\mathbf C}=[0\;0\;1]\). Both are valid; it's the same chain read in the opposite direction.</p>
-    <p><b>Why Case 1 states aren't always used in practice:</b> higher derivatives of a measured output are noisy <span class="ref">L02·s13</span>.</p>
+    <p><b>Why Case 1 states aren't always used in practice:</b> they're convenient mathematically, but higher derivatives of a real measured signal are inaccurate because noise gets amplified. A different choice of states may be better on real hardware.</p>
+  </div>
+
+  <div class="part">
+    <h3>Case 2 in detail: the β trick</h3>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+    <p>Define the states by peeling off one β-term of u at each rung:</p>
+    <div class="m">\[\begin{aligned}
+      x_1&=y-\beta_0u\\
+      x_2&=\dot y-\beta_0\dot u-\beta_1u=\dot x_1-\beta_1u\\
+      x_3&=\ddot y-\beta_0\ddot u-\beta_1\dot u-\beta_2u=\dot x_2-\beta_2u\\
+      &\;\;\vdots\\
+      x_n&=y^{(n-1)}-\beta_0u^{(n-1)}-\beta_1u^{(n-2)}-\dots-\beta_{n-1}u=\dot x_{n-1}-\beta_{n-1}u
+    \end{aligned}\]</div>
+    </div>
+    <p><b>The recipe to memorise.</b> The β's are found one after another, each using the ones before:</p>
+    <div class="m">\[\begin{aligned}
+      \beta_0&=b_0\\
+      \beta_1&=b_1-a_1\beta_0\\
+      \beta_2&=b_2-a_1\beta_1-a_2\beta_0\\
+      \beta_3&=b_3-a_1\beta_2-a_2\beta_1-a_3\beta_0\\
+      &\;\;\vdots\\
+      \beta_n&=b_n-a_1\beta_{n-1}-\dots-a_{n-1}\beta_1-a_n\beta_0
+    \end{aligned}\]</div>
+    <p>Pattern: \(\beta_k=b_k-\sum_{i=1}^{k}a_i\beta_{k-i}\). In words: take \(b_k\), then subtract each \(a\) times the β's already found, pairing the indices so they add up to k. Then \(\beta_1\dots\beta_n\) go down B and \(\beta_0\) is D; A and C are the Case 1 ones.</p>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+    <p>Rearranging the state definitions gives the state equations, with no u-derivatives left:</p>
+    <div class="m">\[\dot x_1=x_2+\beta_1u,\quad \dot x_2=x_3+\beta_2u,\quad\dots,\quad \dot x_{n-1}=x_n+\beta_{n-1}u,\quad \dot x_n=-a_nx_1-a_{n-1}x_2-\dots-a_1x_n+\beta_nu\]</div>
+    </div>
+    <div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&\cdots&0\\\vdots&&\ddots&\vdots\\0&0&\cdots&1\\-a_n&-a_{n-1}&\cdots&-a_1\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}\beta_1\\\vdots\\\beta_{n-1}\\\beta_n\end{bmatrix}}u,\qquad y=\class{mC}{\begin{bmatrix}1&0&\cdots&0\end{bmatrix}}\mathbf x+\class{mD}{\beta_0}u\]</div>
+    <p>The lecture adds that this choice of states gives a unique solution of the state equation, but it isn't the only valid choice. L03's forms are other valid choices.</p>
+  </div>
+
+  <!-- Example 4 -->
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L02 Example 4</span><h4>Case 2, worked through</h4></div>
+    <p class="q">Find the state-space form of \(\dddot y+2\ddot y+3\dot y+4y=5\dddot u+6\ddot u+7\dot u+8u\).</p>
+    <ol class="steps">
+      <li><div><p>Match it to the general form: \(a_1=2,\ a_2=3,\ a_3=4\) and \(b_0=5,\ b_1=6,\ b_2=7,\ b_3=8\).</p></div></li>
+      <li><div><p>Compute the β's in order:</p>
+        <div class="m">\[\begin{aligned}
+          \beta_0&=b_0=5\\
+          \beta_1&=b_1-a_1\beta_0=6-2(5)=-4\\
+          \beta_2&=b_2-a_1\beta_1-a_2\beta_0=7-2(-4)-3(5)=0\\
+          \beta_3&=b_3-a_1\beta_2-a_2\beta_1-a_3\beta_0=8-2(0)-3(-4)-4(5)=0
+        \end{aligned}\]</div></div></li>
+      <li><div><span class="skip">derivation · skippable</span><p>The states: \(x_1=y-5u,\ \ x_2=\dot x_1+4u,\ \ x_3=\dot x_2\) (since \(\beta_2=0\)).</p>
+        <p>State equations: \(\dot x_1=x_2-4u,\ \ \dot x_2=x_3,\ \ \dot x_3=-4x_1-3x_2-2x_3\) (since \(\beta_3=0\)).</p></div></li>
+      <li><div><div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-4&-3&-2\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}-4\\0\\0\end{bmatrix}}u,\qquad y=\class{mC}{\begin{bmatrix}1&0&0\end{bmatrix}}\mathbf x+\class{mD}{5}u\]</div>
+        <p>Check: A's bottom row is \(-a_3, -a_2, -a_1\) (reversed), and D is \(b_0\) because the numerator and denominator are both third order.</p></div></li>
+    </ol>
+  </div>
+
+  <!-- Exercise 2 -->
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">L02 Exercise 2</span><h4>Try it, starting from a TF</h4></div>
+    <p class="q">Find the state equation and output equation for \(\dfrac{Y(s)}{U(s)}=\dfrac{2s^3+s^2+s+2}{s^3+4s^2+5s+2}\).</p>
+    <details class="ans"><summary>Show answer (checked in sympy)</summary><div>
+      <p>Read off \(a_1=4,\ a_2=5,\ a_3=2\) and \(b_0=2,\ b_1=1,\ b_2=1,\ b_3=2\). Then</p>
+      <div class="m">\[\begin{aligned}\beta_0&=2\\ \beta_1&=1-4(2)=-7\\ \beta_2&=1-4(-7)-5(2)=19\\ \beta_3&=2-4(19)-5(-7)-2(2)=-43\end{aligned}\]</div>
+      <div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-2&-5&-4\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}-7\\19\\-43\end{bmatrix}}u,\qquad y=\class{mC}{\begin{bmatrix}1&0&0\end{bmatrix}}\mathbf x+\class{mD}{2}u\]</div>
+    </div></details>
+  </div>
+
+  <div class="watch">
+    <p><b>The lecture's closing note:</b> comparing Case 1 and Case 2, <b class="tA">A</b> and <b class="tC">C</b> are identical. The derivatives of u affect only <b class="tB">B</b>, and the gain on the highest derivative of u (\(b_0\)) sets <b class="tD">D</b>.</p>
   </div>
 
   <div class="mem">
     <h3>Can't rebuild: memorise</h3>
     <ul>
-      <li>Companion A: 1s on the superdiagonal, bottom row \(-a_n\;\dots\;-a_1\) (reversed order) <span class="ref">L02·s14</span></li>
-      <li>β recursion: \(\beta_k=b_k-\sum_{i=1}^{k}a_i\beta_{k-i}\), with \(\beta_0=b_0\) <span class="ref">L02·s16</span></li>
+      <li>\(\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\class{mB}{\mathbf B}\mathbf u,\ \ \mathbf y=\class{mC}{\mathbf C}\mathbf x+\class{mD}{\mathbf D}\mathbf u\). A system, B input, C output, D feedforward.</li>
+      <li>Companion A: 1s on the superdiagonal, bottom row \(-a_n\;\dots\;-a_1\), in <b>reversed</b> order.</li>
+      <li>β recursion: \(\beta_0=b_0,\ \ \beta_k=b_k-\sum_{i=1}^{k}a_i\beta_{k-i}\). Then B = β₁…βₙ and D = β₀.</li>
     </ul>
   </div>
 </section>
 
-<!-- ============ L03 ============ -->
+<!-- ======================================================= L03 -->
 <section class="lec" id="l03">
-  <div class="lec-head"><span class="num">L03</span><h2>Transformation of state space: one TF, many realisations</h2></div>
-  <p class="lede">All four forms below are the same system, Example 1 <span class="ref">L03·s11–12</span>: \(G(s)=\dfrac{s+3}{s^2+3s+2}=\dfrac{2}{s+1}-\dfrac{1}{s+2}\). Look at which colour carries the numerator 3, 1 or the residues 2, −1.</p>
+  <div class="lec-head"><span class="num">L03</span><h2>Transformation of state space: canonical forms, and back to G(s)</h2></div>
 
-  <div class="forms">
-    <div class="form">
-      <div class="name"><b>CCF: controllable</b><span class="ref">L03·s4, s11</span></div>
-      <div class="m">\(\class{mA}{\begin{bmatrix}0&1\\-2&-3\end{bmatrix}}\;\class{mB}{\begin{bmatrix}0\\1\end{bmatrix}}\;\class{mC}{\begin{bmatrix}3&1\end{bmatrix}}\)</div>
-      <span class="use">Numerator in <b class="tC">C</b>. A is the L02 companion. Used for controllability and pole placement.</span>
-    </div>
-    <div class="form">
-      <div class="name"><b>OCF: observable</b><span class="ref">L03·s6, s12</span></div>
-      <div class="m">\(\class{mA}{\begin{bmatrix}0&-2\\1&-3\end{bmatrix}}\;\class{mB}{\begin{bmatrix}3\\1\end{bmatrix}}\;\class{mC}{\begin{bmatrix}0&1\end{bmatrix}}\)</div>
-      <span class="use">CCF transposed: A→Aᵀ, B↔Cᵀ <span class="add">added</span>. Numerator in <b class="tB">B</b>. Used for observability and simulation with initial conditions <span class="ref">L03·s7</span>.</span>
-    </div>
-    <div class="form">
-      <div class="name"><b>DCF: diagonal</b><span class="ref">L03·s8, s12</span></div>
-      <div class="m">\(\class{mA}{\begin{bmatrix}-1&0\\0&-2\end{bmatrix}}\;\class{mB}{\begin{bmatrix}1\\1\end{bmatrix}}\;\class{mC}{\begin{bmatrix}2&-1\end{bmatrix}}\)</div>
-      <span class="use">Poles on A's diagonal, residues in <b class="tC">C</b>. Only for <b>distinct</b> roots. Comes from partial fractions.</span>
-    </div>
-    <div class="form">
-      <div class="name"><b>JCF: Jordan</b><span class="ref">L03·s9</span></div>
-      <div class="m">\(\class{mA}{\begin{bmatrix}-p&1&0\\0&-p&1\\0&0&-p\end{bmatrix}}\;\class{mB}{\begin{bmatrix}0\\0\\1\end{bmatrix}}\;\class{mC}{\begin{bmatrix}c_1&c_2&c_3\end{bmatrix}}\)</div>
-      <span class="use">For <b>repeated</b> roots. A triple pole gives one block with 1s above the diagonal, and \(G=\frac{c_1}{(s+p)^3}+\frac{c_2}{(s+p)^2}+\frac{c_3}{s+p}\). Example 1 has no repeated root, so this one is generic.</span>
+  <div class="part">
+    <p><b>In one sentence:</b> one transfer function can be written as many different state-space models. L03 gives four standard ones ("canonical forms"), plus the formula that turns any state-space model back into a TF.</p>
+    <p>Analogy: the same piece of music written for piano, guitar or violin. The notes are the same; the layout suits a different player. Each form suits a different later topic.</p>
+    <p>The lecture's triangle: <b>differential equation ↔ transfer function ↔ state space</b>. Every form below starts from the same system, given either as an ODE or as a TF:</p>
+    <div class="m">\[y^{(n)}+a_1y^{(n-1)}+\dots+a_ny=b_0u^{(n)}+\dots+b_nu\qquad\Longleftrightarrow\qquad \frac{Y(s)}{U(s)}=\frac{b_0s^n+b_1s^{n-1}+\dots+b_{n-1}s+b_n}{s^n+a_1s^{n-1}+\dots+a_{n-1}s+a_n}\]</div>
+  </div>
+
+  <div class="part">
+    <h3>1 · Controllable canonical form (CCF)</h3>
+    <div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0&\cdots&0\\0&0&1&\cdots&0\\\vdots&&&\ddots&\vdots\\0&0&0&\cdots&1\\-a_n&-a_{n-1}&-a_{n-2}&\cdots&-a_1\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\0\\\vdots\\0\\1\end{bmatrix}}u\]</div>
+    <div class="m">\[y=\class{mC}{\begin{bmatrix}b_n-a_nb_0&\;b_{n-1}-a_{n-1}b_0&\;\cdots&\;b_1-a_1b_0\end{bmatrix}}\mathbf x+\class{mD}{b_0}u\]</div>
+    <ul>
+      <li>A is the L02 companion matrix. B is just a 1 at the bottom. The <b>numerator goes into C, written backwards</b>.</li>
+      <li>If the numerator has lower degree than the denominator (\(b_0=0\)), C is simply \([b_n\;\cdots\;b_1]\) and D = 0.</li>
+      <li>Why it matters: it represents a <i>controllable</i> system (L05). It's the form used for pole-placement design (L07–08). Controllability is one of the main ideas of modern control.</li>
+    </ul>
+  </div>
+
+  <div class="part">
+    <h3>2 · Observable canonical form (OCF)</h3>
+    <div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&0&\cdots&0&-a_n\\1&0&\cdots&0&-a_{n-1}\\\vdots&\ddots&&&\vdots\\0&0&\cdots&1&-a_1\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}b_n-a_nb_0\\b_{n-1}-a_{n-1}b_0\\\vdots\\b_1-a_1b_0\end{bmatrix}}u,\qquad y=\class{mC}{\begin{bmatrix}0&0&\cdots&0&1\end{bmatrix}}\mathbf x+\class{mD}{b_0}u\]</div>
+    <ul>
+      <li>The coefficients sit in A's <b>last column</b>, with 1s on the subdiagonal. The <b>numerator goes into B</b>, in the same order as CCF's C. C is just a 1 at the end.</li>
+      <li>Shortcut <span class="add">added</span>: OCF is CCF transposed. \(\mathbf A_o=\mathbf A_c^T,\ \mathbf B_o=\mathbf C_c^T,\ \mathbf C_o=\mathbf B_c^T\). Learn one and you get the other. This is the seed of <i>duality</i> in L06.</li>
+      <li>Why it matters: it represents an <i>observable</i> system (L06), and it has a very simple structure. It's handy for computer simulation because it lets the system's initial conditions be taken into account.</li>
+    </ul>
+  </div>
+
+  <div class="part">
+    <h3>3 · Diagonal canonical form (DCF): distinct roots only</h3>
+    <p>Factor the denominator and split G into partial fractions. Each pole gets its own state, with no coupling between states:</p>
+    <div class="m">\[\frac{Y(s)}{U(s)}=\frac{b_0s^n+\dots+b_n}{(s+p_1)(s+p_2)\cdots(s+p_n)}=b_0+\frac{c_1}{s+p_1}+\frac{c_2}{s+p_2}+\dots+\frac{c_n}{s+p_n}\]</div>
+    <div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}-p_1&0&\cdots&0\\0&-p_2&\cdots&0\\\vdots&&\ddots&\vdots\\0&0&\cdots&-p_n\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}1\\1\\\vdots\\1\end{bmatrix}}u,\qquad y=\class{mC}{\begin{bmatrix}c_1&c_2&\cdots&c_n\end{bmatrix}}\mathbf x+\class{mD}{b_0}u\]</div>
+    <ul>
+      <li>A's diagonal holds the poles, \(-p_i\). Watch the sign: the factor \((s+p_i)\) gives the entry \(-p_i\). B is all 1s, and the <b>residues</b> \(c_i\) go into C.</li>
+      <li>Residue shortcut <span class="add">added</span> ("cover-up"): \(c_i=\big[(s+p_i)\,G(s)\big]_{s=-p_i}\).</li>
+    </ul>
+  </div>
+
+  <div class="part">
+    <h3>4 · Jordan canonical form (JCF): repeated roots</h3>
+    <p>If a pole is repeated, the diagonal form no longer works. The slide's example has a triple pole \(p_1\) plus distinct poles \(p_4,\dots,p_n\):</p>
+    <div class="m">\[\frac{Y(s)}{U(s)}=\frac{b_0s^n+\dots+b_n}{(s+p_1)^3(s+p_4)\cdots(s+p_n)}=b_0+\frac{c_1}{(s+p_1)^3}+\frac{c_2}{(s+p_1)^2}+\frac{c_3}{s+p_1}+\frac{c_4}{s+p_4}+\dots+\frac{c_n}{s+p_n}\]</div>
+    <div class="m">\[\dot{\mathbf x}=\class{mA}{\left[\begin{array}{ccc|ccc}-p_1&1&0&0&\cdots&0\\0&-p_1&1&\vdots&&\vdots\\0&0&-p_1&0&\cdots&0\\\hline 0&\cdots&0&-p_4&&0\\\vdots&&\vdots&&\ddots&\\0&\cdots&0&0&&-p_n\end{array}\right]}\mathbf x+\class{mB}{\begin{bmatrix}0\\0\\1\\1\\\vdots\\1\end{bmatrix}}u,\qquad y=\class{mC}{\begin{bmatrix}c_1&c_2&\cdots&c_n\end{bmatrix}}\mathbf x+\class{mD}{b_0}u\]</div>
+    <ul>
+      <li>The repeated pole gets one <b>Jordan block</b>: \(-p_1\) down the diagonal and 1s just above it, which chains the three states together. The distinct poles stay diagonal, as in DCF.</li>
+      <li>B is <b>0, 0, 1</b> for the block (only the last state of the chain is fed), then 1s for the rest.</li>
+      <li>C keeps the partial-fraction order: \(c_1\) goes with the <i>highest</i> power \((s+p_1)^3\).</li>
+    </ul>
+    <div class="watch">
+      <p><b>Slide wording to be aware of:</b> the lecture's summary slide says DCF is for "only distinct roots" and JCF for "only multiple roots". But its JCF example mixes a triple root with distinct ones. The rule that works: each repeated root gets a Jordan block, and each distinct root stays a single diagonal entry.</p>
+      <p>The same summary slide says the diagonal and Jordan forms are used in <b>diagonalisation</b>, to show the system's eigenvalues and roots. That's L04.</p>
     </div>
   </div>
 
-  <div class="flow">
-    <div class="step"><span class="k">TF→SS</span><div class="body">
-      <p>Write \(G=\frac{b_0s^n+\dots+b_n}{s^n+a_1s^{n-1}+\dots+a_n}\), then read off a form:</p>
-      <p>CCF: \(\class{mC}{\mathbf C}=[\,b_n-a_nb_0\;\;\cdots\;\;b_1-a_1b_0\,]\), \(\class{mD}{D}=b_0\) <span class="ref">L03·s4</span>. OCF: put that same list in <b class="tB">B</b> as a column <span class="ref">L03·s6</span>. DCF/JCF: factor the denominator, then use partial fractions <span class="ref">L03·s8–9</span>.</p>
-    </div></div>
-    <div class="step"><span class="k">SS→TF</span><div class="body">
-      <p>Laplace with \(\mathbf x(0)=0\): \((s\mathbf I-\class{mA}{\mathbf A})\mathbf X=\class{mB}{\mathbf B}U\), so \(G=\class{mC}{\mathbf C}(s\mathbf I-\class{mA}{\mathbf A})^{-1}\class{mB}{\mathbf B}+\class{mD}{D}\) <span class="ref">L03·s14–16</span>.</p>
-      <p>Example 2 <span class="ref">L03·s17–18</span>: upper-triangular A with diagonal −1, −1, −2 gives \(G=\frac{1}{(s+1)^2(s+2)}=\frac{1}{s^3+4s^2+5s+2}\). With C = [1 0 0] and B = e₃ you only need the top-right entry of the inverse.</p>
-    </div></div>
+  <!-- L03 Example 1 -->
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L03 Example 1</span><h4>One TF, three forms</h4></div>
+    <p class="q">Find state-space representations of \(\dfrac{Y(s)}{U(s)}=\dfrac{s+3}{s^2+3s+2}\) using several canonical forms.</p>
+    <ol class="steps">
+      <li><div><p>Match it to the general form with n = 2: \(\dfrac{b_0s^2+b_1s+b_2}{s^2+a_1s+a_2}\), so \(b_0=0,\ b_1=1,\ b_2=3,\ a_1=3,\ a_2=2\). Since \(b_0=0\), D = 0 and no \(a_ib_0\) corrections are needed.</p></div></li>
+      <li><div><p><b>CCF:</b> \(\class{mA}{\begin{bmatrix}0&1\\-a_2&-a_1\end{bmatrix}}\), \(\class{mB}{\begin{bmatrix}0\\1\end{bmatrix}}\), \(\class{mC}{[\,b_2-a_2b_0\;\;b_1-a_1b_0\,]}=[3\;\;1]\).</p></div></li>
+      <li><div><p><b>OCF:</b> \(\class{mA}{\begin{bmatrix}0&-a_2\\1&-a_1\end{bmatrix}}\), \(\class{mB}{\begin{bmatrix}b_2-a_2b_0\\b_1-a_1b_0\end{bmatrix}}=\begin{bmatrix}3\\1\end{bmatrix}\), \(\class{mC}{[0\;\;1]}\).</p></div></li>
+      <li><div><p><b>DCF:</b> factor \(s^2+3s+2=(s+1)(s+2)\), so \(p_1=1,\ p_2=2\). Find the residues by cover-up: \(c_1=\frac{s+3}{s+2}\big|_{s=-1}=2\) and \(c_2=\frac{s+3}{s+1}\big|_{s=-2}=-1\). So</p>
+        <div class="m">\[\frac{Y(s)}{U(s)}=0+\frac{2}{s+1}-\frac{1}{s+2}\]</div></div></li>
+    </ol>
+    <div class="forms">
+      <div class="form">
+        <b class="name">CCF: controllable</b>
+        <div class="m">\(\class{mA}{\begin{bmatrix}0&1\\-2&-3\end{bmatrix}}\;\class{mB}{\begin{bmatrix}0\\1\end{bmatrix}}\;\class{mC}{\begin{bmatrix}3&1\end{bmatrix}}\)</div>
+        <span class="use">Numerator 3, 1 in <b class="tC">C</b>.</span>
+      </div>
+      <div class="form">
+        <b class="name">OCF: observable</b>
+        <div class="m">\(\class{mA}{\begin{bmatrix}0&-2\\1&-3\end{bmatrix}}\;\class{mB}{\begin{bmatrix}3\\1\end{bmatrix}}\;\class{mC}{\begin{bmatrix}0&1\end{bmatrix}}\)</div>
+        <span class="use">CCF transposed. Numerator in <b class="tB">B</b>.</span>
+      </div>
+      <div class="form">
+        <b class="name">DCF: diagonal</b>
+        <div class="m">\(\class{mA}{\begin{bmatrix}-1&0\\0&-2\end{bmatrix}}\;\class{mB}{\begin{bmatrix}1\\1\end{bmatrix}}\;\class{mC}{\begin{bmatrix}2&-1\end{bmatrix}}\)</div>
+        <span class="use">Poles on A's diagonal, residues 2, −1 in <b class="tC">C</b>.</span>
+      </div>
+      <div class="form">
+        <b class="name">All three agree <span class="add">added</span></b>
+        <span class="use">A has eigenvalues −1 and −2 in every form, and each gives back the same G(s) via C(sI−A)⁻¹B. No JCF here, because there's no repeated root. The exercise below needs one.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- L03 Exercise 1 -->
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">L03 Exercise 1</span><h4>Try it: this one needs a Jordan block</h4></div>
+    <p class="q">Find state-space representations of \(\dfrac{Y(s)}{U(s)}=\dfrac{4s+2}{s^3+4s^2+5s+2}\) using several canonical forms.</p>
+    <details class="ans"><summary>Show answer (checked in sympy)</summary><div>
+      <p>Here \(a_1=4,\ a_2=5,\ a_3=2\) and \(b_0=b_1=0,\ b_2=4,\ b_3=2\).</p>
+      <p><b>CCF:</b> \(\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-2&-5&-4\end{bmatrix}}\), \(\class{mB}{\begin{bmatrix}0\\0\\1\end{bmatrix}}\), \(\class{mC}{[2\;\;4\;\;0]}\), D = 0.</p>
+      <p><b>OCF:</b> \(\class{mA}{\begin{bmatrix}0&0&-2\\1&0&-5\\0&1&-4\end{bmatrix}}\), \(\class{mB}{\begin{bmatrix}2\\4\\0\end{bmatrix}}\), \(\class{mC}{[0\;\;0\;\;1]}\).</p>
+      <p><b>JCF:</b> \(s^3+4s^2+5s+2=(s+1)^2(s+2)\), a double root at −1. Partial fractions give \(\dfrac{-2}{(s+1)^2}+\dfrac{6}{s+1}-\dfrac{6}{s+2}\). For the double pole, \(c_1=\frac{4s+2}{s+2}\big|_{-1}=-2\), and \(c_2=\frac{d}{ds}\frac{4s+2}{s+2}\big|_{-1}=\frac{6}{(s+2)^2}\big|_{-1}=6\) <span class="add">added: the derivative rule for repeated roots</span>.</p>
+      <div class="m">\[\class{mA}{\left[\begin{array}{cc|c}-1&1&0\\0&-1&0\\\hline0&0&-2\end{array}\right]},\quad \class{mB}{\begin{bmatrix}0\\1\\1\end{bmatrix}},\quad \class{mC}{\begin{bmatrix}-2&6&-6\end{bmatrix}}\]</div>
+    </div></details>
+  </div>
+
+  <!-- SS -> TF -->
+  <div class="part">
+    <h3>5 · State space → transfer function</h3>
+    <div class="m">\[G(s)=\frac{Y(s)}{U(s)}=\class{mC}{\mathbf C}(s\mathbf I-\class{mA}{\mathbf A})^{-1}\class{mB}{\mathbf B}+\class{mD}{D}\qquad(\text{zero initial conditions})\]</div>
+    <p>To use it: build \(s\mathbf I-\mathbf A\) (s down the diagonal, minus A), invert it, multiply by C on the left and B on the right, then add D. For a 2×2, \(\begin{bmatrix}p&q\\r&w\end{bmatrix}^{-1}=\frac{1}{pw-qr}\begin{bmatrix}w&-q\\-r&p\end{bmatrix}\) <span class="add">added</span>. The determinant \(|s\mathbf I-\mathbf A|\) becomes G's denominator (before any cancellation), which is why A holds the poles.</p>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+    <p>Where the formula comes from: Laplace-transform both equations and solve for Y/U.</p>
+    <ol class="steps">
+      <li><div><p>Start from \(\dot{\mathbf x}=\mathbf A\mathbf x+\mathbf Bu,\ \ y=\mathbf C\mathbf x+Du\). Taking the Laplace transform gives</p>
+        <div class="m">\[s\mathbf X(s)-\mathbf x(0)=\mathbf A\mathbf X(s)+\mathbf BU(s),\qquad Y(s)=\mathbf C\mathbf X(s)+DU(s)\]</div></div></li>
+      <li><div><p>A transfer function assumes <b>zero initial conditions</b>, so \(\mathbf x(0)=0\). Collect the \(\mathbf X\) terms: \((s\mathbf I-\mathbf A)\mathbf X(s)=\mathbf BU(s)\).</p>
+        <p>The identity \(\mathbf I\) is needed because you can't subtract a matrix from a plain number s. \(s\mathbf I\) is s down the diagonal and zeros everywhere else.</p></div></li>
+      <li><div><p>Multiply both sides by \((s\mathbf I-\mathbf A)^{-1}\): \(\ \mathbf X(s)=(s\mathbf I-\mathbf A)^{-1}\mathbf BU(s)\).</p></div></li>
+      <li><div><p>Substitute into the output equation: \(Y(s)=\big[\mathbf C(s\mathbf I-\mathbf A)^{-1}\mathbf B+D\big]U(s)\), which is the formula above.</p></div></li>
+    </ol>
+    </div>
+  </div>
+
+  <!-- L03 Example 2 -->
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L03 Example 2</span><h4>Finding G(s) from A, B, C</h4></div>
+    <p class="q">Find the transfer function of \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}-1&1&0\\0&-1&1\\0&0&-2\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\0\\1\end{bmatrix}}u,\ \ y=\class{mC}{\begin{bmatrix}1&0&0\end{bmatrix}}\mathbf x\), with D = 0.</p>
+    <ol class="steps">
+      <li><div><div class="m">\[s\mathbf I-\mathbf A=\begin{bmatrix}s+1&-1&0\\0&s+1&-1\\0&0&s+2\end{bmatrix}\]</div></div></li>
+      <li><div><p>It's upper triangular, so the inverse is too. The diagonal entries are just 1 over each diagonal entry:</p>
+        <div class="m">\[(s\mathbf I-\mathbf A)^{-1}=\begin{bmatrix}\frac{1}{s+1}&\frac{1}{(s+1)^2}&\frac{1}{(s+1)^2(s+2)}\\[2pt]0&\frac{1}{s+1}&\frac{1}{(s+1)(s+2)}\\[2pt]0&0&\frac{1}{s+2}\end{bmatrix}\]</div></div></li>
+      <li><div><p>Multiply by C = [1 0 0] on the left and B = [0 0 1]ᵀ on the right. Together they pick out the top-right entry:</p>
+        <div class="m">\[G(s)=\frac{1}{(s+1)^2(s+2)}=\frac{1}{s^3+4s^2+5s+2}\]</div>
+        <p>Shortcut <span class="add">added</span>: when C and B are each a single 1, you only need that one entry of the inverse, not the whole matrix. Note this is the same denominator as L03 Exercise 1. Its A is already a Jordan block for the double pole at −1.</p></div></li>
+    </ol>
   </div>
 
   <div class="watch">
-    <p><b>L02 β-form vs L03 CCF</b> <span class="add">added</span>: same companion A, but the β-form puts the numerator into <b class="tB">B</b> (C = [1 0 … 0]), while CCF puts it into <b class="tC">C</b> (B = [0 … 0 1]ᵀ). If an answer has a different B and C from the official one, check which form was asked for before assuming it's wrong.</p>
-    <p><b>Slide wording to check:</b> <span class="ref">L03·s10</span> says Jordan is for "only multiple roots", but the s9 example mixes a triple root with distinct ones. In practice, each repeated root gets a Jordan block and the distinct roots stay diagonal. Ask the lecturer if this matters for the exam.</p>
+    <p><b>L02 β-form vs L03 CCF</b> <span class="add">added</span>: both use the same companion A. The β-form puts the numerator into <b class="tB">B</b> (with C = [1 0 … 0]), while CCF puts it into <b class="tC">C</b> (with B = [0 … 0 1]ᵀ). If your B and C differ from an official answer, check which form was asked for. Both give the same G(s).</p>
+    <p><b>Self-check any answer</b> <span class="add">added</span>: compute C(sI−A)⁻¹B + D and see whether you get the original TF back. In MATLAB, <code>tf(ss(A,B,C,D))</code> does this.</p>
   </div>
 
   <div class="mem">
     <h3>Can't rebuild: memorise</h3>
     <ul>
-      <li>CCF's C runs <b>backwards</b>: \(b_n-a_nb_0\) first, \(b_1-a_1b_0\) last <span class="ref">L03·s4</span></li>
-      <li>OCF = CCF transposed (A→Aᵀ, B↔Cᵀ). Remember one and you get the other <span class="add">added</span></li>
-      <li>\(G=\class{mC}{\mathbf C}(s\mathbf I-\class{mA}{\mathbf A})^{-1}\class{mB}{\mathbf B}+\class{mD}{D}\) <span class="ref">L03·s16</span></li>
+      <li>CCF: numerator in C, written <b>backwards</b> (\(b_n-a_nb_0\) first, \(b_1-a_1b_0\) last). B = [0 … 0 1]ᵀ.</li>
+      <li>OCF = CCF transposed (A→Aᵀ, B↔Cᵀ) <span class="add">added</span>.</li>
+      <li>DCF: \(-p_i\) on the diagonal, B all 1s, C = residues. JCF: 1s above the diagonal inside a repeated-root block, and B = 0…0 1 for that block.</li>
+      <li>\(G=\class{mC}{\mathbf C}(s\mathbf I-\class{mA}{\mathbf A})^{-1}\class{mB}{\mathbf B}+\class{mD}{D}\), with x(0) = 0.</li>
+    </ul>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L03 points next</span>
+    <ul>
+      <li><b>L04 analysis:</b> diagonal and Jordan forms "show the system eigenvalues". Changing the states with x = Tz keeps both the eigenvalues and G(s) <span class="add">added</span>.</li>
+      <li><b>L05 controllability, L07–08 pole placement:</b> CCF represents a controllable system and is the form used for pole placement.</li>
+      <li><b>L06 observability:</b> OCF represents an observable system. OCF = CCF transposed is where duality starts.</li>
     </ul>
   </div>
 </section>
 
 <footer>
-  <p>Checked: every form and worked example on this page was recomputed in sympy (17 checks, all pass), including the generic n = 3 CCF, OCF and β-forms and the <span class="add">added</span> claims. Script: <code>chapters/lecture/verify_L01_03.py</code>.</p>
-  <p>Not used: <code>concepts/chap2.md</code> and <code>state_space_transformation.md</code> (AI-generated, unverified). Exercise answers (L02 Ex 1–2, L03 Ex 1) are left for you.</p>
+  <p>Checked: every worked example, general form (CCF, OCF, DCF, JCF and the β-form, symbolic n = 3) and exercise answer on this page was recomputed in sympy. All 21 checks passed on 2026-12-12.</p>
+  <p>Sources: lecture slides L01–L03 only. <code>concepts/chap2.md</code> and <code>state_space_transformation.md</code> weren't used (AI-generated, unverified).</p>
 </footer>
 </div>
 
@@ -337,3 +698,5 @@ code{font-family:var(--mono);font-size:.85em}
 window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>

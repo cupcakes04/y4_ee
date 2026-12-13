@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-Space L06</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* One reading column. Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
+:root{
+  --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
+  --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
+  --added:#8a5a00; --addedbg:#fff4dc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
+  padding:1px 6px;border-radius:3px;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
+/* role legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
+.bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
+mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* big idea */
+.idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.idea .eq{font-size:1.15rem;overflow-x:auto}
+/* links strip */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
+.strip > div:last-child{border-right:0}
+.strip .q{font-weight:600}
+.strip .a{font-size:.88rem;color:var(--muted)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
+/* lecture sections */
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
+.lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+figure .scroll{overflow-x:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+/* canonical forms grid */
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
+.form .use{font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.forms{grid-template-columns:1fr}}
+/* memorise box */
+.mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.mem li{overflow-x:auto}
+/* watch-outs */
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
+.watch b{font-family:var(--cond)}
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:var(--mono);font-size:.85em}
+/* ---- widget ---- */
+.widget{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.wctl label{font-family:var(--mono);font-size:.85rem;display:flex;align-items:center;gap:10px}
+.wctl input[type=range]{width:min(320px,60vw);accent-color:var(--A)}
+.wctl output{font-family:var(--mono);min-width:3.5em;display:inline-block}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;font-size:.92rem}
+.wread .k{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.case{font-family:var(--cond);font-weight:600;font-size:1.1rem}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--A);border-right:1.5px solid var(--A);border-radius:3px;font-family:var(--mono);color:var(--A);text-align:right}
+.wplots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wplots figure{padding:10px}
+.wplots svg{display:block;width:100%;height:auto}
+.wplots svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots .axis{stroke:var(--muted);stroke-width:1}
+.wplots .grid{stroke:var(--rule);stroke-width:1}
+.wplots .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+@media (max-width:640px){.wplots{grid-template-columns:1fr}}
+.typo{border-left:3px solid #b3261e;padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.93rem;max-width:72ch}
+@media (prefers-color-scheme: dark){.typo{border-left-color:#f2a196}}
+.verdict{font-family:var(--cond);font-weight:600}
+.yes{color:var(--D)} .no{color:#b3261e}
+@media (prefers-color-scheme: dark){.no{color:#f2a196}}
+.wplots .zero{stroke:var(--C);stroke-width:2.2;fill:var(--panel)}
+.wplots .curve{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .here{fill:var(--C)}
+.wplots .hit{fill:none;stroke:#b3261e;stroke-width:1.5}
+.mat3{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:3px;font-family:var(--mono);text-align:right}
+.mat3 .cB{color:var(--B)}
+.sys{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+.sys:first-of-type{border-top:0}
+.mirror td, .mirror th{vertical-align:middle}
+.mirror td:first-child{white-space:normal}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.seg button{font:inherit;font-family:var(--mono);font-size:.8rem;padding:4px 10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.wplots .curveM{stroke:var(--B);stroke-width:2;fill:none}
+.wplots .curveO{stroke:var(--C);stroke-width:2;fill:none}
+.wplots .hereM{fill:var(--B)} .wplots .hereO{fill:var(--C)}
+.mtab{border-collapse:collapse;font-size:.85rem}
+.mtab td{padding:2px 10px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">EEEE4064 Advanced Control · L06 · read without the slides</span>
+  <h1>Observability in state space, L06</h1>
+  <p class="lede">Everything from L06 is on this page: the rank test, inspection, the s-plane view, duality and detectability. It includes all three worked examples and the Segway case study, with a hidden answer. L06 is the mirror image of L05, so the page opens with a side-by-side table. Working tagged <span class="skip">derivation · skippable</span> shows where something comes from. Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="sw bgA"></i><b class="tA">A</b>&nbsp;dynamics (holds the poles)</span>
+    <span><i class="sw bgB"></i><b class="tB">B</b>&nbsp;where u enters</span>
+    <span><i class="sw bgC"></i><b class="tC">C</b>&nbsp;how y is read off</span>
+    <span><i class="sw bgD"></i><b class="tD">D</b>&nbsp;u straight to y</span>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#mirror">0 Mirror table</a>
+    <a href="#concept">1 The idea</a>
+    <a href="#rank">2 Rank test</a>
+    <a href="#inspect">3 By inspection</a>
+    <a href="#splane">4 s-plane (slider)</a>
+    <a href="#dual">5 Duality</a>
+    <a href="#detect">6 Detectability</a>
+    <a href="#segway">7 Case study</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">The one idea behind L06 <span class="add">added</span></span>
+  <p><b>Can you work out every state just by watching the output?</b> If some part of the system never shows up in y, you can watch y forever and still not know what that part is doing. Controllability asks whether u can reach every state; observability asks whether y can see every state. Same question, opposite end.</p>
+  <p>Analogy: a car dashboard. If the engine temperature never affects any gauge, no amount of watching the dashboard tells you it's overheating. It matters because state feedback (L07–08) needs <i>every</i> state, but usually only some are measured. The rest must be estimated by an observer (L09–11), and that's possible only if the system is observable.</p>
+</div>
+
+<!-- ======================================================= MIRROR TABLE -->
+<section class="lec" id="mirror">
+  <div class="lec-head"><span class="num">L06 · 0</span><h2>L05 vs L06: the mirror table <span class="add">added</span></h2></div>
+  <p class="lede">Every L06 test is an L05 test with B swapped for C, and rows swapped for columns. Learn one column of this table and you get the other.</p>
+  <div class="tablewrap">
+  <table class="cmp mirror">
+    <tr><th></th><th>Controllability (L05)</th><th>Observability (L06)</th></tr>
+    <tr><td>Question</td><td>Can <b class="tB">u</b> reach every state?</td><td>Can <b class="tC">y</b> see every state?</td></tr>
+    <tr><td>Rank test (rank n)</td><td>\(\mathbf M=[\class{mB}{\mathbf B}\;\;\mathbf A\class{mB}{\mathbf B}\;\cdots\;\mathbf A^{n-1}\class{mB}{\mathbf B}]\)</td><td>\(\mathbf O=[\class{mC}{\mathbf C}^T\;\;\mathbf A^T\class{mC}{\mathbf C}^T\;\cdots\;(\mathbf A^T)^{n-1}\class{mC}{\mathbf C}^T]\)</td></tr>
+    <tr><td>Diagonal form</td><td>no zero <b>row</b> in \(\mathbf P^{-1}\class{mB}{\mathbf B}\)</td><td>no zero <b>column</b> in \(\class{mC}{\mathbf C}\mathbf P\)</td></tr>
+    <tr><td>Jordan form</td><td>row of \(\mathbf S^{-1}\mathbf B\) at the <b>last</b> row of each block \(\neq0\)</td><td>column of \(\mathbf C\mathbf S\) at the <b>first</b> column of each block \(\neq0\)</td></tr>
+    <tr><td>s-plane</td><td colspan="2">A cancellation means a mode is lost to u <i>or</i> y, depending on the realisation. No cancellation ⟺ controllable <b>and</b> observable.</td></tr>
+    <tr><td>Weaker version</td><td><b>Stabilizable</b>: every uncontrollable mode is stable</td><td><b>Detectable</b>: every unobservable mode is stable</td></tr>
+    <tr><td>Mode test (rank n)</td><td>\([\lambda_i\mathbf I-\mathbf A\;\;\class{mB}{\mathbf B}]\)</td><td>\(\begin{bmatrix}\lambda_i\mathbf I-\mathbf A\\\class{mC}{\mathbf C}\end{bmatrix}\)</td></tr>
+    <tr><td>Needed for</td><td>Pole placement (L07–08)</td><td>Observers (L09–11)</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ======================================================= 1 CONCEPT -->
+<section class="lec" id="concept">
+  <div class="lec-head"><span class="num">L06 · 1</span><h2>What observability means</h2></div>
+  <div class="part">
+    <ul>
+      <li><b>Why it matters:</b> observability is about <b>reconstructing unmeasurable states from measured ones</b>, in the shortest possible time.</li>
+      <li><b>In practice:</b> state feedback needs every state, but some can't be measured directly. Those have to be <b>estimated</b> before the control signal can be built.</li>
+      <li><b>Definition:</b> the system is <b>completely observable</b> if every initial state \(\mathbf x(t_0)\) can be worked out from watching \(y(t)\) over a finite time.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 2 RANK TEST -->
+<section class="lec" id="rank">
+  <div class="lec-head"><span class="num">L06 · 2</span><h2>The observability matrix (rank test)</h2></div>
+  <div class="part">
+    <h3>Condition (memorise)</h3>
+    <p>The system is completely observable <b>if and only if</b> the observability matrix has rank n, i.e. n linearly independent rows:</p>
+    <div class="m">\[\mathbf O=\begin{bmatrix}\class{mC}{\mathbf C}^T&\class{mA}{\mathbf A}^T\class{mC}{\mathbf C}^T&\cdots&(\class{mA}{\mathbf A}^T)^{n-1}\class{mC}{\mathbf C}^T\end{bmatrix}\]</div>
+    <div class="watch">
+      <p><b>Easier form to compute</b> <span class="add">added</span>: O is just the transpose of the stacked matrix below, so it has the same rank. Each row is the previous row times A, with no transposes needed. Single output: check \(|\mathbf O|\neq0\).</p>
+      <div class="m">\[\mathbf O^T=\begin{bmatrix}\class{mC}{\mathbf C}\\\class{mC}{\mathbf C}\class{mA}{\mathbf A}\\\vdots\\\class{mC}{\mathbf C}\class{mA}{\mathbf A}^{n-1}\end{bmatrix}\]</div>
+    </div>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Why these rows <span class="add">added</span>: with u = 0, \(y=\mathbf C\mathbf x\). Differentiate: \(\dot y=\mathbf C\dot{\mathbf x}=\mathbf C\mathbf A\mathbf x\), then \(\ddot y=\mathbf C\mathbf A^2\mathbf x\), and so on. Stack them: \([y;\dot y;\dots]=\mathbf O^T\mathbf x\). Watching y gives you the left side, so you can solve for x exactly when \(\mathbf O^T\) has rank n. As in L05, Cayley–Hamilton means you can stop at \(\mathbf A^{n-1}\).</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L06 Example 1</span><h4>All three properties for one system</h4></div>
+    <p class="q">Investigate the state controllability, output controllability and observability of \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}1&1\\-2&-1\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\1\end{bmatrix}}u,\ \ y=\class{mC}{\begin{bmatrix}1&0\end{bmatrix}}\mathbf x\).</p>
+    <ol class="steps">
+      <li><div><p><b>State controllability (L05):</b> \(\mathbf A\mathbf B=\begin{bmatrix}1\\-1\end{bmatrix}\), so \(\mathbf M=[\mathbf B\;\mathbf A\mathbf B]=\begin{bmatrix}0&1\\1&-1\end{bmatrix}\), rank 2. <span class="verdict yes">Completely state controllable.</span></p></div></li>
+      <li><div><p><b>Output controllability (L05):</b> \(\mathbf N=[\mathbf C\mathbf B\;\;\mathbf C\mathbf A\mathbf B]=[0\;\;1]\), rank 1 = m, the number of outputs. <span class="verdict yes">Completely output controllable.</span></p></div></li>
+      <li><div><p><b>Observability:</b> \(\mathbf C^T=\begin{bmatrix}1\\0\end{bmatrix}\) and \(\mathbf A^T\mathbf C^T=\begin{bmatrix}1&-2\\1&-1\end{bmatrix}\begin{bmatrix}1\\0\end{bmatrix}=\begin{bmatrix}1\\1\end{bmatrix}\), so</p>
+        <div class="m">\[\mathbf O=[\mathbf C^T\;\;\mathbf A^T\mathbf C^T]=\begin{bmatrix}1&1\\0&1\end{bmatrix},\ \text{rank 2.}\]</div>
+        <p><span class="verdict yes">Completely observable.</span> With the stacked form: \(\mathbf C=[1\;0]\) and \(\mathbf C\mathbf A=[1\;1]\). Same rows, written the other way round.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= 3 INSPECTION -->
+<section class="lec" id="inspect">
+  <div class="lec-head"><span class="num">L06 · 3</span><h2>Observability by inspection: diagonal and Jordan forms</h2></div>
+  <div class="part">
+    <p>Diagonalise as in L04, then look at the <b>columns of the new C</b>. Each mode has its own column of C, and a zero column means that mode never reaches y.</p>
+    <h3>Diagonal condition (distinct eigenvalues)</h3>
+    <div class="m">\[\dot{\mathbf z}=\class{mA}{\begin{bmatrix}-\lambda_1&&0\\&\ddots&\\0&&-\lambda_n\end{bmatrix}}\mathbf z+\mathbf P^{-1}\mathbf B\mathbf u,\qquad \mathbf y=\class{mC}{\begin{bmatrix}cp_1&cp_2&\cdots&cp_n\end{bmatrix}}\mathbf z+\mathbf D\mathbf u\]</div>
+    <p><b>Completely observable ⟺ no column of the m×n matrix CP is all zeros.</b></p>
+    <h3>Jordan conditions (repeated eigenvalues)</h3>
+    <p>With \(\mathbf J=\mathbf S^{-1}\mathbf A\mathbf S\) and output matrix CS, the system is completely observable <b>if and only if</b>:</p>
+    <ol>
+      <li>no two Jordan blocks in J have the same eigenvalue;</li>
+      <li>the column of CS at the <b>first column of each Jordan block</b> is not all zero;</li>
+      <li>the columns of CS belonging to <b>distinct</b> eigenvalues are not all zero.</li>
+    </ol>
+    <div class="m">\[\mathbf J=\class{mA}{\left[\begin{array}{ccc|cc|cc}-\lambda_1&1&0&0&0&0&0\\0&-\lambda_1&1&0&0&0&0\\0&0&-\lambda_1&0&0&0&0\\\hline0&0&0&-\lambda_4&1&0&0\\0&0&0&0&-\lambda_4&0&0\\\hline0&0&0&0&0&-\lambda_5&0\\0&0&0&0&0&0&-\lambda_n\end{array}\right]},\qquad \mathbf C\mathbf S=\class{mC}{\begin{bmatrix}\underset{\neq0}{cs_1}&cs_2&cs_3&\underset{\neq0}{cs_4}&cs_5&\underset{\neq0}{cs_6}&\underset{\neq0}{cs_n}\end{bmatrix}}\]</div>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Why the <i>first</i> column here, but the <i>last</i> row in L05 <span class="add">added</span>: inside a block, \(\dot z_1=-\lambda_1z_1+z_2\) and \(\dot z_2=-\lambda_1z_2+z_3\), so information flows <b>up</b> the chain, from \(z_3\) to \(z_2\) to \(z_1\). The top state \(z_1\) is affected by every state in its block. If y sees \(z_1\) (first column nonzero), it indirectly sees the whole chain. If y sees only \(z_3\), it misses \(z_1\) and \(z_2\), because nothing flows back down. For controllability the input enters at the bottom and climbs up, so the last row matters there.</p>
+    </div>
+    <div class="watch">
+      <p><b>Same slide quirks as L05:</b> "eigenvectors of A are distinct/repeated" means eigen<i>values</i>, and the slides write \(-\lambda_i\) on the diagonal. Condition 1 is strict only for a <b>single output</b> <span class="add">added</span>. With several outputs, two blocks with the same eigenvalue can still be observable, provided their first columns in CS are linearly independent.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L06 Example 2</span><h4>Six systems by inspection</h4></div>
+    <div class="sys">
+      <p><b>1.</b> \(\class{mA}{\begin{bmatrix}-1&0\\0&-2\end{bmatrix}},\ \class{mC}{[1\;\;3]}\). Diagonal; neither column of C is zero. <span class="verdict yes">Completely observable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>2.</b> Same A, \(\class{mC}{[0\;\;1]}\). Column 1 is zero, so the λ = −1 mode never reaches y. <span class="verdict no">Not completely observable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>3.</b> \(\class{mA}{\begin{bmatrix}2&1&0\\0&2&1\\0&0&2\end{bmatrix}},\ \class{mC}{\begin{bmatrix}3&0&0\\4&0&0\end{bmatrix}}\). There's one 3×3 Jordan block, whose first column is [3, 4]ᵀ \(\neq0\). Columns 2 and 3 being zero doesn't matter. <span class="verdict yes">Completely observable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>4.</b> Same A, \(\class{mC}{\begin{bmatrix}0&1&3\\0&2&4\end{bmatrix}}\). The first column of the block is zero. <span class="verdict no">Not completely observable</span>, even though the other columns are full.</p>
+    </div>
+    <div class="sys">
+      <p><b>5.</b> \(\class{mA}{\left[\begin{array}{ccc|cc}2&1&0&0&0\\0&2&1&0&0\\0&0&2&0&0\\\hline0&0&0&-3&1\\0&0&0&0&-3\end{array}\right]},\ \class{mC}{\begin{bmatrix}1&1&1&0&0\\1&1&1&1&0\end{bmatrix}}\). The block for 2 starts at column 1, [1, 1]ᵀ \(\neq0\). The block for −3 starts at column 4, [0, 1]ᵀ \(\neq0\). <span class="verdict yes">Completely observable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>6.</b> Same A as 5, \(\class{mC}{\begin{bmatrix}1&1&1&0&0\\0&1&1&0&0\end{bmatrix}}\). Column 4, the start of the −3 block, is zero. <span class="verdict no">Not completely observable.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 4 S-PLANE -->
+<section class="lec" id="splane">
+  <div class="lec-head"><span class="num">L06 · 4</span><h2>Observability in the s-plane: cancellation again</h2></div>
+  <div class="part">
+    <ul>
+      <li><b>Condition:</b> complete observability needs <b>no cancellation</b> in the transfer function. If a cancellation occurs, the cancelled mode can't be seen in the output.</li>
+      <li><b>The full statement:</b> the TF has no cancellation <b>if and only if</b> the system is completely state controllable <b>and</b> completely observable. A cancelled TF doesn't carry all the information about the system.</li>
+    </ul>
+    <div class="watch">
+      <p>This slide settles the L05 caveat: a cancellation tells you <i>something</i> is lost (controllability, observability, or both), not which one. You only find out which by checking M and O for the realisation you've actually got. The slider below shows this.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L06 Example 3</span><h4>A cancellation that kills observability</h4></div>
+    <p class="q">Investigate the observability of \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\0\\1\end{bmatrix}}u,\ \ y=\class{mC}{\begin{bmatrix}4&5&1\end{bmatrix}}\mathbf x\) using several approaches.</p>
+    <ol class="steps">
+      <li><div><p><b>Rank test.</b> \(\mathbf C^T=[4,5,1]^T\), \(\mathbf A^T\mathbf C^T=[-6,-7,-1]^T\) and \((\mathbf A^T)^2\mathbf C^T=[6,5,-1]^T\), so</p>
+        <div class="m">\[\mathbf O=\begin{bmatrix}4&-6&6\\5&-7&5\\1&-1&-1\end{bmatrix},\qquad|\mathbf O|=0\]</div>
+        <p><span class="verdict no">Not completely observable.</span></p></div></li>
+      <li><div><p><b>Transfer function.</b> \(G(s)=\mathbf C(s\mathbf I-\mathbf A)^{-1}\mathbf B\):</p>
+        <div class="m">\[G(s)=[4\;5\;1]\begin{bmatrix}s&-1&0\\0&s&-1\\6&11&s+6\end{bmatrix}^{-1}\begin{bmatrix}0\\0\\1\end{bmatrix}=\frac{s^2+5s+4}{s^3+6s^2+11s+6}\]</div>
+        <div class="m">\[=\frac{(s+1)(s+4)}{(s+1)(s+2)(s+3)}=\frac{s+4}{(s+2)(s+3)}\]</div>
+        <p>The (s + 1) cancels, which confirms the system isn't completely observable. The λ = −1 mode is invisible in y.</p></div></li>
+    </ol>
+    <div class="watch">
+      <p><b>Link to L05</b> <span class="add">added</span>: this system is in <b>CCF</b> (B = [0 0 1]ᵀ, numerator in C), so it's <b>controllable</b> (rank M = 3) but unobservable. In L05 Example 3 the β-form put the cancellation on the controllability side instead. The mode test confirms which mode is lost here: \([\lambda\mathbf I-\mathbf A;\ \mathbf C]\) drops to rank 2 only at λ = −1. That mode is stable, so the system is still <b>detectable</b> (section 6).</p>
+    </div>
+  </div>
+
+  <div class="widget" id="obsw">
+    <p style="font-size:.92rem">The same transfer function \(G(s)=\dfrac{s-q}{(s+2.5)(s-1)}\) in two realisations. Move the zero q and switch between them. In the β-form (as in L05), a cancellation breaks <b class="tB">M</b>. In CCF (as in L06 Example 3), the same cancellation breaks <b class="tC">O</b>.</p>
+    <div class="wctl">
+      <div class="seg" role="group" aria-label="Realisation">
+        <button type="button" data-r="beta" aria-pressed="false">β-form (L02/L05)</button>
+        <button type="button" data-r="ccf" aria-pressed="true">CCF (L03/L06)</button>
+      </div>
+      <label for="oq">zero q <input type="range" id="oq" min="-4" max="3" step="0.1" value="-2.5"><output id="oqout">−2.5</output></label>
+      <div class="presets" role="group" aria-label="Zero positions">
+        <button type="button" data-q="-2.5">q = −2.5 cancels stable pole</button>
+        <button type="button" data-q="1">q = 1 cancels unstable pole</button>
+        <button type="button" data-q="-1">q = −1 no cancellation</button>
+      </div>
+    </div>
+    <div class="wread">
+      <span class="k">Matrices</span><span id="oBC" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">|M|, |O|</span><span id="odets" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">Properties</span><span id="oprops"></span>
+      <span class="k">Modes</span><span><table class="mtab" id="omodes"></table></span>
+    </div>
+    <div class="wplots">
+      <figure>
+        <svg id="os" viewBox="0 0 300 160" role="img" aria-label="s-plane with poles at minus 2.5 and plus 1 and a movable zero"></svg>
+        <figcaption>s-plane: poles × (fixed), zero ○ (moves).</figcaption>
+      </figure>
+      <figure>
+        <svg id="od" viewBox="0 0 300 180" role="img" aria-label="Determinants of M and O against q for the chosen realisation"></svg>
+        <figcaption><span class="tB">|M|</span> and <span class="tC">|O|</span> against q. Whichever one depends on q crosses zero at both poles.</figcaption>
+      </figure>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">Things to notice <span class="add">added</span>: the TF is the same in both realisations; only where the loss shows up changes. In CCF, M never depends on q (|M| = −1), so CCF is always controllable. In the β-form, O never depends on q (|O| = 1), so it's always observable. Cancelling the stable pole (q = −2.5) keeps the system stabilizable and detectable. Cancelling the unstable pole (q = 1) breaks one of them, depending on the realisation.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 5 DUALITY -->
+<section class="lec" id="dual">
+  <div class="lec-head"><span class="num">L06 · 5</span><h2>Duality</h2></div>
+  <div class="part">
+    <p><b>Principle of duality:</b> system S₁ is completely state controllable <b>if and only if</b> its dual S₂ is completely observable, and vice versa.</p>
+    <div class="m">\[S_1:\ \begin{cases}\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\class{mB}{\mathbf B}\mathbf u\\ \mathbf y=\class{mC}{\mathbf C}\mathbf x\end{cases}\qquad\qquad S_2:\ \begin{cases}\dot{\mathbf z}=\class{mA}{\mathbf A^T}\mathbf z+\class{mC}{\mathbf C^T}\mathbf v\\ \mathbf n=\class{mB}{\mathbf B^T}\mathbf z\end{cases}\]</div>
+    <p>To build the dual: transpose A, and swap B and C, transposing each.</p>
+    <ul>
+      <li><b>Why it matters:</b> it links controllability and observability. You can check a system's observability by testing the controllability of its dual. Duality also lets observer problems (L09–11) use the <b>same design tools</b> as controller problems (L07–08), with the right substitutions.</li>
+      <li>Quick check <span class="add">added</span>: S₂'s controllability matrix is \([\mathbf C^T\;\;\mathbf A^T\mathbf C^T\;\cdots]\), which is exactly S₁'s O. Seen before: OCF = CCF transposed (L03) is this same duality.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 6 DETECTABILITY -->
+<section class="lec" id="detect">
+  <div class="lec-head"><span class="num">L06 · 6</span><h2>Detectability</h2></div>
+  <div class="part">
+    <ul>
+      <li>A fully observable system is always <b>detectable</b>.</li>
+      <li>A partly observable system is detectable if <b>all its unobservable modes are stable</b>, whether or not its observable modes are stable.</li>
+      <li>Detectability is the <b>dual of stabilizability</b> (L05).</li>
+    </ul>
+    <p><b>Mode test</b> <span class="add">added, mirror of L05's</span>: mode \(\lambda_i\) is observable if \(\begin{bmatrix}\lambda_i\mathbf I-\mathbf A\\\mathbf C\end{bmatrix}\) has rank n. Check every mode with real part ≥ 0. If they all pass, the system is detectable. In words: whatever you can't see must die out by itself, so the estimate can't drift off unnoticed.</p>
+  </div>
+
+  <div class="mem">
+    <h3>Can't rebuild: memorise</h3>
+    <ul>
+      <li>Observable ⟺ \(\mathbf O=[\mathbf C^T\;\mathbf A^T\mathbf C^T\;\cdots\;(\mathbf A^T)^{n-1}\mathbf C^T]\) has rank n. Equivalently, the stacked \([\mathbf C;\mathbf C\mathbf A;\dots;\mathbf C\mathbf A^{n-1}]\) has rank n.</li>
+      <li>Diagonal form: no zero column in CP. Jordan form: the column at the <b>first</b> column of each block and each distinct column are nonzero, and no two blocks share an eigenvalue.</li>
+      <li>No cancellation in G(s) ⟺ controllable <b>and</b> observable.</li>
+      <li>Dual: A → Aᵀ, B → Cᵀ, C → Bᵀ. Controllable ⟺ the dual is observable.</li>
+      <li>Detectable ⟺ every unobservable mode is stable (the dual of stabilizable).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 7 CASE STUDY -->
+<section class="lec" id="segway">
+  <div class="lec-head"><span class="num">L06 · 7</span><h2>Case study: a Segway</h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">L06 Exercise</span><h4>How would you help design its controller?</h4></div>
+    <p class="q">A Segway manufacturer asks for help with design and control. Using L01–L06, how would you approach it? The states are position x, velocity ẋ, tilt angle θ and tilt rate θ̇:</p>
+    <div class="m">\[\begin{bmatrix}\dot x\\\ddot x\\\dot\theta\\\ddot\theta\end{bmatrix}=\class{mA}{\begin{bmatrix}0&1&0&0\\0&-0.107&21.344&0\\0&0&0&1\\0&-0.047&14.106&0\end{bmatrix}}\begin{bmatrix}x\\\dot x\\\theta\\\dot\theta\end{bmatrix}+\class{mB}{\begin{bmatrix}0\\0.259\\0\\0.114\end{bmatrix}}u,\qquad \mathbf y=\class{mC}{\begin{bmatrix}0&1&0&0\\0&0&1&0\end{bmatrix}}\begin{bmatrix}x\\\dot x\\\theta\\\dot\theta\end{bmatrix}\]</div>
+    <details class="ans"><summary>Show a worked approach (numbers checked in sympy)</summary><div>
+      <p>The question is open-ended, so here's one sensible plan using only L01–L06:</p>
+      <ol class="steps">
+        <li><div><p><b>Stability (L04).</b> The eigenvalues of A are ≈ <b>+3.72</b>, 0, −0.036 and −3.79. The +3.72 root is the Segway falling over, like an inverted pendulum. <span class="verdict no">Open-loop unstable</span>, so it needs feedback.</p></div></li>
+        <li><div><p><b>Controllability (L05).</b> \(\mathbf M=[\mathbf B\;\mathbf A\mathbf B\;\mathbf A^2\mathbf B\;\mathbf A^3\mathbf B]\) has rank 4. <span class="verdict yes">Completely state controllable</span>, so pole placement (L07–08) can move all four poles, including +3.72, into the left half-plane.</p></div></li>
+        <li><div><p><b>Observability (L06).</b> The outputs are ẋ and θ, and the stacked O has rank <b>3 &lt; 4</b>. <span class="verdict no">Not completely observable.</span> The lost mode is position x itself, λ = 0. A's first column is all zeros, so x never feeds back into anything, and the outputs can't reveal it. The mode test at λ = 0 gives rank 3.</p></div></li>
+        <li><div><p><b>Detectability (L06).</b> The unobservable mode has λ = 0, which is not stable in the strict sense (it doesn't decay). So it's <b>not detectable</b>: an estimate of x would drift without bound. If you only care about balancing (ẋ, θ, θ̇), that's acceptable. If position matters, <b>add a position sensor</b> (a wheel encoder measuring x). With \(\mathbf C\) including x, rank O = 4 <span class="add">added, checked</span>.</p></div></li>
+        <li><div><p><b>Plan going forward.</b> Two of the four states (x and θ̇) aren't measured, so use state feedback u = −Kx from pole placement (L07–08), fed by an observer that estimates the unmeasured states (L09–11), and then discretise for the microcontroller (L12).</p></div></li>
+      </ol>
+    </div></details>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L06 points next</span>
+    <ul>
+      <li><b>L07–08 pole placement:</b> needs controllability (L05).</li>
+      <li><b>L09–11 observers:</b> need observability (L06). By duality, observer design reuses the pole-placement tools on \((\mathbf A^T,\mathbf C^T)\).</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Checked in sympy on 2026-12-12 (11 checks, all pass): Example 1's M, N and O (and that O equals the stacked form transposed); the ranks of all six Example 2 systems; Example 3's O, |O| = 0 and G(s) after cancellation, that it's controllable, and the mode test identifying λ = −1; that the dual's controllability matrix equals O; the widget's determinants in both realisations, plus the mode tests at q = −2.5 and q = 1; and the Segway's eigenvalues, rank M = 4, rank O = 3 (4 with x measured).</p>
+  <p>Sources: lecture slides L06 only.</p>
+</footer>
+</div>
+
+<script>
+/* Realisation widget. G = (s - q)/((s+2.5)(s-1)), A = [0 1; 2.5 -1.5] in both.
+   beta-form: B = [1; -q-1.5], C = [1 0]  -> |M| = -(q+2.5)(q-1), |O| = 1
+   CCF:       B = [0; 1],      C = [-q 1] -> |M| = -1,            |O| = (q+2.5)(q-1) */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const sl=document.getElementById('oq'), out=document.getElementById('oqout');
+  const os=document.getElementById('os'), od=document.getElementById('od');
+  let real='ccf';
+  const f=v=>{v=Math.abs(v)<5e-9?0:v;return (Math.round(v*100)/100).toString().replace('-','−');};
+  function el(p,tag,a,t){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;}
+  const A=[[0,1],[2.5,-1.5]];
+  const rank23=m=>{const mn=[[0,1],[0,2],[1,2]].map(([i,j])=>m[0][i]*m[1][j]-m[0][j]*m[1][i]);return mn.some(v=>Math.abs(v)>1e-9)?2:(m.flat().some(v=>Math.abs(v)>1e-9)?1:0);};
+  function mats(q){return real==='beta'?{B:[1,-q-1.5],C:[1,0]}:{B:[0,1],C:[-q,1]};}
+  function dets(q){const {B,C}=mats(q);
+    const AB=[A[0][0]*B[0]+A[0][1]*B[1],A[1][0]*B[0]+A[1][1]*B[1]];
+    const CA=[C[0]*A[0][0]+C[1]*A[1][0],C[0]*A[0][1]+C[1]*A[1][1]];
+    return {dM:B[0]*AB[1]-AB[0]*B[1], dO:C[0]*CA[1]-C[1]*CA[0], B, C};}
+  const W=300,sx=re=>12+(re+4.5)/8*(W-24);
+  const qx=x=>34+(x+4)/7*(W-46), dy=d=>10+(12-d)/24*(180-34);
+  function update(){
+    const q=parseFloat(sl.value); out.value=q.toFixed(1).replace('-','−');
+    const {dM,dO,B,C}=dets(q);
+    document.getElementById('oBC').innerHTML=`<span class="tB">B = [${f(B[0])}, ${f(B[1])}]ᵀ</span> &nbsp; <span class="tC">C = [${f(C[0])}, ${f(C[1])}]</span>`;
+    document.getElementById('odets').innerHTML=`<span class="tB">|M| = ${f(dM)}</span> &nbsp; <span class="tC">|O| = ${f(dO)}</span>`;
+    const ctl=Math.abs(dM)>1e-9, obs=Math.abs(dO)>1e-9;
+    const modes=[-2.5,1].map(l=>{
+      const Tc=[[l-A[0][0],-A[0][1],B[0]],[-A[1][0],l-A[1][1],B[1]]];
+      const To=[[l-A[0][0],-A[1][0],C[0]],[-A[0][1],l-A[1][1],C[1]]]; // transpose of [lI-A; C]
+      return {l,c:rank23(Tc)===2,o:rank23(To)===2};});
+    const stab=modes.every(m=>m.c||m.l<0), det=modes.every(m=>m.o||m.l<0);
+    const tag=(ok,y,n)=>`<b class="verdict ${ok?'yes':'no'}">${ok?y:n}</b>`;
+    document.getElementById('oprops').innerHTML=[tag(ctl,'controllable','not controllable'),tag(obs,'observable','not observable'),tag(stab,'stabilizable','not stabilizable'),tag(det,'detectable','not detectable')].join(' · ');
+    document.getElementById('omodes').innerHTML=modes.map(m=>`<tr><td style="font-family:var(--mono)">λ = ${f(m.l)}</td><td>${m.l<0?'stable':'unstable'}</td><td class="${m.c?'yes':'no'}">${m.c?'controllable':'uncontrollable'}</td><td class="${m.o?'yes':'no'}">${m.o?'observable':'unobservable'}</td></tr>`).join('');
+    // s-plane
+    os.innerHTML='';
+    for(let r=-4;r<=3;r++){el(os,'line',{x1:sx(r),x2:sx(r),y1:14,y2:134,class:'grid'});el(os,'text',{x:sx(r)-4,y:150},String(r).replace('-','−'));}
+    el(os,'line',{x1:sx(-4.5),x2:sx(3.5),y1:70,y2:70,class:'axis'});
+    el(os,'line',{x1:sx(0),x2:sx(0),y1:14,y2:134,class:'axis'});
+    el(os,'text',{x:sx(0)+4,y:22},'jω');
+    [-2.5,1].forEach(p=>{const x=sx(p),d=7;el(os,'path',{d:`M${x-d} ${70-d}L${x+d} ${70+d}M${x-d} ${70+d}L${x+d} ${70-d}`,class:'pole'});});
+    el(os,'circle',{cx:sx(q),cy:70,r:7,class:'zero'});
+    if(!(ctl&&obs)) el(os,'circle',{cx:sx(q),cy:70,r:13,class:'hit'});
+    // det curves
+    od.innerHTML='';
+    for(const d of [-12,-6,0,6,12]){el(od,'line',{x1:qx(-4),x2:qx(3),y1:dy(d),y2:dy(d),class:d===0?'axis':'grid'});el(od,'text',{x:4,y:dy(d)+4},String(d).replace('-','−'));}
+    for(let k=-4;k<=3;k++){el(od,'text',{x:qx(k)-4,y:172},String(k).replace('-','−'));}
+    let pm=[],po=[];for(let k=0;k<=140;k++){const x=-4+7*k/140,d=dets(x);pm.push(`${qx(x).toFixed(1)},${dy(d.dM).toFixed(1)}`);po.push(`${qx(x).toFixed(1)},${dy(d.dO).toFixed(1)}`);}
+    el(od,'polyline',{points:pm.join(' '),class:'curveM'});
+    el(od,'polyline',{points:po.join(' '),class:'curveO'});
+    el(od,'circle',{cx:qx(q),cy:dy(dM),r:5,class:'hereM'});
+    el(od,'circle',{cx:qx(q),cy:dy(dO),r:5,class:'hereO'});
+    el(od,'text',{x:qx(3)-8,y:dy(0)-4},'q');
+    document.querySelectorAll('#obsw .presets button').forEach(b=>b.setAttribute('aria-pressed',String(parseFloat(b.dataset.q)===q)));
+    document.querySelectorAll('#obsw .seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===real)));
+  }
+  sl.addEventListener('input',update);
+  document.querySelectorAll('#obsw .presets button').forEach(b=>b.addEventListener('click',()=>{sl.value=b.dataset.q;update();}));
+  document.querySelectorAll('#obsw .seg button').forEach(b=>b.addEventListener('click',()=>{real=b.dataset.r;update();}));
+  update();
+})();
+</script>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-Space L05</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* One reading column. Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
+:root{
+  --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
+  --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
+  --added:#8a5a00; --addedbg:#fff4dc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
+  padding:1px 6px;border-radius:3px;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
+/* role legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
+.bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
+mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* big idea */
+.idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.idea .eq{font-size:1.15rem;overflow-x:auto}
+/* links strip */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
+.strip > div:last-child{border-right:0}
+.strip .q{font-weight:600}
+.strip .a{font-size:.88rem;color:var(--muted)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
+/* lecture sections */
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
+.lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+figure .scroll{overflow-x:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+/* canonical forms grid */
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
+.form .use{font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.forms{grid-template-columns:1fr}}
+/* memorise box */
+.mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.mem li{overflow-x:auto}
+/* watch-outs */
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
+.watch b{font-family:var(--cond)}
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:var(--mono);font-size:.85em}
+/* ---- widget ---- */
+.widget{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.wctl label{font-family:var(--mono);font-size:.85rem;display:flex;align-items:center;gap:10px}
+.wctl input[type=range]{width:min(320px,60vw);accent-color:var(--A)}
+.wctl output{font-family:var(--mono);min-width:3.5em;display:inline-block}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;font-size:.92rem}
+.wread .k{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.case{font-family:var(--cond);font-weight:600;font-size:1.1rem}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--A);border-right:1.5px solid var(--A);border-radius:3px;font-family:var(--mono);color:var(--A);text-align:right}
+.wplots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wplots figure{padding:10px}
+.wplots svg{display:block;width:100%;height:auto}
+.wplots svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots .axis{stroke:var(--muted);stroke-width:1}
+.wplots .grid{stroke:var(--rule);stroke-width:1}
+.wplots .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+@media (max-width:640px){.wplots{grid-template-columns:1fr}}
+.typo{border-left:3px solid #b3261e;padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.93rem;max-width:72ch}
+@media (prefers-color-scheme: dark){.typo{border-left-color:#f2a196}}
+.verdict{font-family:var(--cond);font-weight:600}
+.yes{color:var(--D)} .no{color:#b3261e}
+@media (prefers-color-scheme: dark){.no{color:#f2a196}}
+.wplots .zero{stroke:var(--C);stroke-width:2.2;fill:var(--panel)}
+.wplots .curve{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .here{fill:var(--C)}
+.wplots .hit{fill:none;stroke:#b3261e;stroke-width:1.5}
+.mat3{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:3px;font-family:var(--mono);text-align:right}
+.mat3 .cB{color:var(--B)}
+.sys{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+.sys:first-of-type{border-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">EEEE4064 Advanced Control · L05 · read without the slides</span>
+  <h1>Controllability in state space, L05</h1>
+  <p class="lede">Everything from L05 is on this page: the rank test, the inspection test on diagonal and Jordan forms, the s-plane view, output controllability and stabilizability. It includes all five worked examples and the exercise, with a hidden answer. Working tagged <span class="skip">derivation · skippable</span> shows where something comes from. Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="sw bgA"></i><b class="tA">A</b>&nbsp;dynamics (holds the poles)</span>
+    <span><i class="sw bgB"></i><b class="tB">B</b>&nbsp;where u enters</span>
+    <span><i class="sw bgC"></i><b class="tC">C</b>&nbsp;how y is read off</span>
+    <span><i class="sw bgD"></i><b class="tD">D</b>&nbsp;u straight to y</span>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#concept">1 The idea</a>
+    <a href="#rank">2 Rank test</a>
+    <a href="#inspect">3 By inspection</a>
+    <a href="#splane">4 s-plane (slider)</a>
+    <a href="#output">5 Output controllability</a>
+    <a href="#stab">6 Stabilizability</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">The one idea behind L05 <span class="add">added</span></span>
+  <p><b>Can the input reach every state?</b> If some part of the system is physically disconnected from u, no controller can ever steer it. Every test in L05 checks for such a disconnected part, in a different way:</p>
+  <ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px">
+    <li><b>Rank test:</b> do \(\class{mB}{\mathbf B},\ \class{mA}{\mathbf A}\class{mB}{\mathbf B},\ \class{mA}{\mathbf A}^2\class{mB}{\mathbf B},\dots\) point in n different directions?</li>
+    <li><b>Inspection:</b> in diagonal or Jordan form, each mode has its own row of B. A zero row means that mode gets no input.</li>
+    <li><b>s-plane:</b> a pole-zero cancellation hides a mode from the input.</li>
+  </ul>
+  <p>Analogy: a car with a steering wheel and pedals. If one wheel's steering linkage snaps, the car is "uncontrollable" in that direction, however clever the driver is. It matters because L07–08 (pole placement) can move <i>all</i> the poles only if the system is controllable.</p>
+</div>
+
+<!-- ======================================================= 1 CONCEPT -->
+<section class="lec" id="concept">
+  <div class="lec-head"><span class="num">L05 · 1</span><h2>What controllability means</h2></div>
+  <div class="part">
+    <ul>
+      <li><b>Origin:</b> controllability and observability were introduced by <b>Rudolf Kalman</b>. Both are central to state-space design.</li>
+      <li><b>Why it matters:</b> whether a complete solution to the design problem exists can depend on them. If the system isn't controllable, the solution may not exist. An uncontrollable system has a <b>subsystem that is physically disconnected from the input</b>.</li>
+      <li><b>Definition:</b> a system is <b>state controllable</b> at \(t_0\) if an unconstrained control \(\mathbf u\) can move it from <i>any</i> initial state \(\mathbf x(t_0)\) to <i>any</i> other state in a finite time \(t_0\le t\le t_1\). If every state is controllable, the system is <b>completely state controllable</b>.</li>
+      <li><b>Models vs reality:</b> most physical systems are controllable and observable, but a mathematical <i>model</i> of them might not be.</li>
+      <li><b>Two types:</b> <b>state</b> controllability (sections 2–4) and <b>output</b> controllability (section 5). State controllability decides <b>stabilizability</b> (section 6).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 2 RANK TEST -->
+<section class="lec" id="rank">
+  <div class="lec-head"><span class="num">L05 · 2</span><h2>The controllability matrix (rank test)</h2></div>
+  <div class="part">
+    <h3>Condition (memorise)</h3>
+    <p>The system is completely state controllable <b>if and only if</b> the vectors \(\mathbf B,\mathbf A\mathbf B,\dots,\mathbf A^{n-1}\mathbf B\) are linearly independent. Equivalently, the controllability matrix has <b>full rank n</b>:</p>
+    <div class="m">\[\mathbf M=\begin{bmatrix}\class{mB}{\mathbf B}&\class{mA}{\mathbf A}\class{mB}{\mathbf B}&\class{mA}{\mathbf A}^2\class{mB}{\mathbf B}&\cdots&\class{mA}{\mathbf A}^{n-1}\class{mB}{\mathbf B}\end{bmatrix}\]</div>
+    <ul>
+      <li><b>Single input:</b> M is n×n, so just check \(|\mathbf M|\neq0\).</li>
+      <li><b>Several inputs</b> <span class="add">added</span>: M is n × (n·inputs), which isn't square. Check that its rank is n, i.e. that it has n independent columns, or equivalently some n×n block with a nonzero determinant.</li>
+      <li>Build it column by column: each new block is A times the previous one, so \(\mathbf A^2\mathbf B=\mathbf A(\mathbf A\mathbf B)\). You never need \(\mathbf A^2\) itself.</li>
+    </ul>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Why these columns <span class="add">added</span>: from x(0) = 0, the state after a short time is roughly \(\mathbf Bu\). After that, A carries it along to \(\mathbf A\mathbf B\), then \(\mathbf A^2\mathbf B\), and so on. The states you can reach are combinations of B, AB, A²B, …. The Cayley–Hamilton theorem says \(\mathbf A^n\) and higher powers add no new directions beyond \(\mathbf A^{n-1}\), so it's enough to stop at \(\mathbf A^{n-1}\mathbf B\). If those n vectors span all n directions, every state can be reached.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L05 Example 1</span><h4>Three systems, rank test</h4></div>
+    <div class="sys">
+      <p><b>1.</b> \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}1&1\\0&-1\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}1\\0\end{bmatrix}}u\)</p>
+      <p>\(\mathbf A\mathbf B=\begin{bmatrix}1\cdot1+1\cdot0\\0\cdot1-1\cdot0\end{bmatrix}=\begin{bmatrix}1\\0\end{bmatrix}\), so \(|\mathbf M|=\begin{vmatrix}1&1\\0&0\end{vmatrix}=0\). <span class="verdict no">Not completely state controllable.</span> AB points the same way as B, and nothing ever reaches \(x_2\).</p>
+    </div>
+    <div class="sys">
+      <p><b>2.</b> \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}1&1\\2&-1\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\1\end{bmatrix}}u\)</p>
+      <p>\(\mathbf A\mathbf B=\begin{bmatrix}1\\-1\end{bmatrix}\), so \(|\mathbf M|=\begin{vmatrix}0&1\\1&-1\end{vmatrix}=-1\neq0\). <span class="verdict yes">Completely state controllable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>3.</b> \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}1&1&2\\2&-1&-4\\-1&-2&1\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\1\\5\end{bmatrix}}u\)</p>
+      <p>\(\mathbf A\mathbf B=\begin{bmatrix}0+1+10\\0-1-20\\0-2+5\end{bmatrix}=\begin{bmatrix}11\\-21\\3\end{bmatrix}\), and \(\mathbf A^2\mathbf B=\mathbf A\begin{bmatrix}11\\-21\\3\end{bmatrix}=\begin{bmatrix}-4\\31\\34\end{bmatrix}\).</p>
+      <p>\(|\mathbf M|=\begin{vmatrix}0&11&-4\\1&-21&31\\5&3&34\end{vmatrix}=899\neq0\). <span class="verdict yes">Completely state controllable.</span></p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">L05 Exercise 1</span><h4>Try it with the rank test</h4></div>
+    <div class="m">\[\textbf{1.}\ \dot{\mathbf x}=\begin{bmatrix}-1&0\\0&-2\end{bmatrix}\mathbf x+\begin{bmatrix}2\\5\end{bmatrix}u\qquad \textbf{2.}\ \dot{\mathbf x}=\begin{bmatrix}-1&0\\0&-2\end{bmatrix}\mathbf x+\begin{bmatrix}2\\0\end{bmatrix}u\qquad \textbf{3.}\ \dot{\mathbf x}=\begin{bmatrix}-1&1&0\\0&-1&0\\0&0&-2\end{bmatrix}\mathbf x+\begin{bmatrix}0\\4\\3\end{bmatrix}u\]</div>
+    <details class="ans"><summary>Show answer (checked in sympy)</summary><div>
+      <p><b>1.</b> \(\mathbf M=\begin{bmatrix}2&-2\\5&-10\end{bmatrix}\), \(|\mathbf M|=-10\). <span class="verdict yes">Controllable.</span></p>
+      <p><b>2.</b> \(\mathbf M=\begin{bmatrix}2&-2\\0&0\end{bmatrix}\), \(|\mathbf M|=0\). <span class="verdict no">Not controllable</span>: \(x_2\) gets no input.</p>
+      <p><b>3.</b> \(\mathbf M=\begin{bmatrix}0&4&-8\\4&-4&4\\3&-6&12\end{bmatrix}\), \(|\mathbf M|=-48\). <span class="verdict yes">Controllable.</span></p>
+      <p>These are the same three systems as Example 2, parts 1–3, below. There, the same answers come straight from inspection, with no arithmetic.</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ======================================================= 3 INSPECTION -->
+<section class="lec" id="inspect">
+  <div class="lec-head"><span class="num">L05 · 3</span><h2>Controllability by inspection: diagonal and Jordan forms</h2></div>
+  <div class="part">
+    <p>Put the system into diagonal or Jordan form (L04), then just <b>look at the rows of the new B</b>. Each mode has its own row. In diagonal form the modes don't interact, so the input can only reach a mode through that mode's row.</p>
+    <h3>Diagonal condition (distinct eigenvalues)</h3>
+    <p>With \(\mathbf x=\mathbf P\mathbf z\), \(\mathbf D=\mathbf P^{-1}\mathbf A\mathbf P\) diagonal and \(\mathbf E=\mathbf P^{-1}\mathbf B\):</p>
+    <div class="m">\[\dot{\mathbf z}=\mathbf D\mathbf z+\mathbf E\mathbf u,\qquad \begin{bmatrix}\dot z_1\\\dot z_2\\\vdots\\\dot z_n\end{bmatrix}=\class{mA}{\begin{bmatrix}-\lambda_1&0&\cdots&0\\0&-\lambda_2&\cdots&0\\\vdots&&\ddots&\vdots\\0&0&\cdots&-\lambda_n\end{bmatrix}}\begin{bmatrix}z_1\\z_2\\\vdots\\z_n\end{bmatrix}+\class{mB}{\begin{bmatrix}e_1\\e_2\\\vdots\\e_n\end{bmatrix}}\mathbf u\]</div>
+    <p><b>Completely state controllable ⟺ no row of E is all zeros.</b></p>
+    <h3>Jordan conditions (repeated eigenvalues)</h3>
+    <p>With \(\mathbf x=\mathbf S\mathbf z\), \(\mathbf J=\mathbf S^{-1}\mathbf A\mathbf S\) in Jordan form and \(\mathbf G=\mathbf S^{-1}\mathbf B\), the system is completely state controllable <b>if and only if</b>:</p>
+    <ol>
+      <li>no two Jordan blocks in J have the same eigenvalue;</li>
+      <li>the row of G at the <b>last row of each Jordan block</b> is not all zero;</li>
+      <li>each row of G belonging to a <b>distinct</b> eigenvalue is not all zero.</li>
+    </ol>
+    <div class="m">\[\dot{\mathbf z}=\class{mA}{\left[\begin{array}{ccc|cc|cc}-\lambda_1&1&0&0&0&0&0\\0&-\lambda_1&1&0&0&0&0\\0&0&-\lambda_1&0&0&0&0\\\hline0&0&0&-\lambda_4&1&0&0\\0&0&0&0&-\lambda_4&0&0\\\hline0&0&0&0&0&-\lambda_5&0\\0&0&0&0&0&0&-\lambda_n\end{array}\right]}\mathbf z+\class{mB}{\begin{bmatrix}g_1\\g_2\\g_3\\g_4\\g_5\\g_6\\g_n\end{bmatrix}}\mathbf u\qquad \begin{aligned}&\\&\\&g_3\neq0\ \text{(end of block 1)}\\&\\&g_5\neq0\ \text{(end of block 2)}\\&g_6\neq0\ \text{(distinct)}\\&g_n\neq0\ \text{(distinct)}\end{aligned}\]</div>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Why only the <i>last</i> row of a Jordan block matters <span class="add">added</span>: inside a block, each state is driven by the one below it through the 1 above the diagonal (\(\dot z_1=-\lambda_1z_1+z_2+\dots\), \(\dot z_2=-\lambda_1z_2+z_3+\dots\)). So if the input reaches the bottom state of the chain, it reaches the whole chain from there. If the bottom row of G is zero, nothing gets in at the bottom. The rows above it can't help either, because they only feed upwards.</p>
+    </div>
+    <div class="watch">
+      <p><b>Notation on the slides:</b> they write \(-\lambda_i\) on the diagonal, so the eigenvalues there are \(-\lambda_i\). In L04 the diagonal held \(\lambda_i\) directly. Either way, the diagonal entries are the eigenvalues; only the label differs. The slide also says "if the eigen<i>vectors</i> of A are distinct", which should read eigen<i>values</i>.</p>
+      <p><b>Condition 1 and several inputs</b> <span class="add">added</span>: with a <b>single</b> input, two blocks with the same eigenvalue always make the system uncontrollable, so condition 1 is a hard rule. With several inputs it can still be controllable, provided the G rows at the ends of those blocks are linearly independent. None of the lecture's examples hit this case.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L05 Example 2</span><h4>Eight systems by inspection</h4></div>
+    <div class="sys">
+      <p><b>1.</b> \(\class{mA}{\begin{bmatrix}-1&0\\0&-2\end{bmatrix}},\ \class{mB}{\begin{bmatrix}2\\5\end{bmatrix}}\). Diagonal, and no zero row in B. <span class="verdict yes">Completely state controllable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>2.</b> \(\class{mA}{\begin{bmatrix}-1&0\\0&-2\end{bmatrix}},\ \class{mB}{\begin{bmatrix}2\\0\end{bmatrix}}\). Row 2 of B is zero, so the λ = −2 mode gets no input. <span class="verdict no">Not completely state controllable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>3.</b> \(\class{mA}{\left[\begin{array}{cc|c}-1&1&0\\0&-1&0\\\hline0&0&-2\end{array}\right]},\ \class{mB}{\begin{bmatrix}0\\4\\3\end{bmatrix}}\). Jordan block for −1 (rows 1–2): its last row, row 2, is 4 \(\neq0\). Distinct −2 (row 3): 3 \(\neq0\). Row 1 being 0 doesn't matter. <span class="verdict yes">Completely state controllable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>4.</b> Same A as 3, two inputs: \(\class{mB}{\begin{bmatrix}4&2\\0&0\\3&0\end{bmatrix}}\). Row 2 is the last row of the −1 block, and it's all zero. <span class="verdict no">Not completely state controllable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>5.</b> \(\class{mA}{\left[\begin{array}{ccc|cc}-2&1&0&0&0\\0&-2&1&0&0\\0&0&-2&0&0\\\hline0&0&0&-5&1\\0&0&0&0&-5\end{array}\right]},\ \class{mB}{\begin{bmatrix}0&1\\0&0\\3&0\\0&0\\2&1\end{bmatrix}}\). The −2 block ends at row 3, which is [3 0] \(\neq0\). The −5 block ends at row 5, which is [2 1] \(\neq0\). <span class="verdict yes">Completely state controllable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>6.</b> Same A as 5, with \(\class{mB}{\mathbf B=[4\;2\;1\;3\;0]^T}\). Row 5, the end of the −5 block, is 0. <span class="verdict no">Not completely state controllable.</span> Row 4 = 3 doesn't help, because it isn't the last row of its block.</p>
+    </div>
+    <div class="sys">
+      <p><b>7.</b> \(\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-24&-26&-9\end{bmatrix}},\ \class{mB}{\begin{bmatrix}0\\3\\0\end{bmatrix}}\). Not diagonal, so inspection can't be used yet; diagonalise first (L04).</p>
+      <ol class="steps">
+        <li><div><p>\(|\lambda\mathbf I-\mathbf A|=\lambda^3+9\lambda^2+26\lambda+24=0\), so \(\lambda=-2,-3,-4\): real and distinct, use \(\mathbf x=\mathbf P\mathbf z\).</p></div></li>
+        <li><div><p>\(\mathbf P=\begin{bmatrix}1&1&1\\-2&-3&-4\\4&9&16\end{bmatrix},\quad \mathbf P^{-1}=\begin{bmatrix}6&3.5&0.5\\-8&-6&-1\\3&2.5&0.5\end{bmatrix}\)</p></div></li>
+        <li><div><p>\(\dot{\mathbf z}=\class{mA}{\begin{bmatrix}-2&0&0\\0&-3&0\\0&0&-4\end{bmatrix}}\mathbf z+\class{mB}{\begin{bmatrix}10.5\\-18\\7.5\end{bmatrix}}u\). Only P⁻¹'s middle column matters, since B = 3 × e₂: 3 × [3.5, −6, 2.5]. No zero row. <span class="verdict yes">Completely state controllable.</span></p></div></li>
+      </ol>
+    </div>
+    <div class="sys">
+      <p><b>8.</b> \(\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-3&-7&-5\end{bmatrix}},\ \class{mB}{\begin{bmatrix}2\\0\\0\end{bmatrix}}\).</p>
+      <ol class="steps">
+        <li><div><p>\(|\lambda\mathbf I-\mathbf A|=\lambda^3+5\lambda^2+7\lambda+3=(\lambda+1)^2(\lambda+3)\), so \(\lambda_1=\lambda_2=-1,\ \lambda_3=-3\). The root is repeated, so use \(\mathbf x=\mathbf S\mathbf z\).</p></div></li>
+        <li><div><p>\(\mathbf S=\begin{bmatrix}1&0&1\\\lambda_1&1&\lambda_3\\\lambda_1^2&2\lambda_1&\lambda_3^2\end{bmatrix}=\begin{bmatrix}1&0&1\\-1&1&-3\\1&-2&9\end{bmatrix},\quad \mathbf S^{-1}=\begin{bmatrix}0.75&-0.5&-0.25\\1.5&2&0.5\\0.25&0.5&0.25\end{bmatrix}\)</p></div></li>
+        <li><div><p>\(\dot{\mathbf z}=\class{mA}{\left[\begin{array}{cc|c}-1&1&0\\0&-1&0\\\hline0&0&-3\end{array}\right]}\mathbf z+\class{mB}{\begin{bmatrix}1.5\\3\\0.5\end{bmatrix}}u\). The end of the −1 block is row 2 = 3 \(\neq0\), and the distinct −3 row is 0.5 \(\neq0\). <span class="verdict yes">Completely state controllable.</span></p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 4 S-PLANE -->
+<section class="lec" id="splane">
+  <div class="lec-head"><span class="num">L05 · 4</span><h2>Controllability in the s-plane: pole-zero cancellation</h2></div>
+  <div class="part">
+    <p><b>Condition (as lectured):</b> complete state controllability needs <b>no cancellation</b> in the transfer function (or transfer matrix). If a pole and a zero cancel, the system can't be controlled in the direction of the cancelled mode.</p>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L05 Example 3</span><h4>A cancellation, checked two ways</h4></div>
+    <p class="q">Determine the state controllability of \(\dfrac{Y(s)}{U(s)}=\dfrac{s+2.5}{(s+2.5)(s-1)}\) using several approaches.</p>
+    <ol class="steps">
+      <li><div><p><b>s-plane:</b> \((s+2.5)\) cancels, leaving \(\frac{1}{s-1}\). Cancellation means control of that mode is lost. <span class="verdict no">Not completely state controllable.</span></p></div></li>
+      <li><div><p><b>Rank test:</b> build the state space with the L02 "nth-order" (β) method. The denominator is \(s^2+1.5s-2.5\), so \(a_1=1.5,\ a_2=-2.5\), and the numerator gives \(b_1=1,\ b_2=2.5\). Then \(\beta_1=1\) and \(\beta_2=2.5-1.5(1)=1\):</p>
+        <div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1\\2.5&-1.5\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}1\\1\end{bmatrix}}u,\qquad |\mathbf M|=|\mathbf B\;\;\mathbf A\mathbf B|=\begin{vmatrix}1&1\\1&1\end{vmatrix}=0\]</div>
+        <p>This confirms it's not completely state controllable.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="watch">
+    <p><b>Important caveat</b> <span class="add">added, checked in sympy</span>: a cancellation means the cancelled mode is lost to <i>either</i> the input <i>or</i> the output, and which one depends on the realisation you choose. Write the same TF in <b>CCF</b> (L03), with A the same companion, \(\mathbf B=[0\;1]^T\) and \(\mathbf C=[2.5\;\;1]\). Then \(|\mathbf M|=-1\neq0\), so it's controllable, but it's <b>unobservable</b> (L06). The lecture's β-form realisation puts the loss on the input side. In an exam, state which realisation you're using, then check M.</p>
+  </div>
+
+  <div class="widget" id="cancw">
+    <p style="font-size:.92rem">Move the zero of \(G(s)=\dfrac{s-q}{(s+2.5)(s-1)}\) along the real axis. The realisation is the β-form from Example 3, so \(\class{mB}{\mathbf B=[1,\;-q-1.5]^T}\). Watch \(|\mathbf M|\) go to zero exactly when the zero lands on a pole.</p>
+    <div class="wctl">
+      <label for="qslider">zero q <input type="range" id="qslider" min="-4" max="3" step="0.1" value="-1"><output id="qout">−1.0</output></label>
+      <div class="presets" role="group" aria-label="Zero positions">
+        <button type="button" data-q="-2.5">q = −2.5 cancels stable pole</button>
+        <button type="button" data-q="1">q = 1 cancels unstable pole</button>
+        <button type="button" data-q="-1">q = −1 no cancellation</button>
+      </div>
+    </div>
+    <div class="wread">
+      <span class="k">G(s)</span><span id="cG" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">M</span><span><span class="mat3" id="cM"><span class="cB">1</span><span>1</span><span class="cB">1</span><span>1</span></span> <span id="cdet" style="font-family:var(--mono);font-size:.88rem;margin-left:10px"></span></span>
+      <span class="k">Controllable</span><span id="cctl" class="verdict"></span>
+      <span class="k">Modes</span><span id="cmodes" style="font-size:.88rem"></span>
+      <span class="k">Stabilizable</span><span id="cstab" class="verdict"></span>
+    </div>
+    <div class="wplots">
+      <figure>
+        <svg id="cs" viewBox="0 0 300 160" role="img" aria-label="s-plane with poles at minus 2.5 and plus 1 and a movable zero"></svg>
+        <figcaption>s-plane: poles × (fixed), zero ○ (moves).</figcaption>
+      </figure>
+      <figure>
+        <svg id="cd" viewBox="0 0 300 160" role="img" aria-label="Determinant of M against zero position q, a parabola crossing zero at q = −2.5 and q = 1"></svg>
+        <figcaption>|M| = −(q + 2.5)(q − 1) against q. It's zero exactly at the two poles.</figcaption>
+      </figure>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">Things to notice <span class="add">added</span>: both cancellations make the system uncontrollable, but only one is harmless. At q = −2.5, the lost mode is the stable pole, so it dies out by itself and the system is still <b>stabilizable</b>. At q = 1, the lost mode is the unstable pole: it grows and the input can never touch it, so the system is <b>not</b> stabilizable. Section 6 covers this.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 5 OUTPUT -->
+<section class="lec" id="output">
+  <div class="lec-head"><span class="num">L05 · 5</span><h2>Output controllability</h2></div>
+  <div class="part">
+    <p>In practice you often care about controlling the <b>output</b>, not every state. Complete state controllability is <b>neither necessary nor sufficient</b> for controlling the output, so output controllability is defined separately.</p>
+    <h3>Condition (memorise)</h3>
+    <p>The system is completely output controllable <b>if and only if</b></p>
+    <div class="m">\[\mathbf N=\begin{bmatrix}\class{mC}{\mathbf C}\class{mB}{\mathbf B}&\class{mC}{\mathbf C}\class{mA}{\mathbf A}\class{mB}{\mathbf B}&\class{mC}{\mathbf C}\class{mA}{\mathbf A}^2\class{mB}{\mathbf B}&\cdots&\class{mC}{\mathbf C}\class{mA}{\mathbf A}^{n-1}\class{mB}{\mathbf B}&\class{mD}{\mathbf D}\end{bmatrix}\]</div>
+    <p>has <b>rank m</b>, the number of outputs. N is \(m\times(n+1)r\), with n states, r inputs and m outputs.</p>
+    <p>It's M with C in front of every block, plus D on the end <span class="add">added</span>. You can reuse the B, AB, A²B columns you already computed for M.</p>
+    <div class="watch">
+      <p><b>Letters change here.</b> On this slide, <b>m = outputs</b> and <b>r = inputs</b>. In L02 m meant the number of inputs and p the outputs. Read the definitions on the question.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L05 Example 4</span><h4>Output controllability, 2 inputs and 2 outputs</h4></div>
+    <p class="q">\(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}2&0&0\\0&2&0\\0&3&1\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0&1\\1&0\\0&1\end{bmatrix}}\begin{bmatrix}u_1\\u_2\end{bmatrix},\qquad \begin{bmatrix}y_1\\y_2\end{bmatrix}=\class{mC}{\begin{bmatrix}1&0&0\\0&1&0\end{bmatrix}}\mathbf x\)</p>
+    <ol class="steps">
+      <li><div><p>Here n = 3 states, r = 2 inputs and m = 2 outputs, with D = 0 (2×2).</p></div></li>
+      <li><div><p>\(\mathbf A\mathbf B=\begin{bmatrix}0&2\\2&0\\3&1\end{bmatrix}\) and \(\mathbf A^2\mathbf B=\mathbf A(\mathbf A\mathbf B)=\begin{bmatrix}0&4\\4&0\\9&1\end{bmatrix}\). C keeps only the top two rows:</p>
+        <div class="m">\[\mathbf C\mathbf B=\begin{bmatrix}0&1\\1&0\end{bmatrix},\quad \mathbf C\mathbf A\mathbf B=\begin{bmatrix}0&2\\2&0\end{bmatrix},\quad \mathbf C\mathbf A^2\mathbf B=\begin{bmatrix}0&4\\4&0\end{bmatrix}\]</div></div></li>
+      <li><div><div class="m">\[\mathbf N=\left[\begin{array}{cc|cc|cc|cc}0&1&0&2&0&4&0&0\\1&0&2&0&4&0&0&0\end{array}\right]\]</div>
+        <p>The first block already has rank 2, so <b>rank N = 2 = m</b>. <span class="verdict yes">Completely output controllable.</span></p>
+        <p>This one is also state controllable (rank M = 3) <span class="add">added</span>. The two properties are checked separately.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= 6 STABILIZABILITY -->
+<section class="lec" id="stab">
+  <div class="lec-head"><span class="num">L05 · 6</span><h2>Stabilizability</h2></div>
+  <div class="part">
+    <p><b>The idea:</b> you don't need to control every mode, only the ones that would blow up.</p>
+    <ul>
+      <li>Fully state controllable ⟹ <b>stabilizable</b>.</li>
+      <li>Partly controllable: the system is still stabilizable if every <b>uncontrollable mode is stable</b> (and so every unstable mode is controllable).</li>
+    </ul>
+    <h3>Mode-by-mode test (memorise)</h3>
+    <p>For each eigenvalue \(\lambda_i\) of A, form the n × (n + r) matrix</p>
+    <div class="m">\[\mathbf T_i=\begin{bmatrix}\lambda_i\mathbf I-\class{mA}{\mathbf A} & \class{mB}{\mathbf B}\end{bmatrix}\]</div>
+    <p>If \(\mathbf T_i\) has <b>rank n</b>, the mode \(\lambda_i\) is controllable. If its rank is lower, that mode is uncontrollable, and that's acceptable only if \(\lambda_i\) is stable.</p>
+    <p>This is often called the <b>PBH test</b>, after Popov–Belevitch–Hautus <span class="add">added</span>. Since stable uncontrollable modes are fine, you only need to test the eigenvalues with real part ≥ 0. Why it works: \(\lambda_i\mathbf I-\mathbf A\) loses rank at an eigenvalue, so B must fill the missing direction, or the input can't reach that mode.</p>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L05 Example 5</span><h4>Two systems</h4></div>
+    <div class="sys">
+      <p><b>1.</b> \(\class{mA}{\begin{bmatrix}-1&0\\0&-2\end{bmatrix}},\ \class{mB}{\begin{bmatrix}2\\5\end{bmatrix}}\). \(\mathbf M=[\mathbf B\;\mathbf A\mathbf B]=\begin{bmatrix}2&-2\\5&-10\end{bmatrix}\), rank 2. <span class="verdict yes">Fully state controllable, so stabilizable.</span></p>
+    </div>
+    <div class="sys">
+      <p><b>2.</b> \(\class{mA}{\begin{bmatrix}1&0\\0&-1\end{bmatrix}},\ \class{mB}{\begin{bmatrix}1\\0\end{bmatrix}}\). \(\mathbf M=\begin{bmatrix}1&1\\0&0\end{bmatrix}\), rank 1, so <span class="verdict no">not fully state controllable</span>. Now check mode by mode:</p>
+      <ol class="steps">
+        <li><div><p>\(|\lambda\mathbf I-\mathbf A|=(\lambda-1)(\lambda+1)=0\), so \(\lambda_1=1\) (unstable) and \(\lambda_2=-1\) (stable).</p></div></li>
+        <li><div><p>\(\mathbf T_1=[\lambda_1\mathbf I-\mathbf A\;\;\mathbf B]=\left[\begin{array}{cc|c}0&0&1\\0&2&0\end{array}\right]\), rank 2 = n. The <b>unstable mode is controllable.</b></p></div></li>
+        <li><div><p>\(\mathbf T_2=[\lambda_2\mathbf I-\mathbf A\;\;\mathbf B]=\left[\begin{array}{cc|c}-2&0&1\\0&0&0\end{array}\right]\), rank 1 &lt; n. This mode is <b>uncontrollable, but stable.</b></p></div></li>
+        <li><div><p>Every unstable mode is controllable. <span class="verdict yes">Stabilizable.</span></p></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="mem">
+    <h3>Can't rebuild: memorise</h3>
+    <ul>
+      <li>State controllable ⟺ \(\mathbf M=[\mathbf B\;\mathbf A\mathbf B\;\cdots\;\mathbf A^{n-1}\mathbf B]\) has rank n. For a single input, \(|\mathbf M|\neq0\).</li>
+      <li>Diagonal form: no zero row in P⁻¹B. Jordan form: the row at the end of each block and each distinct row are nonzero, and no two blocks share an eigenvalue.</li>
+      <li>Cancellation in G(s) means a lost mode (in the β-form realisation, a loss of controllability).</li>
+      <li>Output controllable ⟺ \(\mathbf N=[\mathbf C\mathbf B\;\mathbf C\mathbf A\mathbf B\;\cdots\;\mathbf C\mathbf A^{n-1}\mathbf B\;\;\mathbf D]\) has rank m (the number of outputs).</li>
+      <li>Stabilizable ⟺ every unstable mode is controllable. Test with \(\mathbf T_i=[\lambda_i\mathbf I-\mathbf A\;\;\mathbf B]\), rank n.</li>
+    </ul>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L05 points next</span>
+    <ul>
+      <li><b>L06 observability:</b> the mirror image. Swap B for C and stack \(\mathbf C,\mathbf C\mathbf A,\dots\) as rows. That's the duality from L03 (OCF = CCF transposed).</li>
+      <li><b>L07–08 pole placement:</b> state feedback u = −Kx can put <i>every</i> closed-loop pole anywhere <b>if and only if</b> the system is completely state controllable <span class="add">added preview</span>. That's why the test comes first.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Checked in sympy on 2026-12-12 (13 checks, all pass): Example 1's M and determinants; Example 2's ranks (parts 4–6), P⁻¹, S⁻¹ and transformed B (parts 7–8); Example 3's |M| = 0, and that the CCF of the same TF is controllable but unobservable; the widget's |M| = −(q + 2.5)(q − 1) and the mode ranks; Example 4's N; Example 5's M, T₁ and T₂; the Exercise 1 answers.</p>
+  <p>Sources: lecture slides L05 only.</p>
+</footer>
+</div>
+
+<script>
+/* Cancellation widget. G = (s - q)/((s+2.5)(s-1)) = (s - q)/(s^2 + 1.5 s - 2.5), β-form realisation:
+   A = [0 1; 2.5 -1.5], B = [1; b2] with b2 = -q - 1.5, C = [1 0].  |M| = -(q+2.5)(q-1). */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const sl=document.getElementById('qslider'), out=document.getElementById('qout');
+  const cs=document.getElementById('cs'), cd=document.getElementById('cd');
+  const f=v=>{v=Math.abs(v)<5e-9?0:v;return (Math.round(v*100)/100).toString().replace('-','−');};
+  function el(p,tag,a,t){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;}
+  const W=300,H=160;
+  const sx=re=>12+(re+4.5)/8*(W-24);         // re in [-4.5, 3.5]
+  const qx=q=>34+(q+4)/7*(W-46), dy=d=>10+(4-d)/16*(H-34); // q in [-4,3], det in [-12,4]
+  const A=[[0,1],[2.5,-1.5]];
+  function rank2x3(m){ // rank of 2x3 matrix
+    const minors=[[0,1],[0,2],[1,2]].map(([i,j])=>m[0][i]*m[1][j]-m[0][j]*m[1][i]);
+    if(minors.some(v=>Math.abs(v)>1e-9)) return 2;
+    return m.flat().some(v=>Math.abs(v)>1e-9)?1:0;
+  }
+  function update(){
+    const q=parseFloat(sl.value); out.value=q.toFixed(1).replace('-','−');
+    const b2=-q-1.5, AB=[b2, 2.5-1.5*b2], det=-(q+2.5)*(q-1);
+    document.getElementById('cG').textContent=`(s ${q<=0?'+':'−'} ${f(Math.abs(q))}) / ((s + 2.5)(s − 1))${Math.abs(q+2.5)<1e-9?'  →  1/(s − 1)':(Math.abs(q-1)<1e-9?'  →  1/(s + 2.5)':'')}`;
+    const c=document.getElementById('cM').children;
+    c[0].textContent='1'; c[1].textContent=f(AB[0]); c[2].textContent=f(b2); c[3].textContent=f(AB[1]);
+    document.getElementById('cdet').textContent=`|M| = ${f(det)}`;
+    const ctl=Math.abs(det)>1e-9;
+    const ce=document.getElementById('cctl'); ce.textContent=ctl?'Yes, completely state controllable':'No, rank M = 1'; ce.className='verdict '+(ctl?'yes':'no');
+    const B=[1,b2]; const modes=[-2.5,1].map(l=>{
+      const T=[[l-A[0][0],-A[0][1],B[0]],[-A[1][0],l-A[1][1],B[1]]]; return {l,r:rank2x3(T)};});
+    document.getElementById('cmodes').innerHTML=modes.map(m=>`λ = ${f(m.l)} (${m.l<0?'stable':'unstable'}): rank T = ${m.r} → <b class="${m.r===2?'yes':'no'}">${m.r===2?'controllable':'uncontrollable'}</b>`).join('<br>');
+    const stab=modes.every(m=>m.r===2||m.l<0);
+    const se=document.getElementById('cstab'); se.textContent=stab?(ctl?'Yes (fully controllable)':'Yes, the lost mode is stable'):'No, the unstable mode is unreachable'; se.className='verdict '+(stab?'yes':'no');
+    // s-plane
+    cs.innerHTML='';
+    for(let r=-4;r<=3;r++){el(cs,'line',{x1:sx(r),x2:sx(r),y1:14,y2:H-26,class:'grid'});el(cs,'text',{x:sx(r)-4,y:H-10},String(r).replace('-','−'));}
+    el(cs,'line',{x1:sx(-4.5),x2:sx(3.5),y1:70,y2:70,class:'axis'});
+    el(cs,'line',{x1:sx(0),x2:sx(0),y1:14,y2:H-26,class:'axis'});
+    el(cs,'text',{x:sx(0)+4,y:22},'jω');
+    [-2.5,1].forEach(p=>{const x=sx(p),d=7;el(cs,'path',{d:`M${x-d} ${70-d}L${x+d} ${70+d}M${x-d} ${70+d}L${x+d} ${70-d}`,class:'pole'});});
+    el(cs,'circle',{cx:sx(q),cy:70,r:7,class:'zero'});
+    if(!ctl) el(cs,'circle',{cx:sx(q),cy:70,r:13,class:'hit'});
+    // det curve
+    cd.innerHTML='';
+    for(const d of [-12,-8,-4,0,4]){el(cd,'line',{x1:qx(-4),x2:qx(3),y1:dy(d),y2:dy(d),class:d===0?'axis':'grid'});el(cd,'text',{x:4,y:dy(d)+4},String(d).replace('-','−'));}
+    for(let k=-4;k<=3;k++){el(cd,'text',{x:qx(k)-4,y:H-8},String(k).replace('-','−'));}
+    let pts=[];for(let k=0;k<=140;k++){const x=-4+7*k/140;pts.push(`${qx(x).toFixed(1)},${dy(-(x+2.5)*(x-1)).toFixed(1)}`);}
+    el(cd,'polyline',{points:pts.join(' '),class:'curve'});
+    [-2.5,1].forEach(r=>el(cd,'circle',{cx:qx(r),cy:dy(0),r:3,class:'dot',style:'fill:var(--muted)'}));
+    el(cd,'circle',{cx:qx(q),cy:dy(det),r:5,class:'here'});
+    el(cd,'text',{x:qx(3)-8,y:dy(0)-4},'q');
+    document.querySelectorAll('#cancw .presets button').forEach(b=>b.setAttribute('aria-pressed',String(parseFloat(b.dataset.q)===q)));
+  }
+  sl.addEventListener('input',update);
+  document.querySelectorAll('#cancw .presets button').forEach(b=>b.addEventListener('click',()=>{sl.value=b.dataset.q;update();}));
+  update();
+})();
+</script>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>

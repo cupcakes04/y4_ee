@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-Space L04</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* One reading column. Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
+:root{
+  --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
+  --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
+  --added:#8a5a00; --addedbg:#fff4dc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
+  padding:1px 6px;border-radius:3px;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
+/* role legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
+.bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
+mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* big idea */
+.idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.idea .eq{font-size:1.15rem;overflow-x:auto}
+/* links strip */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
+.strip > div:last-child{border-right:0}
+.strip .q{font-weight:600}
+.strip .a{font-size:.88rem;color:var(--muted)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
+/* lecture sections */
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
+.lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+figure .scroll{overflow-x:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+/* canonical forms grid */
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
+.form .use{font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.forms{grid-template-columns:1fr}}
+/* memorise box */
+.mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.mem li{overflow-x:auto}
+/* watch-outs */
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
+.watch b{font-family:var(--cond)}
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:var(--mono);font-size:.85em}
+/* ---- L04 widget ---- */
+.widget{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.wctl label{font-family:var(--mono);font-size:.85rem;display:flex;align-items:center;gap:10px}
+.wctl input[type=range]{width:min(320px,60vw);accent-color:var(--A)}
+.wctl output{font-family:var(--mono);min-width:3.5em;display:inline-block}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;font-size:.92rem}
+.wread .k{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.case{font-family:var(--cond);font-weight:600;font-size:1.1rem}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--A);border-right:1.5px solid var(--A);border-radius:3px;font-family:var(--mono);color:var(--A);text-align:right}
+.wplots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wplots figure{padding:10px}
+.wplots svg{display:block;width:100%;height:auto}
+.wplots svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots .axis{stroke:var(--muted);stroke-width:1}
+.wplots .grid{stroke:var(--rule);stroke-width:1}
+.wplots .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+@media (max-width:640px){.wplots{grid-template-columns:1fr}}
+.typo{border-left:3px solid #b3261e;padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.93rem;max-width:72ch}
+@media (prefers-color-scheme: dark){.typo{border-left-color:#f2a196}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">EEEE4064 Advanced Control · L04 · read without the slides</span>
+  <h1>State-space analysis, L04</h1>
+  <p class="lede">Everything from L04 is on this page: eigenvalues, damping, and diagonalisation for distinct and repeated roots. It includes both worked examples and both exercises, with hidden answers. Working tagged <span class="skip">derivation · skippable</span> shows where a formula comes from; you can skip it and just use the formula. Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="sw bgA"></i><b class="tA">A</b>&nbsp;dynamics (holds the poles)</span>
+    <span><i class="sw bgB"></i><b class="tB">B</b>&nbsp;where u enters</span>
+    <span><i class="sw bgC"></i><b class="tC">C</b>&nbsp;how y is read off</span>
+    <span><i class="sw bgD"></i><b class="tD">D</b>&nbsp;u straight to y</span>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#eig">1 Eigenvalues</a>
+    <a href="#damp">2 Damping (slider)</a>
+    <a href="#diag">3 Diagonalisation</a>
+    <a href="#distinct">4 Distinct roots</a>
+    <a href="#repeated">5 Repeated roots</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">The one idea behind L04 <span class="add">added</span></span>
+  <p><b>The eigenvalues of A are the system's poles.</b> L04 does two things with them:</p>
+  <ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px">
+    <li>it <b>finds</b> them, from \(|\lambda\mathbf I-\class{mA}{\mathbf A}|=0\), and reads stability and damping from them;</li>
+    <li>it <b>exposes</b> them, by switching to new states \(\mathbf x=\mathbf P\mathbf z\) so that A becomes diagonal (or Jordan) with the eigenvalues on the diagonal.</li>
+  </ul>
+  <p>Analogy: a tangled set of springs where every mass pulls on every other. Diagonalising is like finding the special "modes" in which each one moves on its own. Nothing about the physics changes, only how you describe it. That's why G(s) stays the same. The end result is the L03 diagonal and Jordan forms; L04 shows how to reach them from <i>any</i> A, not just from a TF.</p>
+</div>
+
+<!-- ======================================================= 1 EIGENVALUES -->
+<section class="lec" id="eig">
+  <div class="lec-head"><span class="num">L04 · 1</span><h2>Eigenvalues</h2></div>
+
+  <div class="part">
+    <p>The <b>eigenvalues</b>, or <b>characteristic roots</b>, of an n×n matrix A are the roots of the <b>characteristic equation</b>:</p>
+    <div class="m">\[|\lambda\mathbf I-\class{mA}{\mathbf A}|=0\]</div>
+    <p>As with transfer function poles, they tell you about <b>stability</b>. For a second-order system they also tell you the type of damping (section 2).</p>
+    <div class="watch">
+      <p><b>Stability rule</b> <span class="add">added, from classical control</span>: the system is stable if <b>every eigenvalue has a negative real part</b> (all in the left half of the s-plane). A single eigenvalue with a positive real part makes it unstable. Eigenvalues on the imaginary axis give a sustained oscillation (marginal). A complex pair means oscillation, decaying if the real part is negative.</p>
+      <p><b>Why they're the same as the poles</b> <span class="add">added</span>: in L03, \(G=\mathbf C(s\mathbf I-\mathbf A)^{-1}\mathbf B+D\), and the inverse has \(|s\mathbf I-\mathbf A|\) as its denominator. So G's poles are the roots of \(|s\mathbf I-\mathbf A|=0\), which is the same equation with s written as λ.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L04 Example 1</span><h4>Eigenvalues of a companion matrix</h4></div>
+    <p class="q">Find the eigenvalues of \(\class{mA}{\mathbf A=\begin{bmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{bmatrix}}\).</p>
+    <ol class="steps">
+      <li><div><p>Form \(\lambda\mathbf I-\mathbf A\): λ down the diagonal, minus A.</p>
+        <div class="m">\[|\lambda\mathbf I-\mathbf A|=\left|\begin{bmatrix}\lambda&0&0\\0&\lambda&0\\0&0&\lambda\end{bmatrix}-\begin{bmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{bmatrix}\right|=\begin{vmatrix}\lambda&-1&0\\0&\lambda&-1\\6&11&\lambda+6\end{vmatrix}\]</div></div></li>
+      <li><div><p>Expand along the top row <span class="add">added: the slide jumps straight to the result</span>:</p>
+        <div class="m">\[=\lambda\begin{vmatrix}\lambda&-1\\11&\lambda+6\end{vmatrix}-(-1)\begin{vmatrix}0&-1\\6&\lambda+6\end{vmatrix}=\lambda(\lambda^2+6\lambda+11)+6=\lambda^3+6\lambda^2+11\lambda+6\]</div></div></li>
+      <li><div><p>Factor: \((\lambda+1)(\lambda+2)(\lambda+3)=0\), so the eigenvalues are <b>−1, −2, −3</b>. All are negative and real, so the system is stable with no oscillation.</p></div></li>
+    </ol>
+    <div class="watch">
+      <p><b>Shortcut</b> <span class="add">added</span>: when A is already in companion form (CCF, OCF, or the top-row form from L02 Ex3), you can read the characteristic polynomial straight off the coefficient row. Here the bottom row −6, −11, −6 gives \(\lambda^3+6\lambda^2+11\lambda+6\) (the coefficients are a₃, a₂, a₁ read backwards). You only need the full determinant when A is a general matrix.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">L04 Exercise 1</span><h4>Find the eigenvalues and comment on each system</h4></div>
+    <div class="m">\[\mathbf A_1=\begin{bmatrix}0&0&-120\\1&0&-74\\0&1&-15\end{bmatrix}\quad \mathbf A_2=\begin{bmatrix}0&1&0\\0&0&1\\6&1&-6\end{bmatrix}\quad \mathbf A_3=\begin{bmatrix}-7&-12&-10\\1&0&0\\0&1&0\end{bmatrix}\quad \mathbf A_4=\begin{bmatrix}1&5&6\\2&5&7\\-4&-2&-8\end{bmatrix}\]</div>
+    <details class="ans"><summary>Show answer (checked in sympy)</summary><div>
+      <div class="tablewrap">
+      <table class="cmp">
+        <tr><th>Matrix</th><th>Characteristic polynomial</th><th>Eigenvalues</th><th>Comment</th></tr>
+        <tr><td>A₁ (OCF: last column)</td><td>\(\lambda^3+15\lambda^2+74\lambda+120=(\lambda+4)(\lambda+5)(\lambda+6)\)</td><td>−4, −5, −6</td><td>Stable; real distinct roots, so no oscillation</td></tr>
+        <tr><td>A₂ (CCF: bottom row)</td><td>\(\lambda^3+6\lambda^2-\lambda-6=(\lambda-1)(\lambda+1)(\lambda+6)\)</td><td>+1, −1, −6</td><td><b>Unstable</b>: the root at +1 grows as \(e^{t}\)</td></tr>
+        <tr><td>A₃ (top-row form)</td><td>\(\lambda^3+7\lambda^2+12\lambda+10=(\lambda+5)(\lambda^2+2\lambda+2)\)</td><td>−5, −1 ± j</td><td>Stable, but the complex pair gives a decaying oscillation</td></tr>
+        <tr><td>A₄ (general)</td><td>\(\lambda^3+2\lambda^2-15\lambda-10\) (full determinant needed)</td><td>≈ 3.357, −0.630, −4.726</td><td><b>Unstable</b>: one positive real root</td></tr>
+      </table>
+      </div>
+      <p>Note that A₁, A₂ and A₃ can each be read straight off, because they're all companion-type forms. A₄ has no such structure, so you have to expand the full 3×3 determinant. A calculator or <code>eig(A4)</code> finds the roots.</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ======================================================= 2 DAMPING -->
+<section class="lec" id="damp">
+  <div class="lec-head"><span class="num">L04 · 2</span><h2>Damping from the eigenvalues</h2></div>
+  <div class="part">
+    <p>For a second-order system, the characteristic equation is a quadratic, \(a\lambda^2+b\lambda+c=0\), so the eigenvalues come from the quadratic formula:</p>
+    <div class="m">\[\lambda=\frac{-b\pm\sqrt{b^2-4ac}}{2a}\]</div>
+    <p>The part under the square root (the discriminant) decides the damping type of a stable system:</p>
+    <div class="tablewrap">
+    <table class="cmp">
+      <tr><th>Condition</th><th>Damping</th><th>Eigenvalues</th><th>Step response</th></tr>
+      <tr><td>\(b^2&gt;4ac\)</td><td><b>Overdamped</b></td><td>two different real negative roots</td><td>slow rise, no overshoot</td></tr>
+      <tr><td>\(b^2=4ac\)</td><td><b>Critically damped</b></td><td>one repeated real root</td><td>fastest rise with no overshoot</td></tr>
+      <tr><td>\(b^2&lt;4ac\)</td><td><b>Underdamped</b></td><td>complex pair, negative real part</td><td>overshoot, decaying ripple</td></tr>
+      <tr><td>\(b=0\)</td><td><b>Undamped</b></td><td>pure imaginary pair</td><td>oscillates forever</td></tr>
+    </table>
+    </div>
+    <p>The lecture uses one system for all four cases: \(\class{mA}{\mathbf A=\begin{bmatrix}0&1\\-9&-b\end{bmatrix}}\), \(\class{mB}{\mathbf B=\begin{bmatrix}0\\1\end{bmatrix}}\), \(\class{mC}{\mathbf C=[9\;\;0]}\), which is \(G(s)=\dfrac{9}{s^2+bs+9}\). Its characteristic equation is \(\lambda^2+b\lambda+9=0\) (a = 1, c = 9), so \(4ac=36\), and the lecture's four cases are b = 9, 6, 2, 0. Drag the slider to move between them.</p>
+  </div>
+
+  <div class="widget" id="dampw">
+    <div class="wctl">
+      <label for="bslider">b <input type="range" id="bslider" min="0" max="10" step="0.1" value="2"><output id="bout">2.0</output></label>
+      <div class="presets" role="group" aria-label="Lecture cases">
+        <button type="button" data-b="9">b = 9 over</button>
+        <button type="button" data-b="6">b = 6 critical</button>
+        <button type="button" data-b="2">b = 2 under</button>
+        <button type="button" data-b="0">b = 0 undamped</button>
+      </div>
+    </div>
+    <div class="wread">
+      <span class="k">Case</span><span class="case" id="wcase">Underdamped</span>
+      <span class="k">A</span><span><span class="mat" id="wmat"><span>0</span><span>1</span><span>−9</span><span>−2</span></span></span>
+      <span class="k">Test</span><span id="wtest" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">λ</span><span id="weig" style="font-family:var(--mono);font-size:.88rem" class="tA"></span>
+    </div>
+    <div class="wplots">
+      <figure>
+        <svg id="splane" viewBox="0 0 300 220" role="img" aria-label="s-plane showing the two eigenvalues as crosses"></svg>
+        <figcaption>s-plane: eigenvalues (×). Left of the vertical axis means stable.</figcaption>
+      </figure>
+      <figure>
+        <svg id="step" viewBox="0 0 300 220" role="img" aria-label="Unit step response of 9 over s squared plus b s plus 9 from t = 0 to 6 seconds"></svg>
+        <figcaption>Unit step response y(t), simulated from ẋ = Ax + Bu, t = 0 to 6 s.</figcaption>
+      </figure>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">Things to notice <span class="add">added</span>: as b falls from 10 to 6, the two real roots slide towards each other and meet at −3. Below 6 they split off as a complex pair, moving round a circle of radius 3 (= √9, the natural frequency), and the response starts to overshoot. At b = 0 they sit on the imaginary axis at ±3j and the oscillation never dies out. In damping-ratio terms, ζ = b/6.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 3 DIAGONALISATION -->
+<section class="lec" id="diag">
+  <div class="lec-head"><span class="num">L04 · 3</span><h2>Diagonalisation: what and why</h2></div>
+  <div class="part">
+    <ul>
+      <li><b>What it is:</b> a <b>similarity transformation</b>, a change of state variables \(\mathbf x=\mathbf P\mathbf z\), that rewrites the state-space model in a form that shows the eigenvalues directly.</li>
+      <li><b>Why:</b> it exposes the system roots, and it <b>decouples</b> the A matrix (each new state \(z_i\) has its own equation) without changing the input-output relationship.</li>
+      <li><b>Three possible cases</b> for an n×n A: distinct real roots, repeated real roots, or complex roots. <b>This module covers only the first two.</b></li>
+    </ul>
+  </div>
+
+  <div class="part">
+    <h3>The transformation rule (memorise)</h3>
+    <p>Substitute \(\mathbf x=\mathbf P\mathbf z\) and every matrix changes like this:</p>
+    <div class="m">\[\dot{\mathbf z}=\class{mA}{\mathbf P^{-1}\mathbf A\mathbf P}\,\mathbf z+\class{mB}{\mathbf P^{-1}\mathbf B}\,u,\qquad y=\class{mC}{\mathbf C\mathbf P}\,\mathbf z+\class{mD}{D}\,u\]</div>
+    <p>So A becomes P⁻¹AP, B becomes P⁻¹B, C becomes CP, and D stays the same. A way to remember it <span class="add">added</span>: B sits on the "input side", so it gets P⁻¹ on the left. C sits on the "output side", so it gets P on the right. A gets both.</p>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Put \(\mathbf x=\mathbf P\mathbf z\) into \(\dot{\mathbf x}=\mathbf A\mathbf x+\mathbf Bu\): \(\ \mathbf P\dot{\mathbf z}=\mathbf A\mathbf P\mathbf z+\mathbf Bu\). Multiply on the left by \(\mathbf P^{-1}\): \(\ \dot{\mathbf z}=\mathbf P^{-1}\mathbf A\mathbf P\mathbf z+\mathbf P^{-1}\mathbf Bu\). The output is \(y=\mathbf C\mathbf P\mathbf z+Du\).</p>
+      <p>G(s) doesn't change <span class="add">added</span>: \(\mathbf C\mathbf P(s\mathbf I-\mathbf P^{-1}\mathbf A\mathbf P)^{-1}\mathbf P^{-1}\mathbf B=\mathbf C\mathbf P\,\mathbf P^{-1}(s\mathbf I-\mathbf A)^{-1}\mathbf P\,\mathbf P^{-1}\mathbf B=\mathbf C(s\mathbf I-\mathbf A)^{-1}\mathbf B\). The eigenvalues don't change either, since \(|\lambda\mathbf I-\mathbf P^{-1}\mathbf A\mathbf P|=|\lambda\mathbf I-\mathbf A|\).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 4 DISTINCT -->
+<section class="lec" id="distinct">
+  <div class="lec-head"><span class="num">L04 · 4</span><h2>Diagonalisation: distinct real roots</h2></div>
+  <div class="part">
+    <p>If A is in <b>companion form</b> and has n real, distinct eigenvalues \(\lambda_1,\dots,\lambda_n\),</p>
+    <div class="m">\[\class{mA}{\mathbf A=\begin{bmatrix}0&1&0&\cdots&0\\0&0&1&\cdots&0\\\vdots&&&\ddots&\vdots\\0&0&0&\cdots&1\\-a_n&-a_{n-1}&-a_{n-2}&\cdots&-a_1\end{bmatrix}}\qquad\Longrightarrow\qquad \mathbf P=\begin{bmatrix}1&1&1&\cdots&1\\\lambda_1&\lambda_2&\lambda_3&\cdots&\lambda_n\\\lambda_1^2&\lambda_2^2&\lambda_3^2&\cdots&\lambda_n^2\\\vdots&\vdots&\vdots&&\vdots\\\lambda_1^{n-1}&\lambda_2^{n-1}&\lambda_3^{n-1}&\cdots&\lambda_n^{n-1}\end{bmatrix}\]</div>
+    <p>Each column of P is <b>one eigenvalue raised to the powers 0, 1, 2, …, n−1</b>. This P is called a Vandermonde matrix. With \(\mathbf x=\mathbf P\mathbf z\):</p>
+    <div class="m">\[\class{mA}{\mathbf P^{-1}\mathbf A\mathbf P=\begin{bmatrix}\lambda_1&0&\cdots&0\\0&\lambda_2&\cdots&0\\\vdots&&\ddots&\vdots\\0&0&\cdots&\lambda_n\end{bmatrix}},\qquad \dot{\mathbf z}=\mathbf P^{-1}\mathbf A\mathbf P\mathbf z+\mathbf P^{-1}\mathbf Bu,\qquad y=\mathbf C\mathbf P\mathbf z+Du\]</div>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Why the columns look like that <span class="add">added</span>: multiply the companion A by \(\mathbf v=[1,\lambda,\lambda^2]^T\) (n = 3). The first two rows just shift the entries up, giving λ and λ². The last row gives \(-a_3-a_2\lambda-a_1\lambda^2\), and that equals λ³ exactly when λ is a root of \(\lambda^3+a_1\lambda^2+a_2\lambda+a_3=0\). So \(\mathbf A\mathbf v=\lambda\mathbf v\), which means each column of P is an eigenvector. Putting the eigenvectors side by side as columns always diagonalises A.</p>
+    </div>
+    <div class="watch">
+      <p><b>Only for companion-form A.</b> The Vandermonde shortcut works only because A is in companion form. The lecture notes that P (and S, below) can also be found from the <b>eigenvectors</b> of a general A, by standard maths methods. In MATLAB, <code>[V,D] = eig(A)</code> gives P = V and the diagonal matrix D <span class="add">added</span>. The lecture's methods are based on Sylvester's interpolation formula and the Vandermonde matrix.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L04 Example 2</span><h4>Diagonalise a third-order system</h4></div>
+    <p class="q">Perform a diagonal transformation on \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\0\\6\end{bmatrix}}u,\ \ y=\class{mC}{\begin{bmatrix}1&0&0\end{bmatrix}}\mathbf x\).</p>
+    <ol class="steps">
+      <li><div><p>Eigenvalues (as in Example 1): \(|\lambda\mathbf I-\mathbf A|=\lambda^3+6\lambda^2+11\lambda+6=0\), so \(\lambda_1=-1,\ \lambda_2=-2,\ \lambda_3=-3\). They're real and distinct, so use \(\mathbf x=\mathbf P\mathbf z\).</p></div></li>
+      <li><div><p>Build P, with columns \([1,\lambda_i,\lambda_i^2]\):</p>
+        <div class="m">\[\mathbf P=\begin{bmatrix}1&1&1\\\lambda_1&\lambda_2&\lambda_3\\\lambda_1^2&\lambda_2^2&\lambda_3^2\end{bmatrix}=\begin{bmatrix}1&1&1\\-1&-2&-3\\1&4&9\end{bmatrix},\qquad \mathbf P^{-1}=\begin{bmatrix}3&2.5&0.5\\-3&-4&-1\\1&1.5&0.5\end{bmatrix}\]</div>
+        <p>The lecture just gives P⁻¹. Use a calculator or <code>inv(P)</code>. Check: P⁻¹P = I.</p></div></li>
+      <li><div><p>New A and B:</p>
+        <div class="m">\[\class{mA}{\mathbf P^{-1}\mathbf A\mathbf P}=\begin{bmatrix}3&2.5&0.5\\-3&-4&-1\\1&1.5&0.5\end{bmatrix}\begin{bmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{bmatrix}\begin{bmatrix}1&1&1\\-1&-2&-3\\1&4&9\end{bmatrix}=\begin{bmatrix}-1&0&0\\0&-2&0\\0&0&-3\end{bmatrix}\]</div>
+        <div class="m">\[\class{mB}{\mathbf P^{-1}\mathbf B}=\begin{bmatrix}3&2.5&0.5\\-3&-4&-1\\1&1.5&0.5\end{bmatrix}\begin{bmatrix}0\\0\\6\end{bmatrix}=\begin{bmatrix}3\\-6\\3\end{bmatrix}\]</div>
+        <p>Only P⁻¹'s last column matters for B, because B has a single nonzero entry at the bottom: 6 × [0.5, −1, 0.5].</p></div></li>
+      <li><div><p>New C: \(\class{mC}{\mathbf C\mathbf P}=[1\;0\;0]\,\mathbf P=[1\;\;1\;\;1]\), which is just P's top row.</p></div></li>
+    </ol>
+    <div class="two">
+      <div><span class="when">Before (x)</span>
+        <div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\0\\6\end{bmatrix}}u\]</div>
+        <div class="m">\[y=\class{mC}{\begin{bmatrix}1&0&0\end{bmatrix}}\mathbf x\]</div></div>
+      <div><span class="when">After (z), decoupled</span>
+        <div class="m">\[\dot{\mathbf z}=\class{mA}{\begin{bmatrix}-1&0&0\\0&-2&0\\0&0&-3\end{bmatrix}}\mathbf z+\class{mB}{\begin{bmatrix}3\\-6\\3\end{bmatrix}}u\]</div>
+        <div class="m">\[y=\class{mC}{\begin{bmatrix}1&1&1\end{bmatrix}}\mathbf z\]</div></div>
+    </div>
+    <div class="watch">
+      <p><b>Links</b> <span class="add">added</span>: this is the same system as L02 Example 3, \(G=6/(s^3+6s^2+11s+6)\), with the states numbered from y up. The "after" form looks like L03's DCF, but B isn't all 1s. Here the residues are split between B and C. Multiply them pairwise, \(3\cdot1,\ -6\cdot1,\ 3\cdot1\), and you get exactly the partial-fraction residues: \(G=\frac{3}{s+1}-\frac{6}{s+2}+\frac{3}{s+3}\). Any split with the same products gives the same G(s).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 5 REPEATED -->
+<section class="lec" id="repeated">
+  <div class="lec-head"><span class="num">L04 · 5</span><h2>Diagonalisation: repeated real roots</h2></div>
+  <div class="part">
+    <p>If the companion A has a real eigenvalue \(\lambda_1\) repeated r times, P breaks down: two of its columns would be identical, so P can't be inverted. Instead, use \(\mathbf x=\mathbf S\mathbf z\), where the repeated root's extra columns are <b>derivatives</b> of the first one with respect to \(\lambda_1\). For n = 3, with \(\lambda_1\) repeated and \(\lambda_3\) distinct:</p>
+    <div class="m">\[\mathbf S=\begin{bmatrix}1&0&1\\\lambda_1&1&\lambda_3\\\lambda_1^2&2\lambda_1&\lambda_3^2\end{bmatrix}\qquad\Longrightarrow\qquad \class{mA}{\mathbf S^{-1}\mathbf A\mathbf S=\begin{bmatrix}\lambda_1&1&0\\0&\lambda_1&0\\0&0&\lambda_3\end{bmatrix}}\ \ \text{(Jordan)}\]</div>
+    <div class="m">\[\dot{\mathbf z}=\mathbf S^{-1}\mathbf A\mathbf S\mathbf z+\mathbf S^{-1}\mathbf Bu,\qquad y=\mathbf C\mathbf S\mathbf z+Du\]</div>
+    <ul>
+      <li>Full diagonalisation isn't possible here, only <b>block</b> diagonalisation. The repeated root gets a Jordan block, with a 1 above the diagonal, exactly as in L03's JCF.</li>
+      <li>Column 1 is \([1,\lambda_1,\lambda_1^2]\), as before. Column 2 is its derivative, d/dλ₁: \([0,1,2\lambda_1]\). Distinct roots keep their ordinary Vandermonde columns.</li>
+    </ul>
+    <div class="watch"><p><b>Exam-wise: just memorise the n = 3 S above</b> (and for n = 2 with a double root, \(\mathbf S=\begin{bmatrix}1&0\\\lambda_1&1\end{bmatrix}\)). The general-n S below is there for reference only; nobody builds it by hand.</p></div>
+    <p><b>General n</b> (reference only), for a root repeated r times. The columns for \(\lambda_1\) are the ordinary column, its first derivative, its second derivative divided by 2, and so on:</p>
+    <div class="m">\[\mathbf S=\begin{bmatrix}1&0&0&\cdots&1&\cdots&1\\\lambda_1&1&0&\cdots&\lambda_{r+1}&\cdots&\lambda_n\\\lambda_1^2&2\lambda_1&1&\cdots&\lambda_{r+1}^2&\cdots&\lambda_n^2\\\lambda_1^3&3\lambda_1^2&3\lambda_1&\cdots&\lambda_{r+1}^3&\cdots&\lambda_n^3\\\vdots&\vdots&\vdots&&\vdots&&\vdots\\\lambda_1^{n-1}&(n-1)\lambda_1^{n-2}&\frac{(n-1)(n-2)}{2}\lambda_1^{n-3}&\cdots&\lambda_{r+1}^{n-1}&\cdots&\lambda_n^{n-1}\end{bmatrix}\]</div>
+    <div class="typo">
+      <p><b>Slide typo.</b> The slide's bottom entry in the third column reads \(\frac{n(n+1)}{n}\lambda_1^{n-3}\). It should be \(\frac{(n-1)(n-2)}{2}\lambda_1^{n-3}\), i.e. half the second derivative of \(\lambda_1^{n-1}\). This is consistent with the 3λ₁ entry just above it. I checked both in sympy for n = 4 with a triple root: the corrected S gives the Jordan form and the slide's version doesn't. It only matters for a root repeated three or more times, so the n = 3 S above is unaffected.</p>
+    </div>
+  </div>
+
+  <div class="part">
+    <h3>Notes from the lecture</h3>
+    <ol>
+      <li>These methods are based on Sylvester's interpolation formula and the Vandermonde matrix.</li>
+      <li>P and S can also be found from the eigenvectors of A, using standard maths methods.</li>
+      <li>The eigenvector method also works for <b>complex</b> eigenvalues, but complex numbers make the solution harder. Complex entries in a state-space model are usually unwanted, so the model gets converted back to real numbers, for example using Euler's formula. This is outside the module.</li>
+    </ol>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">L04 Exercise 2</span><h4>Try it, and watch the roots</h4></div>
+    <p class="q">Perform a diagonal transformation on \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\-75&-55&-13\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}1\\0\\2\end{bmatrix}}u,\ \ y=\class{mC}{\begin{bmatrix}4&1&0\end{bmatrix}}\mathbf x\).</p>
+    <details class="ans"><summary>Show answer (checked in sympy)</summary><div>
+      <p><b>The catch:</b> \(\lambda^3+13\lambda^2+55\lambda+75=(\lambda+3)(\lambda+5)^2\), so −5 is a <b>repeated</b> root. The exercise says "diagonal transformation", but full diagonalisation isn't possible. You need S, and the result is a Jordan form.</p>
+      <p>Put the repeated root first, \(\lambda_1=-5\) (twice), then \(\lambda_3=-3\):</p>
+      <div class="m">\[\mathbf S=\begin{bmatrix}1&0&1\\-5&1&-3\\25&-10&9\end{bmatrix},\qquad \mathbf S^{-1}=\begin{bmatrix}-\frac{21}{4}&-\frac52&-\frac14\\[2pt]-\frac{15}{2}&-4&-\frac12\\[2pt]\frac{25}{4}&\frac52&\frac14\end{bmatrix}\]</div>
+      <div class="m">\[\dot{\mathbf z}=\class{mA}{\begin{bmatrix}-5&1&0\\0&-5&0\\0&0&-3\end{bmatrix}}\mathbf z+\class{mB}{\begin{bmatrix}-\frac{23}{4}\\[2pt]-\frac{17}{2}\\[2pt]\frac{27}{4}\end{bmatrix}}u,\qquad y=\class{mC}{\begin{bmatrix}-1&1&1\end{bmatrix}}\mathbf z\]</div>
+      <p>Check: G(s) is the same before and after, \(\dfrac{4s^2+54s+153}{(s+3)(s+5)^2}\).</p>
+    </div></details>
+  </div>
+
+  <div class="mem">
+    <h3>Can't rebuild: memorise</h3>
+    <ul>
+      <li>Eigenvalues: \(|\lambda\mathbf I-\mathbf A|=0\). They are the poles. All with negative real parts means stable.</li>
+      <li>2nd order: \(b^2&gt;4ac\) over, \(=\) critical, \(&lt;\) under, \(b=0\) undamped.</li>
+      <li>\(\mathbf x=\mathbf P\mathbf z\): A → P⁻¹AP, B → P⁻¹B, C → CP, D unchanged.</li>
+      <li>Distinct roots (companion A): P columns are \([1,\lambda_i,\lambda_i^2,\dots]\). Repeated root: S, with the next column being d/dλ of the previous one (÷2 for the second derivative), giving a Jordan block.</li>
+    </ul>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L04 points next</span>
+    <ul>
+      <li><b>L05 controllability:</b> in the diagonal z-form (distinct roots), each state \(z_i\) is driven only through its own entry of P⁻¹B. If an entry is zero, u can't reach that mode <span class="add">added preview</span>.</li>
+      <li><b>L06 observability:</b> the same idea on the output side. A zero in CP means that mode never shows up in y.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Checked in sympy on 2026-12-12 (12 checks, all pass): Example 1's characteristic polynomial; Example 2's P⁻¹, P⁻¹AP, P⁻¹B, CP and G(s); the Vandermonde eigenvector claim; the general-S typo (n = 4); Exercise 1's eigenvalues; Exercise 2's S⁻¹AS and G(s).</p>
+  <p>Sources: lecture slides L04 only.</p>
+</footer>
+</div>
+
+<script>
+/* Damping widget: A = [0 1; -9 -b], B = [0;1], C = [9 0]. Eigenvalues by the quadratic formula,
+   step response by RK4 on xdot = Ax + Bu with u = 1. */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const sl=document.getElementById('bslider'), out=document.getElementById('bout');
+  const sp=document.getElementById('splane'), st=document.getElementById('step');
+  const fmt=v=>(Math.abs(v)<5e-4?0:v).toFixed(2).replace('-','−');
+  function el(p,tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;p.appendChild(e);return e;}
+  // s-plane frame: re in [-10,1], im in [-4,4]
+  const W=300,H=220,ml=8,mr=8,mt=10,mb=22;
+  const sx=re=>ml+(re+10)/11*(W-ml-mr), sy=im=>mt+(4-im)/8*(H-mt-mb);
+  function drawPlaneFrame(){
+    sp.innerHTML='';
+    for(let r=-10;r<=0;r+=2){el(sp,'line',{x1:sx(r),x2:sx(r),y1:sy(4),y2:sy(-4),class:'grid'});el(sp,'text',{x:sx(r)-(r?8:3),y:H-6},String(r).replace('-','−'));}
+    for(let i=-4;i<=4;i+=2){el(sp,'line',{x1:sx(-10),x2:sx(1),y1:sy(i),y2:sy(i),class:'grid'});}
+    el(sp,'line',{x1:sx(-10),x2:sx(1),y1:sy(0),y2:sy(0),class:'axis'});
+    el(sp,'line',{x1:sx(0),x2:sx(0),y1:sy(4),y2:sy(-4),class:'axis'});
+    el(sp,'text',{x:sx(0)+4,y:sy(3.6)},'jω');el(sp,'text',{x:sx(1)-10,y:sy(0)-4},'σ');
+    el(sp,'text',{x:sx(0)+4,y:sy(3)+4},'3j');el(sp,'text',{x:sx(0)+4,y:sy(-3)+4},'−3j');
+    el(sp,'circle',{cx:sx(0),cy:sy(0),r:(sx(3)-sx(0)),fill:'none',class:'grid','stroke-dasharray':'3 3'});
+  }
+  function cross(re,im){const x=sx(re),y=sy(im),d=6;el(sp,'path',{d:`M${x-d} ${y-d}L${x+d} ${y+d}M${x-d} ${y+d}L${x+d} ${y-d}`,class:'pole'});}
+  // step plot frame: t in [0,6], y in [0,2.1]
+  const tx=t=>30+t/6*(W-38), ty=y=>mt+(2.1-y)/2.1*(H-mt-mb);
+  function drawStepFrame(){
+    st.innerHTML='';
+    for(let t=0;t<=6;t++){el(st,'line',{x1:tx(t),x2:tx(t),y1:ty(0),y2:ty(2.1),class:'grid'});el(st,'text',{x:tx(t)-3,y:H-6},String(t));}
+    for(const y of [0,0.5,1,1.5,2]){el(st,'line',{x1:tx(0),x2:tx(6),y1:ty(y),y2:ty(y),class:'grid'});el(st,'text',{x:4,y:ty(y)+4},String(y));}
+    el(st,'line',{x1:tx(0),x2:tx(6),y1:ty(1),y2:ty(1),class:'one'});
+    el(st,'line',{x1:tx(0),x2:tx(0),y1:ty(0),y2:ty(2.1),class:'axis'});
+    el(st,'line',{x1:tx(0),x2:tx(6),y1:ty(0),y2:ty(0),class:'axis'});
+    el(st,'text',{x:tx(6)-8,y:ty(0)-4},'t');
+  }
+  function stepResp(b){
+    const f=(x1,x2)=>[x2,-9*x1-b*x2+1];
+    let x1=0,x2=0,dt=0.005,pts=[];
+    for(let i=0;i<=1200;i++){
+      const t=i*dt; if(i%10===0) pts.push([t,9*x1]);
+      const k1=f(x1,x2),k2=f(x1+dt/2*k1[0],x2+dt/2*k1[1]),k3=f(x1+dt/2*k2[0],x2+dt/2*k2[1]),k4=f(x1+dt*k3[0],x2+dt*k3[1]);
+      x1+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]); x2+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+    }
+    return pts;
+  }
+  function update(){
+    const b=parseFloat(sl.value); out.value=b.toFixed(1);
+    const disc=b*b-36; let lam, cs;
+    if(b===0) cs='Undamped';
+    else if(Math.abs(disc)<1e-9) cs='Critically damped';
+    else if(disc>0) cs='Overdamped'; else cs='Underdamped';
+    if(disc>=0){const r=Math.sqrt(disc);lam=[[(-b+r)/2,0],[(-b-r)/2,0]];}
+    else{const r=Math.sqrt(-disc);lam=[[-b/2,r/2],[-b/2,-r/2]];}
+    document.getElementById('wcase').textContent=cs;
+    const m=document.getElementById('wmat').children; m[3].textContent=fmt(-b).replace(/\.00$/,'');
+    const rel=disc>0?'>':(disc<0?'<':'=');
+    document.getElementById('wtest').textContent=`b² = ${(b*b).toFixed(2)}  ${rel} 4ac = 36${b===0?' (and b = 0)':''}  ·  ζ = b/6 = ${(b/6).toFixed(2)}`;
+    document.getElementById('weig').textContent=disc>=0
+      ? (Math.abs(disc)<1e-9?`λ = ${fmt(lam[0][0])} (repeated)`:`λ₁ = ${fmt(lam[0][0])},  λ₂ = ${fmt(lam[1][0])}`)
+      : `λ = ${fmt(lam[0][0])} ± j${fmt(lam[0][1])}`;
+    drawPlaneFrame(); lam.forEach(l=>cross(l[0],l[1]));
+    drawStepFrame();
+    const pts=stepResp(b).map(p=>`${tx(p[0]).toFixed(1)},${ty(Math.max(-0.05,Math.min(2.1,p[1]))).toFixed(1)}`).join(' ');
+    el(st,'polyline',{points:pts,class:'resp'});
+    document.querySelectorAll('.presets button').forEach(btn=>btn.setAttribute('aria-pressed',String(parseFloat(btn.dataset.b)===b)));
+  }
+  sl.addEventListener('input',update);
+  document.querySelectorAll('.presets button').forEach(btn=>btn.addEventListener('click',()=>{sl.value=btn.dataset.b;update();}));
+  update();
+})();
+</script>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>
