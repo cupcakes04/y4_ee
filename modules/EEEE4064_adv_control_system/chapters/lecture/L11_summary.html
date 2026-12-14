@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-Space L11</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* One reading column. Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
+:root{
+  --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
+  --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
+  --added:#8a5a00; --addedbg:#fff4dc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
+  padding:1px 6px;border-radius:3px;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
+/* role legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
+.bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
+mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* big idea */
+.idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.idea .eq{font-size:1.15rem;overflow-x:auto}
+/* links strip */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
+.strip > div:last-child{border-right:0}
+.strip .q{font-weight:600}
+.strip .a{font-size:.88rem;color:var(--muted)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
+/* lecture sections */
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
+.lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+figure .scroll{overflow-x:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+/* canonical forms grid */
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
+.form .use{font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.forms{grid-template-columns:1fr}}
+/* memorise box */
+.mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.mem li{overflow-x:auto}
+/* watch-outs */
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
+.watch b{font-family:var(--cond)}
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:var(--mono);font-size:.85em}
+/* ---- widget ---- */
+.widget{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.wctl label{font-family:var(--mono);font-size:.85rem;display:flex;align-items:center;gap:10px}
+.wctl input[type=range]{width:min(320px,60vw);accent-color:var(--A)}
+.wctl output{font-family:var(--mono);min-width:3.5em;display:inline-block}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;font-size:.92rem}
+.wread .k{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.case{font-family:var(--cond);font-weight:600;font-size:1.1rem}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--A);border-right:1.5px solid var(--A);border-radius:3px;font-family:var(--mono);color:var(--A);text-align:right}
+.wplots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wplots figure{padding:10px}
+.wplots svg{display:block;width:100%;height:auto}
+.wplots svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots .axis{stroke:var(--muted);stroke-width:1}
+.wplots .grid{stroke:var(--rule);stroke-width:1}
+.wplots .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+@media (max-width:640px){.wplots{grid-template-columns:1fr}}
+.typo{border-left:3px solid #b3261e;padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.93rem;max-width:72ch}
+@media (prefers-color-scheme: dark){.typo{border-left-color:#f2a196}}
+.verdict{font-family:var(--cond);font-weight:600}
+.yes{color:var(--D)} .no{color:#b3261e}
+@media (prefers-color-scheme: dark){.no{color:#f2a196}}
+.wplots .zero{stroke:var(--C);stroke-width:2.2;fill:var(--panel)}
+.wplots .curve{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .here{fill:var(--C)}
+.wplots .hit{fill:none;stroke:#b3261e;stroke-width:1.5}
+.mat3{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:3px;font-family:var(--mono);text-align:right}
+.mat3 .cB{color:var(--B)}
+.sys{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+.sys:first-of-type{border-top:0}
+.mirror td, .mirror th{vertical-align:middle}
+.mirror td:first-child{white-space:normal}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.seg button{font:inherit;font-family:var(--mono);font-size:.8rem;padding:4px 10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.wplots .curveM{stroke:var(--B);stroke-width:2;fill:none}
+.wplots .curveO{stroke:var(--C);stroke-width:2;fill:none}
+.wplots .hereM{fill:var(--B)} .wplots .hereO{fill:var(--C)}
+.mtab{border-collapse:collapse;font-size:.85rem}
+.mtab td{padding:2px 10px 2px 0}
+.wplots3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wplots3 figure{padding:10px}
+.wplots3 svg{display:block;width:100%;height:auto}
+.wplots3 svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots3 .axis{stroke:var(--muted);stroke-width:1}
+.wplots3 .grid{stroke:var(--rule);stroke-width:1}
+.wplots3 .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots3 .olpole{stroke:var(--muted);stroke-width:1.6;fill:none}
+.wplots3 .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots3 .ol{stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+.wplots3 .uline{stroke:var(--B);stroke-width:2;fill:none}
+.sliders{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-family:var(--mono);font-size:.85rem;max-width:520px}
+.sliders input[type=range]{width:100%;accent-color:var(--A)}
+pre.code{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:.82rem;overflow-x:auto;line-height:1.5}
+.wplots3 .t0{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.wplots3 .ref1{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.wplots3 .dline{stroke:#b3261e;stroke-width:1;stroke-dasharray:3 3}
+.wplots3 .want{stroke:var(--A);stroke-width:1.4;fill:none}
+.scroll svg text.int{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-style:italic} .scroll svg text.serif{font-family:Georgia,"Times New Roman",serif;font-size:15px}
+.scroll svg .fI{fill:var(--D)} .scroll svg .sI{stroke:var(--D)}
+.wplots3 .est{stroke:var(--A);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.wplots3 .e1{stroke:var(--C);stroke-width:2;fill:none}
+.wplots3 .e2{stroke:var(--B);stroke-width:2;fill:none}
+.scroll svg .obsbox{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:5 4}
+.scroll svg .fK{fill:var(--D)} .scroll svg .sK{stroke:var(--D)}
+.key{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-right:4px}
+.key.dash{border-top:2px dashed var(--A)} .key.c{border-top-color:var(--C)} .key.b{border-top-color:var(--B)}
+.wplots3 .estf{stroke:var(--C);stroke-width:1.8;fill:none;stroke-dasharray:2 3}
+.key.dot{border-top:2px dotted var(--C)}
+.scroll svg .tbox{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4}
+.split{font-family:var(--mono)}
+.walk > li > div{gap:8px}
+.walk h4{font-size:1.02rem}
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.pair > div{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pair .gen{border-left:2px solid var(--rule);padding-left:14px;font-size:.9rem;color:var(--muted)}
+.pair .gen .when{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:720px){.pair{grid-template-columns:1fr}.pair .gen{border-left:0;border-top:1px dashed var(--rule);padding:8px 0 0}}
+.wplots3 .ff{stroke:var(--C);stroke-width:2;fill:none}
+.wplots3 .fb{stroke:var(--B);stroke-width:2;fill:none}
+.wplots3 .rline{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3;fill:none}
+.wplots3 .cpole{stroke:var(--B);stroke-width:2.4;fill:none}
+.wplots3 .opole{stroke:var(--D);stroke-width:2.4;fill:none}
+.wplots3 .kpole{stroke:var(--muted);stroke-width:1.6;fill:none}
+.wplots3 .kpole.bad{stroke:#b3261e;stroke-width:2.2}
+@media (prefers-color-scheme: dark){.wplots3 .kpole.bad{stroke:#f2a196}}
+.wplots3 text.mult{fill:var(--D);font-size:10px}
+.key.c2{border-top-color:var(--C)} .key.b2{border-top-color:var(--B)} .key.idl{border-top:2px dashed var(--A)}
+.mk{font-family:var(--mono);font-weight:600}
+.mem li{overflow-y:hidden}
+.scroll svg .fKk{fill:var(--B)} .scroll svg .sKk{stroke:var(--B)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">EEEE4064 Advanced Control · L11 · read without the slides</span>
+  <h1>Observer-based controllers, L11</h1>
+  <p class="lede">Everything from L11 is on this page: feeding the estimate back (u = −Kx̃), why the controller and observer can be designed separately (the separation principle), how "observer + K" becomes one transfer-function box from y to u, for both full-order (Example 1) and reduced-order (Example 2) observers, and how to add a reference input, feedforward or feedback with gain N (Example 3). The derivations are traced on the lecture plant with numbers first. There's also a slider for the observer pole and the FF/FB step responses, and a practice problem. Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="sw bgA"></i><b class="tA">A</b>&nbsp;dynamics</span>
+    <span><i class="sw bgB"></i><b class="tB">K</b>&nbsp;state-feedback gain (L07)</span>
+    <span><i class="sw bgC"></i><b class="tC">C</b>&nbsp;how y is read off</span>
+    <span><i class="sw bgD"></i><b class="tD">K<sub>e</sub></b>&nbsp;observer gain (L09/L10)</span>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#idea">1 Two-stage design</a>
+    <a href="#sep">2 Separation principle</a>
+    <a href="#tf">3 Controller as a TF</a>
+    <a href="#ex1">4 Example 1 (full)</a>
+    <a href="#red">5 Reduced-order (Example 2)</a>
+    <a href="#ref">6 Adding a reference</a>
+    <a href="#slider">7 Slider</a>
+    <a href="#practice">8 Practice (T11)</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">The one idea behind L11 <span class="add">added</span></span>
+  <p><b>L07 gave you K, but assumed you could measure x. L09/L10 gave you x̃. L11 just plugs one into the other: u = −Kx̃.</b></p>
+  <p>Two facts make this work. <b>(1) Separation:</b> the closed-loop poles are just the K poles you chose plus the K<sub>e</sub> poles you chose, so you design them separately. <b>(2) It's just a box:</b> once u = −Kx̃ is plugged in, the observer's only input is y and its output is u. So "observer + K" is one transfer function G<sub>R</sub>(s) from y to u, a compensator like a PID, only bigger. With a reference r you place that box either in the forward path or the feedback path.</p>
+  <p>Analogy: driving in fog with a satnav. You can't see the road (x), so you steer from where the satnav says you are (x̃). If the satnav's error dies out fast, you end up steering just as if you could see.</p>
+</div>
+
+<!-- ======================================================= 1 -->
+<section class="lec" id="idea">
+  <div class="lec-head"><span class="num">L11 · 1</span><h2>Two-stage design</h2></div>
+  <div class="part">
+    <p>Pole placement (L07, L08) assumed the actual state x(t) was available for feedback. In practice it may not be measurable, so an observer finds x̃(t), and <b>x̃ is what gets fed back</b>. The design becomes two stages:</p>
+    <ol>
+      <li>Find the feedback gain <b class="tB">K</b> that gives the desired closed-loop characteristic equation (L07).</li>
+      <li>Find the observer gain <b class="tD">K<sub>e</sub></b> that gives the desired observer characteristic equation (L09 full-order, or L10 reduced-order).</li>
+    </ol>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 10 720 250" role="img" aria-label="Observed-state feedback regulator. The plant takes u and gives y. The observer takes both u and y and outputs the estimate x-tilde. x-tilde goes through minus K to give u, which drives the plant and is also fed to the observer.">
+      <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <rect class="box" x="280" y="40" width="140" height="50" rx="4"/><text x="326" y="70">plant</text>
+      <text x="292" y="30" class="lbl">ẋ = Ax + Bu, y = Cx</text>
+      <path class="wire" d="M420 65H660" marker-end="url(#ar1)"/><text x="668" y="70">y</text>
+      <circle class="dot" cx="600" cy="65" r="3"/>
+      <rect class="box sD" x="280" y="160" width="140" height="56" rx="4"/><text x="300" y="186">observer</text><text x="292" y="206" class="lbl">L09 or L10</text>
+      <path class="wire" d="M600 65V188H422" marker-end="url(#ar1)"/>
+      <path class="wire" d="M280 188H182" marker-end="url(#ar1)"/><text x="225" y="180">x̃</text>
+      <rect class="box sKk" x="130" y="170" width="50" height="36" rx="3"/><text x="143" y="193" class="fKk" font-weight="600">−K</text>
+      <path class="wire" d="M130 188H70V65H278" marker-end="url(#ar1)"/><text x="80" y="58">u</text>
+      <circle class="dot" cx="200" cy="65" r="3"/>
+      <path class="wire" d="M200 65V130H340V158" marker-end="url(#ar1)"/>
+      <text x="212" y="124" class="lbl">u also goes to the observer</text>
+      <text x="430" y="240" class="lbl">no reference yet: a regulator drives x → 0</text>
+    </svg>
+    </div>
+    <figcaption>The observed-state feedback regulator (the lecture shows "closed loop with u = −Kx" + "plant and observer" = this). The only change from L07 is that −K reads x̃ instead of x.</figcaption>
+  </figure>
+</section>
+
+<!-- ======================================================= 2 SEPARATION -->
+<section class="lec" id="sep">
+  <div class="lec-head"><span class="num">L11 · 2</span><h2>Why K and K<sub>e</sub> can be designed separately</h2></div>
+  <div class="part">
+    <p>The plant is completely controllable and completely observable: \(\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\mathbf Bu,\ y=\class{mC}{\mathbf C}\mathbf x\). Follow the lecture's steps; on the left are the Example 1 numbers (K = [16 17 10], K<sub>e</sub> = [12 47 52]ᵀ, section 4).</p>
+  </div>
+  <ol class="steps walk">
+    <li><div>
+      <h4>Feed back the estimate</h4>
+      <div class="pair">
+        <div><p>You can't build u = −16x₁ − 17x₂ − 10x₃ (x₂, x₃ aren't measured). You build u = −16x̃₁ − 17x̃₂ − 10x̃₃.</p></div>
+        <div class="gen"><span class="when">general</span><div class="m">\[u=-\class{mB}{\mathbf K}\tilde{\mathbf x}\quad\Rightarrow\quad\dot{\mathbf x}=\mathbf A\mathbf x-\mathbf B\mathbf K\tilde{\mathbf x}\]</div></div>
+      </div>
+    </div></li>
+    <li><div>
+      <h4>Write the estimate as "truth minus error"</h4>
+      <div class="pair">
+        <div><p>x̃ = x − e. Then the plant sees two things: the ideal L07 feedback on x, plus a kick from the estimation error. If e were 0 this would be exactly L07.</p></div>
+        <div class="gen"><span class="when">general</span><div class="m">\[\dot{\mathbf x}=(\mathbf A-\mathbf B\mathbf K)\mathbf x+\mathbf B\mathbf K\,\mathbf e,\qquad \mathbf e=\mathbf x-\tilde{\mathbf x}\]</div></div>
+      </div>
+    </div></li>
+    <li><div>
+      <h4>The error doesn't care about K</h4>
+      <div class="pair">
+        <div><p>L09 already showed that u cancels out of the error equation. So e just decays at the observer's speed (all poles at −4 here), whatever K is doing.</p></div>
+        <div class="gen"><span class="when">general</span><div class="m">\[\dot{\mathbf e}=(\mathbf A-\class{mD}{\mathbf K_e}\mathbf C)\,\mathbf e\]</div></div>
+      </div>
+    </div></li>
+    <li><div>
+      <h4>Stack them: a one-way chain</h4>
+      <div class="pair">
+        <div><p>e pushes on x, but x never pushes on e (the zero block). In a one-way chain each part keeps its own speeds, so the 6 closed-loop poles are just the 3 + 3 you chose:</p>
+          <div class="m">\[\begin{aligned}&\underbrace{(s^3+10s^2+18s+16)}_{-1\pm j,\ -8}\underbrace{(s^3+12s^2+48s+64)}_{-4,\,-4,\,-4}\\&=s^6+22s^5+186s^4+\cdots+1024\end{aligned}\]</div></div>
+        <div class="gen"><span class="when">general</span>
+          <div class="m">\[\begin{bmatrix}\dot{\mathbf x}\\\dot{\mathbf e}\end{bmatrix}=\begin{bmatrix}\mathbf A-\mathbf B\mathbf K&\mathbf B\mathbf K\\\mathbf 0&\mathbf A-\mathbf K_e\mathbf C\end{bmatrix}\begin{bmatrix}\mathbf x\\\mathbf e\end{bmatrix}\]</div>
+          <div class="m">\[|s\mathbf I-\mathbf A+\mathbf B\mathbf K|\,|s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|=0\]</div>
+          <p>Left factor: poles due to pole placement. Right factor: poles due to the observer.</p></div>
+      </div>
+    </div></li>
+  </ol>
+  <div class="part">
+    <h3>Notes from the lecture</h3>
+    <ol>
+      <li>Pole-placement design and observer design are <b>independent</b>: design them separately and combine them (the <b>separation principle</b>).</li>
+      <li>With a plant of order n and a full-order observer, the closed-loop characteristic equation has order <b>2n</b>. <span class="add">added</span>: with a reduced-order observer it's 2n − 1 (section 5).</li>
+      <li>The <b>observer-controller matrix A − K<sub>e</sub>C − BK may or may not be stable</b>, even though A − BK and A − K<sub>e</sub>C are chosen to be stable. In some cases it is poorly stable or even unstable. <span class="add">added</span>: it is stable in the lecture examples, but <b>not in Tutorial 11</b> (section 8). The slider's T11 presets show it.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= 3 TF -->
+<section class="lec" id="tf">
+  <div class="lec-head"><span class="num">L11 · 3</span><h2>Observer + K is just a box from y to u</h2></div>
+  <ol class="steps walk">
+    <li><div>
+      <h4>Start from the L09 observer</h4>
+      <div class="pair">
+        <div><div class="m">\[\begin{aligned}\dot{\tilde x}_1&=\tilde x_2&&+12(y-\tilde x_1)\\\dot{\tilde x}_2&=\tilde x_3&&+47(y-\tilde x_1)\\\dot{\tilde x}_3&=-\tilde x_2+u&&+52(y-\tilde x_1)\end{aligned}\]</div>
+          <p>Its inputs are u and y.</p></div>
+        <div class="gen"><span class="when">general</span><div class="m">\[\dot{\tilde{\mathbf x}}=\mathbf A\tilde{\mathbf x}+\mathbf Bu+\class{mD}{\mathbf K_e}(y-\mathbf C\tilde{\mathbf x})\]</div></div>
+      </div>
+    </div></li>
+    <li><div>
+      <h4>Plug in u = −Kx̃</h4>
+      <div class="pair">
+        <div><p>Only row 3 has u: \(-\tilde x_2-16\tilde x_1-17\tilde x_2-10\tilde x_3+52y-52\tilde x_1\).</p>
+          <div class="m">\[\begin{aligned}\dot{\tilde x}_1&=-12\tilde x_1+\tilde x_2+12y\\\dot{\tilde x}_2&=-47\tilde x_1+\tilde x_3+47y\\\dot{\tilde x}_3&=-68\tilde x_1-18\tilde x_2-10\tilde x_3+52y\end{aligned}\]</div>
+          <p>Now <b>y is the only input</b>.</p></div>
+        <div class="gen"><span class="when">general</span><div class="m">\[\dot{\tilde{\mathbf x}}=(\mathbf A-\class{mD}{\mathbf K_e}\mathbf C-\mathbf B\class{mB}{\mathbf K})\tilde{\mathbf x}+\class{mD}{\mathbf K_e}y,\qquad u=-\class{mB}{\mathbf K}\tilde{\mathbf x}\]</div></div>
+      </div>
+    </div></li>
+    <li><div>
+      <h4>Read it as a state-space system, y in, u out</h4>
+      <div class="pair">
+        <div><p>State matrix A − K<sub>e</sub>C − BK, input matrix K<sub>e</sub>, output matrix −K. Laplace with zero initial conditions gives a transfer function. This is the compensator G<sub>R</sub>(s).</p></div>
+        <div class="gen"><span class="when">general</span>
+          <div class="m">\[\tilde{\mathbf X}(s)=(s\mathbf I-\mathbf A+\mathbf K_e\mathbf C+\mathbf B\mathbf K)^{-1}\mathbf K_eY(s)\]</div><div class="m">\[U(s)=-\mathbf K\tilde{\mathbf X}(s)\]</div>
+          <div class="m">\[\begin{aligned}G_R(s)&=\frac{U(s)}{-Y(s)}\\&=\mathbf K(s\mathbf I-\mathbf A+\mathbf K_e\mathbf C+\mathbf B\mathbf K)^{-1}\mathbf K_e\end{aligned}\]</div></div>
+      </div>
+    </div></li>
+  </ol>
+  <p style="max-width:70ch">Why "−Y" <span class="add">added</span>: in a normal unity-feedback loop the controller sees the error r − y. With no reference (a regulator) that's −y. So U/(−Y) is the controller you'd put in that loop: \(r\to\oplus\to G_R(s)\to G_P(s)\to y\).</p>
+  <div class="part">
+    <h3>The combined block diagram, block by block</h3>
+    <p>The lecture builds this as "closed loop with u = −Kx" + "plant and observer". The −K block reads x̃ instead of x, and u feeds both the plant and the observer. The outer dashed line is <span class="add">added</span>: everything inside it is the controller box from step 3 (only y goes in, only u comes out), so it collapses to G<sub>R</sub>(s).</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 20 760 445" role="img" aria-label="Full-order observed-state feedback regulator. Top: the plant, u through B into a sum with A x, integrated to x, through C to y. Below, inside a dashed outline labelled G_R(s): the full-order observer, a copy of the plant (u through B, a sum with the correction, a sum with A x-tilde, an integrator giving x-tilde, C giving y-tilde). y minus y-tilde goes through Ke back into the first sum. x-tilde goes up through minus K to give u, which drives both the plant and the observer.">
+      <defs><marker id="arF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <!-- controller outline -->
+      <rect class="obsbox" x="20" y="150" width="620" height="305" rx="8"/>
+      <text x="30" y="448" class="lbl">observer-controller: y in, u out = G_R(s)</text>
+      <!-- u bus -->
+      <path class="wire" d="M40 180V60H138" marker-end="url(#arF)"/><text x="70" y="52">u</text>
+      <path class="wire" d="M40 180V290H88" marker-end="url(#arF)"/>
+      <!-- plant -->
+      <text x="250" y="34" class="lbl">plant</text>
+      <rect class="box" x="140" y="42" width="40" height="36" rx="3"/><text x="154" y="65" font-weight="600">B</text>
+      <path class="wire" d="M180 60H215" marker-end="url(#arF)"/>
+      <circle class="box" cx="230" cy="60" r="13"/><text x="224" y="65">+</text>
+      <path class="wire" d="M243 60H288" marker-end="url(#arF)"/>
+      <rect class="box" x="290" y="42" width="40" height="36" rx="3"/><text x="303" y="68" class="int">∫</text>
+      <path class="wire" d="M330 60H468" marker-end="url(#arF)"/><text x="420" y="52">x</text>
+      <circle class="dot" cx="380" cy="60" r="3"/>
+      <path class="wire" d="M380 60V115H332" marker-end="url(#arF)"/>
+      <rect class="box sA" x="290" y="97" width="40" height="36" rx="3"/><text x="304" y="120" class="fA" font-weight="600">A</text>
+      <path class="wire" d="M290 115H230V75" marker-end="url(#arF)"/>
+      <rect class="box sC" x="470" y="42" width="40" height="36" rx="3"/><text x="484" y="65" class="fC" font-weight="600">C</text>
+      <path class="wire" d="M510 60H745" marker-end="url(#arF)"/><text x="740" y="50">y</text>
+      <circle class="dot" cx="700" cy="60" r="3"/>
+      <!-- -K -->
+      <rect class="box sKk" x="290" y="162" width="50" height="36" rx="3"/><text x="302" y="185" class="fKk" font-weight="600">−K</text>
+      <path class="wire" d="M290 180H40"/>
+      <path class="wire" d="M420 290V180H342" marker-end="url(#arF)"/><text x="428" y="200">x̃</text>
+      <!-- observer -->
+      <rect class="box" x="90" y="272" width="40" height="36" rx="3"/><text x="104" y="295" font-weight="600">B</text>
+      <path class="wire" d="M130 290H165" marker-end="url(#arF)"/>
+      <circle class="box" cx="180" cy="290" r="13"/><text x="174" y="295">+</text>
+      <path class="wire" d="M193 290H215" marker-end="url(#arF)"/>
+      <circle class="box" cx="230" cy="290" r="13"/><text x="224" y="295">+</text>
+      <path class="wire" d="M243 290H288" marker-end="url(#arF)"/>
+      <rect class="box" x="290" y="272" width="40" height="36" rx="3"/><text x="303" y="298" class="int">∫</text>
+      <path class="wire" d="M330 290H468" marker-end="url(#arF)"/>
+      <circle class="dot" cx="380" cy="290" r="3"/><circle class="dot" cx="420" cy="290" r="3"/>
+      <path class="wire" d="M380 290V345H332" marker-end="url(#arF)"/>
+      <rect class="box sA" x="290" y="327" width="40" height="36" rx="3"/><text x="304" y="350" class="fA" font-weight="600">A</text>
+      <path class="wire" d="M290 345H230V305" marker-end="url(#arF)"/>
+      <rect class="box sC" x="470" y="272" width="40" height="36" rx="3"/><text x="484" y="295" class="fC" font-weight="600">C</text>
+      <path class="wire" d="M510 290H565" marker-end="url(#arF)"/><text x="528" y="282">ỹ</text>
+      <circle class="box" cx="580" cy="290" r="13"/><text x="570" y="295">−</text><text x="582" y="295">+</text>
+      <path class="wire" d="M700 60V290H595" marker-end="url(#arF)"/>
+      <path class="wire" d="M580 303V400H332" marker-end="url(#arF)"/><text x="470" y="392" class="lbl">y − ỹ</text>
+      <rect class="box sD" x="290" y="382" width="40" height="36" rx="3"/><text x="299" y="405" class="fD" font-weight="600">K<tspan font-size="10" dy="3">e</tspan></text>
+      <path class="wire" d="M290 400H180V305" marker-end="url(#arF)"/>
+    </svg>
+    </div>
+    <figcaption><b>Full-order</b> (Example 1). Top row: the plant. Bottom row: the L09 observer, a copy of the plant (same B, A, C) corrected by K<sub>e</sub>(y − ỹ). Middle: −K reads x̃ and produces u, which goes to the plant <i>and</i> back into the observer's B. Compare section 1's summary: the "observer" box is the whole bottom row.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 20 760 475" role="img" aria-label="Reduced-order observed-state feedback regulator. Top: the plant. Inside a dashed outline labelled G_R(s): the minimum-order observer, where u through F-hat and y through B-hat join A-hat times eta at a sum, which is integrated to eta; and the transformation, where eta through C-hat and y through D-hat are summed to x-tilde. x-tilde goes through minus K to give u, which drives the plant and feeds F-hat.">
+      <defs><marker id="arR2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <!-- controller outline -->
+      <rect class="obsbox" x="20" y="150" width="695" height="335" rx="8"/>
+      <text x="30" y="478" class="lbl">observer-controller: y in, u out = G_R(s)</text>
+      <!-- plant -->
+      <text x="400" y="34" class="lbl">plant</text>
+      <path class="wire" d="M40 380V60H298" marker-end="url(#arR2)"/><text x="70" y="52">u</text>
+      <rect class="box" x="300" y="42" width="40" height="36" rx="3"/><text x="314" y="65" font-weight="600">B</text>
+      <path class="wire" d="M340 60H375" marker-end="url(#arR2)"/>
+      <circle class="box" cx="390" cy="60" r="13"/><text x="384" y="65">+</text>
+      <path class="wire" d="M403 60H438" marker-end="url(#arR2)"/>
+      <rect class="box" x="440" y="42" width="40" height="36" rx="3"/><text x="453" y="68" class="int">∫</text>
+      <path class="wire" d="M480 60H598" marker-end="url(#arR2)"/><text x="555" y="52">x</text>
+      <circle class="dot" cx="530" cy="60" r="3"/>
+      <path class="wire" d="M530 60V115H482" marker-end="url(#arR2)"/>
+      <rect class="box sA" x="440" y="97" width="40" height="36" rx="3"/><text x="454" y="120" class="fA" font-weight="600">A</text>
+      <path class="wire" d="M440 115H390V75" marker-end="url(#arR2)"/>
+      <rect class="box sC" x="600" y="42" width="40" height="36" rx="3"/><text x="614" y="65" class="fC" font-weight="600">C</text>
+      <path class="wire" d="M640 60H752" marker-end="url(#arR2)"/><text x="740" y="50">y</text>
+      <circle class="dot" cx="730" cy="60" r="3"/>
+      <path class="wire" d="M730 60V420H322" marker-end="url(#arR2)"/>
+      <circle class="dot" cx="730" cy="260" r="3"/>
+      <!-- minimum-order observer -->
+      <rect class="tbox" x="425" y="165" width="275" height="190" rx="6"/>
+      <text x="520" y="348" class="lbl">minimum-order observer</text>
+      <circle class="dot" cx="40" cy="200" r="3"/>
+      <path class="wire" d="M40 200H468" marker-end="url(#arR2)"/>
+      <rect class="box sB" x="470" y="182" width="40" height="36" rx="3"/><text x="483" y="205" class="fB" font-weight="600">F̂</text>
+      <path class="wire" d="M510 200H590V245" marker-end="url(#arR2)"/>
+      <circle class="box" cx="590" cy="260" r="13"/><text x="584" y="265">+</text>
+      <path class="wire" d="M730 260H662" marker-end="url(#arR2)"/>
+      <rect class="box sD" x="620" y="242" width="40" height="36" rx="3"/><text x="633" y="265" class="fD" font-weight="600">B̂</text>
+      <path class="wire" d="M620 260H605" marker-end="url(#arR2)"/>
+      <path class="wire" d="M577 260H512" marker-end="url(#arR2)"/><text x="522" y="250" font-size="11">dη/dt</text>
+      <rect class="box" x="470" y="242" width="40" height="36" rx="3"/><text x="483" y="268" class="int">∫</text>
+      <path class="wire" d="M470 260H322" marker-end="url(#arR2)"/><text x="380" y="252">η</text>
+      <circle class="dot" cx="445" cy="260" r="3"/>
+      <path class="wire" d="M445 260V315H468" marker-end="url(#arR2)"/>
+      <rect class="box sA" x="470" y="297" width="40" height="36" rx="3"/><text x="483" y="320" class="fA" font-weight="600">Â</text>
+      <path class="wire" d="M510 315H590V275" marker-end="url(#arR2)"/>
+      <!-- transformation -->
+      <rect class="tbox" x="200" y="225" width="170" height="220" rx="6"/>
+      <text x="210" y="219" class="lbl">transformation</text>
+      <rect class="box sC" x="280" y="242" width="40" height="36" rx="3"/><text x="293" y="265" class="fC" font-weight="600">Ĉ</text>
+      <path class="wire" d="M280 260H240V365" marker-end="url(#arR2)"/>
+      <rect class="box sD" x="280" y="402" width="40" height="36" rx="3"/><text x="293" y="425" class="fD" font-weight="600">D̂</text>
+      <path class="wire" d="M280 420H240V393" marker-end="url(#arR2)"/>
+      <circle class="box" cx="240" cy="380" r="13"/><text x="234" y="385">+</text>
+      <path class="wire" d="M227 380H152" marker-end="url(#arR2)"/><text x="180" y="372">x̃</text>
+      <!-- -K -->
+      <rect class="box sKk" x="100" y="362" width="50" height="36" rx="3"/><text x="112" y="385" class="fKk" font-weight="600">−K</text>
+      <path class="wire" d="M100 380H40"/>
+    </svg>
+    </div>
+    <figcaption><b>Reduced-order</b> (Example 2, section 5). The bottom half is L10's diagram: the minimum-order observer (u through F̂, y through B̂, Â in the loop, integrating η) and the transformation x̃ = Ĉη + D̂y. −K reads the rebuilt x̃, and u goes to the plant and back into F̂. Note y also reaches u directly through D̂ → −K, with no integrator: that's the D̃ = −302 direct path in section 5.</figcaption>
+  </figure>
+
+</section>
+
+<!-- ======================================================= 4 EX1 -->
+<section class="lec" id="ex1">
+  <div class="lec-head"><span class="num">L11 · 4</span><h2>Example 1: regulator with a full-order observer</h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L11 Example 1</span><h4>Design K, design K<sub>e</sub>, combine</h4></div>
+    <p class="q">Consider \(\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1&0\\0&0&1\\0&-1&0\end{bmatrix}}\mathbf x+\begin{bmatrix}0\\0\\1\end{bmatrix}u,\ \ y=\class{mC}{[1\;0\;0]}\mathbf x\). Design a regulator with a full-order observer. The desired closed-loop poles are at −1 ± j and −8, and all the observer poles are at −4. Then investigate the response in MATLAB with x(0) = [0.1 0.1 0.1].</p>
+    <ol class="steps">
+      <li><div><p><b>Controllability.</b> \(\mathbf M=[\mathbf B\;\mathbf A\mathbf B\;\mathbf A^2\mathbf B]=\begin{bmatrix}0&0&1\\0&1&0\\1&0&-1\end{bmatrix}\), \(|\mathbf M|=-1\neq0\). Completely controllable.</p></div></li>
+      <li><div><p><b>K by direct substitution (L07).</b></p>
+        <div class="m">\[|s\mathbf I-\mathbf A+\mathbf B\mathbf K|=\begin{vmatrix}s&-1&0\\0&s&-1\\k_1&1+k_2&s+k_3\end{vmatrix}=s^3+k_3s^2+(k_2+1)s+k_1\]</div>
+        <div class="m">\[(s+1-j)(s+1+j)(s+8)=s^3+10s^2+18s+16\ \Rightarrow\ \class{mB}{\mathbf K=[16\;\;17\;\;10]}\]</div></div></li>
+      <li><div><p><b>Observability.</b> \(\mathbf O=[\mathbf C^T\;\mathbf A^T\mathbf C^T\;(\mathbf A^T)^2\mathbf C^T]=\mathbf I\), \(|\mathbf O|=1\). Completely observable.</p></div></li>
+      <li><div><p><b>K<sub>e</sub> by direct substitution (L09).</b></p>
+        <div class="m">\[|s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|=\begin{vmatrix}s+k_{e1}&-1&0\\k_{e2}&s&-1\\k_{e3}&1&s\end{vmatrix}=s^3+k_{e1}s^2+(1+k_{e2})s+k_{e1}+k_{e3}\]</div>
+        <div class="m">\[(s+4)^3=s^3+12s^2+48s+64\ \Rightarrow\ k_{e1}=12,\ k_{e2}=47,\ k_{e3}=64-12=52,\quad \class{mD}{\mathbf K_e=[12\;\;47\;\;52]^T}\]</div></div></li>
+      <li><div><p><b>Closed-loop characteristic equation</b> (separation):</p><div class="m">\[\begin{aligned}&(s^3+10s^2+18s+16)(s^3+12s^2+48s+64)\\&=s^6+22s^5+186s^4+776s^3+1696s^2+1920s+1024=0\end{aligned}\]</div><p>All roots in the left half-plane, so the closed loop is stable.</p></div></li>
+      <li><div><p><b>Controller transfer function.</b></p>
+        <div class="m">\[s\mathbf I-\mathbf A+\mathbf K_e\mathbf C+\mathbf B\mathbf K=\begin{bmatrix}s+12&-1&0\\47&s&-1\\52&1&s\end{bmatrix}+\begin{bmatrix}0\\0\\1\end{bmatrix}[16\;\;17\;\;10]=\begin{bmatrix}s+12&-1&0\\47&s&-1\\68&18&s+10\end{bmatrix}\]</div>
+        <div class="m">\[G_R(s)=\frac{U(s)}{-Y(s)}=[16\;\;17\;\;10]\begin{bmatrix}s+12&-1&0\\47&s&-1\\68&18&s+10\end{bmatrix}^{-1}\begin{bmatrix}12\\47\\52\end{bmatrix}=\frac{1511s^2+1166s+1024}{s^3+22s^2+185s+754}\]</div>
+        <p>The first matrix is step 4's \(s\mathbf I-\mathbf A+\mathbf K_e\mathbf C\), reused. <span class="add">added</span>: the controller's own poles (roots of s³ + 22s² + 185s + 754) are −11.69 and −5.15 ± 6.16j, so it is stable here.</p></div></li>
+      <li><div><p><b>Further analysis.</b> The plant is \(G_P(s)=\mathbf C(s\mathbf I-\mathbf A)^{-1}\mathbf B=\dfrac{1}{s^3+s}\). Close the loop around G<sub>R</sub>G<sub>P</sub>:</p>
+        <div class="m">\[\text{CLTF}=\frac{G_RG_P}{1+G_RG_P}=\frac{1511s^2+1166s+1024}{s^6+22s^5+186s^4+776s^3+1696s^2+1920s+1024}\]</div>
+        <p>The denominator is the same as the characteristic equation in step 5: the transfer-function view and the state-space view agree.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= 5 REDUCED -->
+<section class="lec" id="red">
+  <div class="lec-head"><span class="num">L11 · 5</span><h2>Reduced-order observer: Example 2</h2></div>
+  <div class="part">
+    <p>The same idea with the L10 observer: u = −Kx̃, where x̃ is rebuilt from η and y. The characteristic equation is again "pole placement × observer":</p>
+    <div class="m">\[|s\mathbf I-\mathbf A+\mathbf B\mathbf K|\;|s\mathbf I-\mathbf A_{bb}+\mathbf K_e\mathbf A_{ab}|=0\qquad(\text{order }n+(n-1))\]</div>
+  </div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L11 Example 2</span><h4>Same plant, same K, reduced-order observer</h4></div>
+    <p class="q">The plant from Example 1. Design a regulator with a reduced-order observer, with closed-loop poles at −1 ± j and −8, and all observer poles at −4. Then investigate the response in MATLAB with x(0) = [0.1 0.1 0.1].</p>
+    <ol class="steps">
+      <li><div><p><b>Controllability and K:</b> the same as Example 1, K = [16 17 10]. Split K the same way as x: \(K_a=16\) (acts on x<sub>a</sub> = y), \(\mathbf K_b=[17\;\;10]\) (acts on x<sub>b</sub>).</p></div></li>
+      <li><div><p><b>Split the plant (L10):</b></p><div class="m">\[A_{aa}=0,\ \mathbf A_{ab}=[1\;0],\ \mathbf A_{ba}=[0\;0]^T,\ \mathbf A_{bb}=\begin{bmatrix}0&1\\-1&0\end{bmatrix},\ B_a=0,\ \mathbf B_b=[0\;1]^T\]</div><p>Observability:</p><div class="m">\[|\hat{\mathbf O}|=\big|\mathbf A_{ab}^T\;\;\mathbf A_{bb}^T\mathbf A_{ab}^T\big|=\begin{vmatrix}1&0\\0&1\end{vmatrix}=1\]</div><p>Completely observable.</p></div></li>
+      <li><div><p><b>K<sub>e</sub>:</b></p><div class="m">\[|s\mathbf I-\mathbf A_{bb}+\mathbf K_e\mathbf A_{ab}|=\begin{vmatrix}s+k_{e1}&-1\\k_{e2}+1&s\end{vmatrix}=s^2+k_{e1}s+k_{e2}+1=(s+4)^2=s^2+8s+16\]</div><p>so \(\class{mD}{\mathbf K_e=[8\;\;15]^T}\).</p></div></li>
+      <li><div><p><b>Characteristic equation:</b></p><div class="m">\[(s^3+10s^2+18s+16)(s^2+8s+16)=s^5+18s^4+114s^3+320s^2+416s+256=0\]</div><p>Stable.</p></div></li>
+      <li><div><p><b>The L10 observer pieces:</b></p>
+        <div class="m">\[\hat{\mathbf A}=\mathbf A_{bb}-\mathbf K_e\mathbf A_{ab}=\begin{bmatrix}-8&1\\-16&0\end{bmatrix},\quad \hat{\mathbf B}=\hat{\mathbf A}\mathbf K_e+\mathbf A_{ba}-\mathbf K_eA_{aa}=\begin{bmatrix}-49\\-128\end{bmatrix},\quad \hat{\mathbf F}=\mathbf B_b-\mathbf K_eB_a=\begin{bmatrix}0\\1\end{bmatrix}\]</div>
+        <p>\(\hat{\mathbf C}=[\mathbf 0;\mathbf I]\) and \(\hat{\mathbf D}=[1;\,8;\,15]\) aren't needed for the transfer function, but are needed to implement the observer.</p></div></li>
+    </ol>
+
+    <h4>Step 6 · the controller as a box, traced with numbers <span class="add">added</span></h4>
+    <p style="max-width:70ch">This is the step the slides compress into one "define". Numbers on the left, the slides' symbols on the right.</p>
+    <ol class="steps walk">
+      <li><div>
+        <h4>u from η and y</h4>
+        <div class="pair">
+          <div><p>x̃ = [y, η₂ + 8y, η₃ + 15y] (L10's Ĉη + D̂y). Then</p>
+            <div class="m">\[\begin{aligned}u&=-16y-17(\eta_2+8y)-10(\eta_3+15y)\\&=-17\eta_2-10\eta_3-\underbrace{(16+136+150)}_{302}\,y\end{aligned}\]</div></div>
+          <div class="gen"><span class="when">general</span>
+            <div class="m">\[\begin{aligned}u&=-K_ay-\mathbf K_b(\tilde{\boldsymbol\eta}+\mathbf K_ey)\\&=-\mathbf K_b\tilde{\boldsymbol\eta}-(K_a+\mathbf K_b\mathbf K_e)\,y\end{aligned}\]</div></div>
+        </div>
+      </div></li>
+      <li><div>
+        <h4>Plug u into the observer</h4>
+        <div class="pair">
+          <div><p>From η̇ = Âη + B̂y + F̂u, only row 2 has u:</p>
+            <div class="m">\[\begin{aligned}\dot\eta_2&=-8\eta_2+\eta_3-49y\\\dot\eta_3&=-16\eta_2-128y+\underbrace{(-17\eta_2-10\eta_3-302y)}_{u}\\&=-33\eta_2-10\eta_3-430y\end{aligned}\]</div>
+            <p>Now y is the only input.</p></div>
+          <div class="gen"><span class="when">general</span>
+            <div class="m">\[\begin{aligned}\dot{\tilde{\boldsymbol\eta}}=\;&(\hat{\mathbf A}-\hat{\mathbf F}\mathbf K_b)\tilde{\boldsymbol\eta}\\&+\big[\hat{\mathbf B}-\hat{\mathbf F}(K_a+\mathbf K_b\mathbf K_e)\big]y\end{aligned}\]</div></div>
+        </div>
+      </div></li>
+      <li><div>
+        <h4>Name the box's matrices (the slides use a tilde here)</h4>
+        <div class="pair">
+          <div><div class="m">\[\tilde{\mathbf A}=\begin{bmatrix}-8&1\\-33&-10\end{bmatrix},\quad \tilde{\mathbf B}=\begin{bmatrix}-49\\-430\end{bmatrix}\]</div><div class="m">\[\tilde{\mathbf C}=[-17\;\;-10],\quad \tilde D=-302\]</div></div>
+          <div class="gen"><span class="when">general</span>
+            <div class="m">\[\tilde{\mathbf A}=\hat{\mathbf A}-\hat{\mathbf F}\mathbf K_b,\quad \tilde{\mathbf B}=\hat{\mathbf B}-\hat{\mathbf F}(K_a+\mathbf K_b\mathbf K_e)\]</div>
+            <div class="m">\[\tilde{\mathbf C}=-\mathbf K_b,\quad \tilde D=-(K_a+\mathbf K_b\mathbf K_e)\]</div>
+            <div class="m">\[\dot{\tilde{\boldsymbol\eta}}=\tilde{\mathbf A}\tilde{\boldsymbol\eta}+\tilde{\mathbf B}y,\quad u=\tilde{\mathbf C}\tilde{\boldsymbol\eta}+\tilde Dy\]</div></div>
+        </div>
+      </div></li>
+      <li><div>
+        <h4>Transfer function</h4>
+        <div class="pair">
+          <div><div class="m">\[\begin{aligned}G_R(s)&=[17\;\;10]\begin{bmatrix}s+8&-1\\33&s+10\end{bmatrix}^{-1}\begin{bmatrix}-49\\-430\end{bmatrix}+302\\&=\frac{302s^2+303s+256}{s^2+18s+113}\end{aligned}\]</div>
+            <p>Note the "−302" makes G<sub>R</sub> <b>proper but not strictly proper</b>: y passes straight through to u (L10's D̂ path).</p></div>
+          <div class="gen"><span class="when">general</span>
+            <div class="m">\[U(s)=\big[\tilde{\mathbf C}(s\mathbf I-\tilde{\mathbf A})^{-1}\tilde{\mathbf B}+\tilde D\big]Y(s)\]</div>
+            <div class="m">\[\frac{U(s)}{-Y(s)}=-\big[\tilde{\mathbf C}(s\mathbf I-\tilde{\mathbf A})^{-1}\tilde{\mathbf B}+\tilde D\big]\]</div></div>
+        </div>
+      </div></li>
+    </ol>
+    <p><b>Further analysis.</b> With \(G_P=1/(s^3+s)\):</p>
+    <div class="m">\[\text{CLTF}=\frac{G_RG_P}{1+G_RG_P}=\frac{302s^2+303s+256}{s^5+18s^4+114s^3+320s^2+416s+256}\]</div>
+    <p>The denominator is the step-4 characteristic equation again. <span class="add">added</span>: this controller's own poles are −9 ± 4√2 j, so it is stable. Notation trap: on the slides <b>x̃ means estimate</b>, but <b>Ã, B̃, C̃, D̃ mean the controller box's matrices</b>. Same tilde, different job.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 6 REFERENCE -->
+<section class="lec" id="ref">
+  <div class="lec-head"><span class="num">L11 · 6</span><h2>Adding a reference: feedforward or feedback</h2></div>
+  <div class="part">
+    <p>A regulator only drives x to 0. A control system must make y <b>follow an input r</b> with satisfactory performance (rise time, overshoot, settling time). The design is the same as before, with small differences. With a reference input, several configurations are possible; the lecture uses two:</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Two configurations. Left, feedforward: r minus y enters the observer controller, whose output u drives the plant; y is fed back to the summing point. Right, feedback: r passes through gain N to a summing point; the sum, N r plus u, drives the plant; y goes back through the observer controller, which outputs minus u into the summing point.">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <text x="10" y="20" class="lbl">feedforward path</text>
+      <text x="8" y="66">r</text><path class="wire" d="M18 70H52" marker-end="url(#ar2)"/>
+      <circle class="box" cx="65" cy="70" r="13"/><text x="57" y="66" font-size="10">+</text><text x="62" y="92" font-size="10">−</text>
+      <path class="wire" d="M78 70H108" marker-end="url(#ar2)"/><text x="80" y="60" class="lbl">r−y</text>
+      <rect class="box sD" x="110" y="50" width="90" height="40" rx="3"/><text x="128" y="75">G_R(s)</text>
+      <path class="wire" d="M200 70H238" marker-end="url(#ar2)"/><text x="214" y="62">u</text>
+      <rect class="box" x="240" y="50" width="80" height="40" rx="3"/><text x="252" y="75">G_P(s)</text>
+      <path class="wire" d="M320 70H350" marker-end="url(#ar2)"/><text x="352" y="74">y</text>
+      <path class="wire" d="M335 70V130H65V85" marker-end="url(#ar2)"/>
+      <text x="390" y="20" class="lbl">feedback path</text>
+      <text x="388" y="66">r</text><path class="wire" d="M398 70H418" marker-end="url(#ar2)"/>
+      <rect class="box sKk" x="420" y="52" width="36" height="36" rx="3"/><text x="433" y="75" class="fKk" font-weight="600">N</text>
+      <path class="wire" d="M456 70H487" marker-end="url(#ar2)"/>
+      <circle class="box" cx="500" cy="70" r="13"/><text x="492" y="66" font-size="10">+</text><text x="497" y="92" font-size="10">−</text>
+      <path class="wire" d="M513 70H578" marker-end="url(#ar2)"/><text x="520" y="60" class="lbl">Nr+u</text>
+      <rect class="box" x="580" y="50" width="80" height="40" rx="3"/><text x="592" y="75">G_P(s)</text>
+      <path class="wire" d="M660 70H705" marker-end="url(#ar2)"/><text x="708" y="74">y</text>
+      <path class="wire" d="M690 70V150H632" marker-end="url(#ar2)"/>
+      <rect class="box sD" x="540" y="130" width="90" height="40" rx="3"/><text x="558" y="155">G_R(s)</text>
+      <path class="wire" d="M540 150H500V85" marker-end="url(#ar2)"/><text x="470" y="125">−u</text>
+    </svg>
+    </div>
+    <figcaption>Left: the observer controller in the <b>feedforward path</b>; r is simply added at the summing point. Right: the observer controller in the <b>feedback path</b>; r comes in through a gain N, chosen so that r − y → 0 in steady state.</figcaption>
+  </figure>
+  <div class="two">
+    <div><span class="when">feedforward</span><div class="m">\[\frac{Y(s)}{R(s)}=\frac{G_C(s)G_P(s)}{1+G_C(s)G_P(s)}\]</div></div>
+    <div><span class="when">feedback</span><div class="m">\[\frac{Y(s)}{R(s)}=\frac{N\,G_P(s)}{1+G_P(s)G_C(s)}\]</div></div>
+  </div>
+  <div class="part">
+    <h3>Choosing N: N is the DC gain of the observer controller</h3>
+    <ul>
+      <li>From the transfer function \(G_C=\dfrac{\cdots+a_n}{\cdots+b_n}\): \(N=\dfrac{a_n}{b_n}\) (constant term of the numerator over constant term of the denominator), for full- or reduced-order.</li>
+      <li>Full-order, state-space: \(N=D-\mathbf K(\mathbf A-\mathbf K_e\mathbf C-\mathbf B\mathbf K)^{-1}\mathbf K_e\) <span class="add">added</span>: D = 0 here (a full-order controller has no direct path).</li>
+      <li>Reduced-order, state-space: \(N=-\tilde D+\tilde{\mathbf C}\tilde{\mathbf A}^{-1}\tilde{\mathbf B}\).</li>
+      <li>These are valid when the <b>plant is type 1</b>. If it's type 0, find the CLTF first and set N = 1 / (DC gain of the CLTF). That works for both the feedforward and feedback structures, and for type 1 too.</li>
+    </ul>
+    <div class="deriv"><span class="skip">derivation · skippable</span>
+      <p>Why N = G<sub>C</sub>(0) for a type-1 plant <span class="add">added</span>: type 1 means G<sub>P</sub>(s) → ∞ as s → 0 (it has a 1/s). In the feedback formula, divide top and bottom by G<sub>P</sub>: \(\frac{N}{1/G_P+G_C}\to\frac{N}{G_C(0)}\). For a DC gain of 1, N = G<sub>C</sub>(0). In the feedforward formula the same limit gives 1 automatically, so no N is needed there. The state-space formulas are just G<sub>C</sub>(0) written out. For a controller box ċ = A<sub>c</sub>c + B<sub>c</sub>y, u = C<sub>c</sub>c + D<sub>c</sub>y, G<sub>C</sub> = U/(−Y) gives G<sub>C</sub>(0) = C<sub>c</sub>A<sub>c</sub>⁻¹B<sub>c</sub> − D<sub>c</sub>. Full-order: C<sub>c</sub> = −K, A<sub>c</sub> = A − K<sub>e</sub>C − BK, B<sub>c</sub> = K<sub>e</sub>, D<sub>c</sub> = 0. Reduced-order: the tilde matrices.</p>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L11 Example 3</span><h4>Both configurations, both observers</h4></div>
+    <p class="q">Repeat Examples 1 and 2, designing two control systems for each: one with the observer controller in the feedforward path and one in the feedback path. The reference is a step. Investigate the responses in MATLAB with zero initial conditions. \(G_P(s)=1/(s^3+s)\).</p>
+    <h4>Full-order controller (from Example 1)</h4>
+    <div class="m">\[G_{FOC}=\frac{1511s^2+1166s+1024}{s^3+22s^2+185s+754}\]</div><div class="m">\[\text{CLTF}_{FF}=\frac{1511s^2+1166s+1024}{s^6+22s^5+186s^4+776s^3+1696s^2+1920s+1024}\]</div>
+    <div class="m">\[N_{FOC}=\frac{a_n}{b_n}=\frac{1024}{754}=1.358\]</div><div class="m">\[\text{CLTF}_{FB}=\frac{N_{FOC}(s^3+22s^2+185s+754)}{(\text{same})}=\frac{1.358s^3+29.88s^2+251.2s+1024}{s^6+22s^5+\cdots+1024}\]</div>
+    <h4>Reduced-order controller (from Example 2)</h4>
+    <div class="m">\[G_{ROC}=\frac{302s^2+303s+256}{s^2+18s+113},\qquad \text{CLTF}_{FF}=\frac{302s^2+303s+256}{s^5+18s^4+114s^3+320s^2+416s+256}\]</div>
+    <div class="m">\[N_{ROC}=\frac{a_n}{b_n}=\frac{256}{113}=2.265,\qquad \text{CLTF}_{FB}=\frac{N_{ROC}(s^2+18s+113)}{(\text{same})}=\frac{2.265s^2+40.78s+256}{s^5+18s^4+\cdots+256}\]</div>
+    <p>In every case the denominator is the characteristic equation from Example 1 or 2.</p>
+    <div class="watch">
+      <p><b>Same poles, different zeros, so different responses</b> <span class="add">added</span>. FF and FB have identical denominators; only the numerators differ. In the FF case the controller's zeros (1511s² + …) are in the numerator, and in the FB case the controller's <i>poles</i> are. Computed step responses (scipy): FF overshoots by about <b>31 %</b> (full) and <b>28 %</b> (reduced); FB overshoots by about <b>3 %</b>, rises more slowly, and settles in roughly the same ~4.5–5 s. The slider in section 7 shows this, together with u(t).</p>
+    </div>
+  </div>
+  <div class="typo">
+    <p><b>Slide note, for you to judge:</b> the reduced-order N slide writes \(N_{ROC}=\frac{256}{113}=1.358\). 256/113 = <b>2.265</b>; 1.358 is the full-order value copied over. The next slide uses 2.265 in the CLTF, so only that one line is wrong. Both state-space formulas also give 2.265 (checked).</p>
+  </div>
+</section>
+
+<!-- ======================================================= 7 SLIDER -->
+<section class="lec" id="slider">
+  <div class="lec-head"><span class="num">L11 · 7</span><h2>Slider: observer speed, and FF vs FB</h2></div>
+  <div class="widget" id="cw">
+    <p style="font-size:.92rem">Pick the plant: the lecture plant, or the Tutorial 11 robotic arm. K is fixed for each plant (see "Plant" below). Choose where all the observer poles sit (−μ); the page redesigns K<sub>e</sub> by direct substitution, rebuilds G<sub>R</sub>(s) and N, and simulates. <b>Regulator</b>: x(0) = [0.1 0.1 0.1], with the observer starting from x̃ = 0 (for reduced-order, x̃<sub>b</sub>(0) = 0), compared with ideal state feedback u = −Kx. <b>Step</b>: zero initial conditions and r = 1, with FF and FB together. <span class="add">added</span> The slides don't give the observer's initial state.</p>
+    <div class="wctl">
+      <div class="sliders">
+        <span>μ</span><input type="range" id="cm" min="1" max="20" step="0.5" value="4"><output id="cmv">4</output>
+      </div>
+      <div class="seg" role="group" aria-label="Plant">
+        <button type="button" id="cpL" aria-pressed="true">lecture plant</button><button type="button" id="cpT" aria-pressed="false">T11 arm</button>
+      </div>
+      <div class="seg" role="group" aria-label="Observer type">
+        <button type="button" id="cfull" aria-pressed="true">full-order</button><button type="button" id="cred" aria-pressed="false">reduced-order</button>
+      </div>
+      <div class="seg" role="group" aria-label="Scenario">
+        <button type="button" id="creg" aria-pressed="true">regulator x(0)</button><button type="button" id="cstep" aria-pressed="false">step r: FF vs FB</button>
+      </div>
+      <div class="presets" role="group" aria-label="Scenarios">
+        <button type="button" data-v="4,f,r,L">Example 1</button>
+        <button type="button" data-v="4,r,r,L">Example 2</button>
+        <button type="button" data-v="1,f,r,L">slow observer</button>
+        <button type="button" data-v="4,f,s,L">Example 3 full</button>
+        <button type="button" data-v="4,r,s,L">Example 3 reduced</button>
+        <button type="button" data-v="10,f,s,T">T11 full</button>
+        <button type="button" data-v="10,r,s,T">T11 reduced</button>
+      </div>
+    </div>
+    <div class="wread">
+      <span class="k">Plant</span><span id="cP" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">K<sub>e</sub></span><span id="cK" style="font-family:var(--mono);font-size:.92rem;font-weight:600"></span>
+      <span class="k">G<sub>R</sub>(s)</span><span id="cG" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">N</span><span id="cN" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">Result</span><span id="cR" style="font-family:var(--mono);font-size:.88rem"></span>
+    </div>
+    <div class="wplots3">
+      <figure><svg id="cs" viewBox="0 0 260 200" role="img" aria-label="s-plane"></svg><figcaption><span class="mk tB">✕</span> K poles · <span class="mk tD">✕</span> observer poles (together: all closed-loop poles) · <span class="mk" style="color:var(--muted)">○</span> G<sub>R</sub>'s own poles</figcaption></figure>
+      <figure><svg id="cy" viewBox="0 0 260 200" role="img" aria-label="output y"></svg><figcaption id="cyc"></figcaption></figure>
+      <figure><svg id="cu" viewBox="0 0 260 200" role="img" aria-label="control u"></svg><figcaption id="cuc"></figcaption></figure>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">Things to notice <span class="add">added</span>:</p>
+    <ul style="font-size:.85rem;color:var(--muted);margin:0;padding-left:1.2em">
+      <li>The orange ✕s never move: K's poles don't depend on the observer (separation). Only the green ones move with μ.</li>
+      <li>Regulator: with a fast observer, y with the observer lies close to ideal state feedback. "Slow observer" (μ = 1, slower than the K poles) drags the response, which is why L09 asks for an observer 2 to 5 times faster.</li>
+      <li>Step: FF and FB settle to 1 (both have unity DC gain), but FF overshoots far more. Look at u: in FF the reduced-order controller kicks u to about 300 at t = 0, through its −302 direct path.</li>
+      <li>Moving μ changes N: N is a property of the whole controller G<sub>R</sub>, not of K alone.</li>
+      <li>"T11 full" / "T11 reduced": the closed loop is still stable (every ✕ is in the left half-plane), but G<sub>R</sub> has a pole in the right half-plane (red ○). Watch FB: y first goes the wrong way. Then slide μ down towards 4 and watch the red ○ cross back.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 8 PRACTICE -->
+<section class="lec" id="practice">
+  <div class="lec-head"><span class="num">L11 · 8</span><h2>Practice</h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">Tutorial 11</span><h4>Robotic arm: four design scenarios</h4></div>
+    <p class="q">Dr. Vimal Rau Aparow is working on a project that involves designing a control system for a robotic arm. Dr. Vimal would like to consider several design scenarios in order to assess the performance of the design and choose the best approach. The robotic arm is defined as follows: \(\dot{\mathbf x}=\begin{bmatrix}0&1&0\\0&0&1\\0&-24&-10\end{bmatrix}\mathbf x+\begin{bmatrix}0\\10\\-80\end{bmatrix}u,\ \ y=[1\;0\;0]\,\mathbf x\).</p>
+    <ol class="q" style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px">
+      <li>Design a regulator with a full-order observer, assuming that the desired closed-loop poles are located at −1 ± j2 and −5. In addition, assume that all the observer poles are located at −10. Then, investigate the response of the system using MATLAB when the initial conditions of the system are x(0) = [0.1 0.1 0.1]. <i>Hint: K ≈ [1.250 1.250 0.194], K<sub>e</sub> = [20 76 −240]ᵀ.</i></li>
+      <li>Repeat the previous step using a regulator with a reduced-order observer. <i>Hint: K ≈ [1.250 1.250 0.194], K<sub>e</sub> = [10 −24]ᵀ.</i></li>
+      <li>Repeat steps 1 and 2 by designing two control systems for (each case) with one of them having an observer-controller in the feedforward path and the other one in the feedback path, where the reference is a step signal. Then, investigate the response of the systems using MATLAB when the initial conditions of the system are [0].</li>
+      <li>Based on the previous steps, what would you do?</li>
+    </ol>
+    <p style="font-size:.9rem;color:var(--muted)">The tutorial gives hints only (K and K<sub>e</sub>, which I reproduced exactly). Everything else below is my working, checked in sympy and scipy, and the slider's "T11" presets reproduce it.</p>
+    <details class="ans"><summary>Hint (try first)</summary><div>
+      <p>B = [0 10 −80]ᵀ isn't in CCF, so for K use direct substitution (three equations, solve top down) or Ackermann. K<sub>e</sub> is plain L09/L10. For step 4, look at the <b>controller's own poles</b> (the denominator of G<sub>R</sub>), and remember the slides' note 3.</p>
+    </div></details>
+    <details class="ans"><summary>Show answer: step 1 (full-order)</summary><div>
+      <ol class="steps">
+        <li><div><p>\(|\mathbf M|=-16000\neq0\): controllable. Desired \((s^2+2s+5)(s+5)=s^3+7s^2+15s+25\).</p></div></li>
+        <li><div><p>\(|s\mathbf I-\mathbf A+\mathbf B\mathbf K|=s^3+(10k_2-80k_3+10)s^2+(10k_1+20k_2-240k_3+24)s+20k_1\). Match: \(20k_1=25\Rightarrow k_1=\tfrac54\); the other two give \(k_2=\tfrac54,\ k_3=\tfrac{31}{160}\). So \(\mathbf K=[1.25\;\;1.25\;\;0.19375]\) ✓ hint.</p></div></li>
+        <li><div><p>\(\mathbf O=\mathbf I\). \(|s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|=s^3+(k_{e1}+10)s^2+(10k_{e1}+k_{e2}+24)s+24k_{e1}+10k_{e2}+k_{e3}=(s+10)^3\Rightarrow\mathbf K_e=[20\;\;76\;\;-240]^T\) ✓ hint.</p></div></li>
+        <li><div><p>Characteristic equation: \((s^3+7s^2+15s+25)(s+10)^3=s^6+37s^5+525s^4+3575s^3+12250s^2+22500s+25000\).</p></div></li>
+        <li><div><div class="m">\[G_R(s)=\mathbf K(s\mathbf I-\mathbf A+\mathbf K_e\mathbf C+\mathbf B\mathbf K)^{-1}\mathbf K_e=\frac{73.5s^2+641.6s+1250}{s^3+27s^2+231s-118}\]</div>
+          <p>Note the <b>−118</b>: a negative coefficient means a right-half-plane root. The controller's poles are −13.74 ± 7.45j and <b>+0.483</b>: the controller is unstable.</p></div></li>
+      </ol>
+    </div></details>
+    <details class="ans"><summary>Show answer: step 2 (reduced-order)</summary><div>
+      <ol class="steps">
+        <li><div><p>Split: \(A_{aa}=0,\ \mathbf A_{ab}=[1\;0],\ \mathbf A_{ba}=\mathbf 0,\ \mathbf A_{bb}=\begin{bmatrix}0&1\\-24&-10\end{bmatrix},\ B_a=0,\ \mathbf B_b=[10\;-80]^T\). With the L10 shortcut: \(s^2+(k_{e1}+10)s+10k_{e1}+k_{e2}+24=(s+10)^2\Rightarrow\mathbf K_e=[10\;\;-24]^T\) ✓ hint.</p></div></li>
+        <li><div><p>\(\hat{\mathbf A}=\begin{bmatrix}-10&1\\0&-10\end{bmatrix},\ \hat{\mathbf B}=\begin{bmatrix}-124\\240\end{bmatrix},\ \hat{\mathbf F}=\begin{bmatrix}10\\-80\end{bmatrix}\). Here F̂ has <b>two</b> non-zero entries, so u enters both η rows (unlike the lecture).</p></div></li>
+        <li><div><p>\(K_a+\mathbf K_b\mathbf K_e=1.25+1.25(10)+0.19375(-24)=9.1\), so \(u=-1.25\eta_2-0.19375\eta_3-9.1y\).</p></div></li>
+        <li><div><div class="m">\[\tilde{\mathbf A}=\hat{\mathbf A}-\hat{\mathbf F}\mathbf K_b=\begin{bmatrix}-22.5&-0.9375\\100&5.5\end{bmatrix},\quad \tilde{\mathbf B}=\begin{bmatrix}-215\\968\end{bmatrix},\quad \tilde{\mathbf C}=[-1.25\;\;-0.19375],\quad \tilde D=-9.1\]</div></div></li>
+        <li><div><div class="m">\[G_R(s)=\frac{9.1s^2+73.5s+125}{s^2+17s-30}\]</div>
+          <p>Characteristic equation \((s^3+7s^2+15s+25)(s+10)^2=s^5+27s^4+255s^3+1025s^2+2000s+2500\). Controller poles −18.61 and <b>+1.61</b>: unstable again.</p></div></li>
+      </ol>
+    </div></details>
+    <details class="ans"><summary>Show answer: step 3 (FF vs FB)</summary><div>
+      <p>\(G_P(s)=\dfrac{10(s+2)}{s(s+4)(s+6)}\): type 1, so N = a<sub>n</sub>/b<sub>n</sub>.</p>
+      <ul>
+        <li>Full-order: \(N=1250/(-118)=-10.59\). Reduced-order: \(N=125/(-30)=-4.167\). <b>Negative N</b>, because G<sub>R</sub>(0) is negative.</li>
+        <li>Step responses (scipy; all four have DC gain 1):
+          <div class="tablewrap"><table class="cmp" style="max-width:520px">
+            <tr><th></th><th>overshoot</th><th>lowest y</th><th>2 % settling</th></tr>
+            <tr><td>full, FF</td><td>51 %</td><td>0</td><td>4.3 s</td></tr>
+            <tr><td>full, FB</td><td>108 %</td><td><b>−2.87</b></td><td>5.7 s</td></tr>
+            <tr><td>reduced, FF</td><td>60 %</td><td>0</td><td>4.3 s</td></tr>
+            <tr><td>reduced, FB</td><td>50 %</td><td><b>−0.65</b></td><td>5.1 s</td></tr>
+          </table></div></li>
+        <li>Why FB goes the wrong way first: in FB the controller's <i>poles</i> become the CLTF's <i>zeros</i> (section 6). An unstable controller pole is therefore a <b>right-half-plane zero</b> of the closed loop, and that causes undershoot.</li>
+      </ul>
+    </div></details>
+    <details class="ans"><summary>Step 4: my take (no official answer; decide for yourself first)</summary><div>
+      <ul>
+        <li>The headline is the slides' note 3 in action: both closed loops are stable, but <b>both controllers are unstable</b>. In practice that's fragile: if the loop is ever broken (sensor dropout, actuator saturation, start-up), the controller's own output grows without bound.</li>
+        <li>If the design is kept as is, FF is the safer configuration: no undershoot. The FB versions dip below zero (to −2.87 for full-order).</li>
+        <li>A better fix is to redesign so that A − K<sub>e</sub>C − BK is stable. A sweep with all observer poles at −μ (my working): the full-order controller is stable for μ ≲ 8 (it goes unstable between 8 and 10); the reduced-order controller only for roughly μ = 3 to 5. So here a <i>slower</i> observer fixes it, which conflicts with the "2 to 5 times faster" rule against the −5 pole. That's a real trade-off. Try it on the slider.</li>
+      </ul>
+    </div></details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">Extra</span><h4>Example 2 with a faster observer <span class="add">added</span></h4></div>
+    <p class="q">My own variation; the answers are mine, checked in sympy. Repeat Example 2 (same plant, same K = [16 17 10], reduced-order observer), but with both observer poles at <b>−6</b>. Find K<sub>e</sub>; Â, B̂, F̂; the expression for u in terms of η and y; Ã, B̃, C̃, D̃; G<sub>R</sub>(s); the closed-loop characteristic equation; and N for the feedback configuration. You can check K<sub>e</sub>, G<sub>R</sub> and N with the slider: reduced-order, μ = 6.</p>
+    <details class="ans"><summary>Hint (try first)</summary><div>
+      <p>The step-3 polynomial is still s² + k<sub>e1</sub>s + k<sub>e2</sub> + 1; match it with (s + 6)². Then follow the four-step walk in section 5 with the new numbers. A<sub>ba</sub> = 0 and B<sub>a</sub> = 0, so B̂ = ÂK<sub>e</sub> and F̂ = B<sub>b</sub>.</p>
+    </div></details>
+    <details class="ans"><summary>Show answer</summary><div>
+      <ol class="steps">
+        <li><div><div class="m">\[s^2+k_{e1}s+k_{e2}+1=s^2+12s+36\Rightarrow \mathbf K_e=[12\;\;35]^T\]</div></div></li>
+        <li><div><div class="m">\[\hat{\mathbf A}=\begin{bmatrix}-12&1\\-36&0\end{bmatrix},\quad \hat{\mathbf B}=\hat{\mathbf A}\mathbf K_e=\begin{bmatrix}-144+35\\-432\end{bmatrix}=\begin{bmatrix}-109\\-432\end{bmatrix},\quad \hat{\mathbf F}=\begin{bmatrix}0\\1\end{bmatrix}\]</div></div></li>
+        <li><div><div class="m">\[u=-16y-17(\eta_2+12y)-10(\eta_3+35y)=-17\eta_2-10\eta_3-570y\]</div><p>since \(K_a+\mathbf K_b\mathbf K_e=16+204+350=570\).</p></div></li>
+        <li><div><div class="m">\[\tilde{\mathbf A}=\begin{bmatrix}-12&1\\-53&-10\end{bmatrix},\quad \tilde{\mathbf B}=\begin{bmatrix}-109\\-432-570\end{bmatrix}=\begin{bmatrix}-109\\-1002\end{bmatrix},\quad \tilde{\mathbf C}=[-17\;\;-10],\quad \tilde D=-570\]</div></div></li>
+        <li><div><div class="m">\[G_R(s)=\frac{570s^2+667s+576}{s^2+22s+173}\]</div></div></li>
+        <li><div><div class="m">\[(s^3+10s^2+18s+16)(s+6)^2=s^5+22s^4+174s^3+592s^2+840s+576=0\]</div><p>Check: it's also the denominator of G<sub>R</sub>G<sub>P</sub>/(1 + G<sub>R</sub>G<sub>P</sub>).</p></div></li>
+        <li><div><p>\(N=\dfrac{576}{173}=3.329\). The same from \(-\tilde D+\tilde{\mathbf C}\tilde{\mathbf A}^{-1}\tilde{\mathbf B}\).</p></div></li>
+      </ol>
+    </div></details>
+  </div>
+
+  <div class="mem">
+    <h3>Can't rebuild: memorise</h3>
+    <ul>
+      <li>u = −Kx̃. Two-stage design: K (L07) and K<sub>e</sub> (L09/L10) separately.</li>
+      <li>\(\dot{\mathbf x}=(\mathbf A-\mathbf B\mathbf K)\mathbf x+\mathbf B\mathbf K\mathbf e\), \(\dot{\mathbf e}=(\mathbf A-\mathbf K_e\mathbf C)\mathbf e\). Characteristic equation \(|s\mathbf I-\mathbf A+\mathbf B\mathbf K||s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|=0\) (order 2n); reduced: \(|s\mathbf I-\mathbf A+\mathbf B\mathbf K||s\mathbf I-\mathbf A_{bb}+\mathbf K_e\mathbf A_{ab}|=0\) (order 2n − 1).</li>
+      <li>Full-order controller: \(G_R=U/(-Y)=\mathbf K(s\mathbf I-\mathbf A+\mathbf K_e\mathbf C+\mathbf B\mathbf K)^{-1}\mathbf K_e\).</li>
+      <li>Reduced-order: \(u=-\mathbf K_b\tilde{\boldsymbol\eta}-(K_a+\mathbf K_b\mathbf K_e)y\); \(\tilde{\mathbf A}=\hat{\mathbf A}-\hat{\mathbf F}\mathbf K_b,\ \tilde{\mathbf B}=\hat{\mathbf B}-\hat{\mathbf F}(K_a+\mathbf K_b\mathbf K_e),\ \tilde{\mathbf C}=-\mathbf K_b,\ \tilde D=-(K_a+\mathbf K_b\mathbf K_e)\); \(G_R=-[\tilde{\mathbf C}(s\mathbf I-\tilde{\mathbf A})^{-1}\tilde{\mathbf B}+\tilde D]\).</li>
+      <li>A − K<sub>e</sub>C − BK may be unstable even when both designs are stable.</li>
+      <li>FF: Y/R = G<sub>C</sub>G<sub>P</sub>/(1 + G<sub>C</sub>G<sub>P</sub>). FB: Y/R = NG<sub>P</sub>/(1 + G<sub>P</sub>G<sub>C</sub>), with N = a<sub>n</sub>/b<sub>n</sub> = the controller's DC gain (type-1 plant). Type 0: N = 1/(DC gain of the CLTF).</li>
+    </ul>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L11 points next</span>
+    <ul>
+      <li><b>L12 discrete state-space design:</b> the same ideas in discrete time, for implementation on a computer.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Checked in sympy on 2026-12-14 (34 checks, all pass). Example 1: M and |M|, the K polynomial, K, O = I, the observer polynomial, K<sub>e</sub>, the 6th-order product, that the [x; e] block matrix and the [x; x̃] matrix both give it, G<sub>R</sub>(s), G<sub>P</sub>(s), and the CLTF. Example 2: Ô, K<sub>e</sub>, the 5th-order product, Â, B̂, F̂, Ã, B̃, C̃, D̃, u = −K<sub>b</sub>η − (K<sub>a</sub> + K<sub>b</sub>K<sub>e</sub>)y, G<sub>R</sub>(s), and the CLTF. Example 3: N by a<sub>n</sub>/b<sub>n</sub> and by both state-space formulas, and unity DC gain for all four CLTFs. Also checked: the intermediate matrix sI − A + K<sub>e</sub>C + BK, both walks, and the extra-practice answers (the same code reproduces the slides at μ = 4). The FF/FB overshoot figures come from scipy step responses. T11 (2026-12-14): K = [5/4 5/4 31/160] and both K<sub>e</sub> match the hints; |M|, both characteristic equations, G<sub>P</sub>, both G<sub>R</sub>, Â, B̂, F̂, Ã, B̃, C̃, D̃, both N, unity DC gain for all four CLTFs, the step-response table (scipy), and the μ sweep of the controller poles. The widget's T11 presets were checked against these numbers.</p>
+  <p>Sources: lecture slides L11; Tutorial 11 questions and hints (no official solution; the T11 answers are my working). The extra practice is mine.</p>
+</footer>
+</div>
+
+<script>
+/* Observer-based controller widget. Plant: A=[0 1 0;0 0 1;0 -1 0], B=[0;0;1], C=[1 0 0]. K=[16 17 10].
+   Full: Ke=[3μ, 3μ²-1, μ³-3μ]; controller ċ=(A-KeC-BK)c+Ke w, u=-Kc.
+   Reduced: Ke=[2μ, μ²-1]; Ã=[[-ke1,1],[-1-ke2-17,-10]], B̃=[-ke1²+ke2, -ke1(1+ke2)-(16+17ke1+10ke2)]… computed generally below.
+   FF: w=y-r, plant input u.  FB: w=y, plant input N r + u.  Regulator: w=y, x(0)=[.1,.1,.1]. */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  // Plants. kf/kr: observer gains for all observer poles at -μ (direct substitution, checked in sympy).
+  const PLANTS={
+    L:{A:[[0,1,0],[0,0,1],[0,-1,0]],B:[0,0,1],K:[16,17,10],cp:[[-1,1],[-1,-1],[-8,0]],
+       kf:m=>[3*m,3*m*m-1,m*m*m-3*m],kr:m=>[2*m,m*m-1],kd:'lecture plant · K = [16 17 10] (poles −1 ± j, −8)'},
+    T:{A:[[0,1,0],[0,0,1],[0,-24,-10]],B:[0,10,-80],K:[1.25,1.25,0.19375],cp:[[-1,2],[-1,-2],[-5,0]],
+       kf:m=>{const a=3*m-10,b=3*m*m-24-10*a;return [a,b,m*m*m-24*a-10*b];},kr:m=>{const a=2*m-10;return [a,m*m-10*a-24];},
+       kd:'T11 robotic arm · K = [1.25 1.25 0.194] (poles −1 ± 2j, −5)'}};
+  let PK='L',A,B,K;const setP=k=>{PK=k;A=PLANTS[k].A;B=PLANTS[k].B;K=PLANTS[k].K;};setP('L');
+  let RED=false, STEP=false;
+  const f=(v,d=2)=>{v=Math.abs(v)<5e-9?0:v;return (+v.toFixed(d)).toString().replace('-','−');};
+  function el(p,tag,a,t){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;}
+  const mm=(X,Y)=>X.map(r=>Y[0].map((_,j)=>r.reduce((s,v,k)=>s+v*Y[k][j],0)));
+  const eye=n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>+(i===j)));
+  const solve=(M,b)=>{const n=b.length,a=M.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(a[r][i])>Math.abs(a[p][i]))p=r;[a[i],a[p]]=[a[p],a[i]];for(let r=0;r<n;r++)if(r!==i){const c=a[r][i]/a[i][i];for(let k=i;k<=n;k++)a[r][k]-=c*a[i][k];}}return a.map((r,i)=>r[n]/r[i]);};
+  // Faddeev–LeVerrier: char poly coeffs c (c0=1) and adj(sI-M) = Σ Bk s^(n-1-k)
+  function fadd(M){const n=M.length;let Bk=eye(n);const c=[1],Bs=[Bk];for(let k=1;k<=n;k++){const Mk=mm(M,Bk);const ck=-Mk.reduce((s,r,i)=>s+r[i],0)/k;c.push(ck);Bk=Mk.map((r,i)=>r.map((v,j)=>v+(i===j?ck:0)));if(k<n)Bs.push(Bk);}return {c,Bs};}
+  function roots(c){ // Durand–Kerner, c monic coeffs high→low
+    const n=c.length-1;let z=Array.from({length:n},(_,i)=>[Math.cos(2*Math.PI*i/n+0.4)*2,Math.sin(2*Math.PI*i/n+0.4)*2]);
+    const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],div=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];};
+    const ev=x=>c.reduce((s,v)=>[s[0]*x[0]-s[1]*x[1]+v,s[0]*x[1]+s[1]*x[0]],[0,0]);
+    for(let it=0;it<300;it++)z=z.map((zi,i)=>{let d=[1,0];z.forEach((zj,j)=>{if(j!==i)d=mul(d,[zi[0]-zj[0],zi[1]-zj[1]]);});const q=div(ev(zi),d);return [zi[0]-q[0],zi[1]-q[1]];});
+    return z;}
+  function design(mu){
+    const P=PLANTS[PK];
+    if(!RED){ // controller: Ac = A - Ke C - B K (C = [1 0 0]), Bc = Ke, u = -K x~
+      const Ke=P.kf(mu);
+      const Ac=A.map((r,i)=>r.map((v,j)=>v-(j===0?Ke[i]:0)-B[i]*K[j]));
+      return {Ke,Ac,Bc:Ke,Cc:K.map(v=>-v),Dc:0};
+    }
+    // reduced: L10 pieces, then L11 tilde matrices
+    const Ke=P.kr(mu);
+    const Aaa=A[0][0],Aab=[A[0][1],A[0][2]],Aba=[A[1][0],A[2][0]],Abb=[[A[1][1],A[1][2]],[A[2][1],A[2][2]]],Ba=B[0],Bb=[B[1],B[2]];
+    const Ah=Abb.map((r,i)=>r.map((v,j)=>v-Ke[i]*Aab[j]));
+    const Bh=[0,1].map(i=>Ah[i][0]*Ke[0]+Ah[i][1]*Ke[1]+Aba[i]-Ke[i]*Aaa);
+    const Fh=[0,1].map(i=>Bb[i]-Ke[i]*Ba);
+    const Kb=[K[1],K[2]],g=K[0]+Kb[0]*Ke[0]+Kb[1]*Ke[1];
+    return {Ke,Ac:Ah.map((r,i)=>r.map((v,j)=>v-Fh[i]*Kb[j])),Bc:[0,1].map(i=>Bh[i]-Fh[i]*g),Cc:[-Kb[0],-Kb[1]],Dc:-g};
+  }
+  function tf(d){ // G_R = U/(-Y) = -[Cc adj Bc / p + Dc]
+    const {c,Bs}=fadd(d.Ac),n=d.Ac.length;
+    const num=Array(n+1).fill(0);
+    Bs.forEach((Bk,k)=>{const v=Bk.map(r=>r.reduce((s,x,j)=>s+x*d.Bc[j],0));num[k+1]+=-d.Cc.reduce((s,x,i)=>s+x*v[i],0);});
+    c.forEach((ck,k)=>num[k]+=-d.Dc*ck);
+    return {num,den:c};
+  }
+  const poly=(c,digits=0)=>{const n=c.length-1;const t=[];c.forEach((v,k)=>{if(Math.abs(v)<1e-9)return;const p=n-k;const a=Math.abs(v);const cs=(Math.abs(a-1)<1e-9&&p>0)?'':(Math.abs(a-Math.round(a))<1e-6?String(Math.round(a)):a.toFixed(1));t.push([v<0?'−':'+',cs+(p===0?'':p===1?'s':'s'+['','','²','³','⁴'][p])]);});return t.map((x,i)=>(i===0?(x[0]==='−'?'−':''):' '+x[0]+' ')+x[1]).join('');};
+  function sim(d,mode,N){ // mode: 'reg','ff','fb','ideal'
+    const T=10,dt=0.002,Nst=Math.round(T/dt),nc=d.Ac.length;
+    let x=mode==='reg'||mode==='ideal'?[0.1,0.1,0.1]:[0,0,0];
+    let c=Array(nc).fill(0);
+    if(mode==='reg'&&RED){c=[-d.Ke[0]*x[0],-d.Ke[1]*x[0]];}
+    const r=mode==='ff'||mode==='fb'?1:0;
+    const out=(x,c)=>{const y=x[0],w=mode==='ff'?y-r:y;const u=mode==='ideal'?-(K[0]*x[0]+K[1]*x[1]+K[2]*x[2]):d.Cc.reduce((s,v,i)=>s+v*c[i],0)+d.Dc*w;return {y,w,u,v:u+(mode==='fb'?N*r:0)};};
+    const der=(x,c)=>{const o=out(x,c);return [[0,1,2].map(i=>A[i][0]*x[0]+A[i][1]*x[1]+A[i][2]*x[2]+B[i]*o.v),mode==='ideal'?c.map(()=>0):d.Ac.map((row,i)=>row.reduce((s,v,j)=>s+v*c[j],0)+d.Bc[i]*o.w)];};
+    const Y=[],U=[];
+    for(let i=0;i<=Nst;i++){
+      if(i%10===0){const o=out(x,c);Y.push([i*dt,o.y]);U.push([i*dt,o.u+(mode==='fb'?N*r:0)]);}
+      const k1=der(x,c),a=(s,k,h)=>s.map((v,j)=>v+h*k[j]);
+      const k2=der(a(x,k1[0],dt/2),a(c,k1[1],dt/2)),k3=der(a(x,k2[0],dt/2),a(c,k2[1],dt/2)),k4=der(a(x,k3[0],dt),a(c,k3[1],dt));
+      x=x.map((v,j)=>v+dt/6*(k1[0][j]+2*k2[0][j]+2*k3[0][j]+k4[0][j]));c=c.map((v,j)=>v+dt/6*(k1[1][j]+2*k2[1][j]+2*k3[1][j]+k4[1][j]));
+    }
+    return {Y,U};
+  }
+  function frame(svg,W,H,xr,yr,xt,yt,xl,yl){
+    svg.innerHTML='';
+    const X=v=>34+(v-xr[0])/(xr[1]-xr[0])*(W-42), Y=v=>10+(yr[1]-v)/(yr[1]-yr[0])*(H-32);
+    xt.forEach(v=>{el(svg,'line',{x1:X(v),x2:X(v),y1:Y(yr[0]),y2:Y(yr[1]),class:Math.abs(v)<1e-12?'axis':'grid'});el(svg,'text',{x:Math.max(34,Math.min(W-12,X(v))),y:H-8,'text-anchor':'middle'},xl(v));});
+    yt.forEach(v=>{el(svg,'line',{x1:X(xr[0]),x2:X(xr[1]),y1:Y(v),y2:Y(v),class:Math.abs(v)<1e-12?'axis':'grid'});el(svg,'text',{x:2,y:Y(v)+4},yl(v));});
+    return {X,Y};
+  }
+  const nice=m=>{const e=Math.pow(10,Math.floor(Math.log10(m)));const r=m/e;return (r<=1?1:r<=2?2:r<=5?5:10)*e;};
+  const ticks=(lo,hi,n)=>{const st=nice((hi-lo)/n),a=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)a.push(+v.toFixed(6));return a;};
+  const fmtT=v=>Math.abs(v)>=1000?(v/1000).toFixed(0)+'k':f(v,Math.abs(v)<1?2:1);
+  function plot(svg,T,series){
+    let lo=Infinity,hi=-Infinity;series.forEach(s=>s.pts.forEach(q=>{lo=Math.min(lo,q[1]);hi=Math.max(hi,q[1]);}));
+    const pad=0.08*Math.max(hi-lo,0.02);lo-=pad;hi+=pad;if(lo>0)lo=Math.min(lo,0);if(hi<0)hi=Math.max(hi,0);
+    const fr=frame(svg,260,200,[0,T],[lo,hi],ticks(0,T,5),ticks(lo,hi,4),v=>f(v,0),fmtT);
+    series.forEach(s=>el(svg,'polyline',{points:s.pts.map(q=>`${fr.X(q[0]).toFixed(1)},${fr.Y(q[1]).toFixed(1)}`).join(' '),class:s.cls}));
+  }
+  function splane(svg,mu,own){
+    const cp=PLANTS[PK].cp,pts=[...cp,[-mu,0],...own];
+    const xmin=Math.min(-9,...pts.map(p=>p[0]))*1.12,ymax=Math.max(2,...pts.map(p=>Math.abs(p[1])))*1.25;
+    const fr=frame(svg,260,200,[xmin,Math.max(1,-xmin*0.06)],[-ymax,ymax],ticks(xmin,0,4),ticks(-ymax,ymax,4),v=>f(v,0),v=>f(v,0));
+    const X=(v,y,cls,sz=5)=>{el(svg,'path',{d:`M${fr.X(v)-sz} ${fr.Y(y)-sz}L${fr.X(v)+sz} ${fr.Y(y)+sz}M${fr.X(v)-sz} ${fr.Y(y)+sz}L${fr.X(v)+sz} ${fr.Y(y)-sz}`,class:cls});};
+    own.forEach(p=>el(svg,'circle',{cx:fr.X(p[0]),cy:fr.Y(p[1]),r:5,class:p[0]>=0?'kpole bad':'kpole'}));
+    cp.forEach(p=>X(p[0],p[1],'cpole'));
+    X(-mu,0,'opole');el(svg,'text',{x:fr.X(-mu)-6,y:fr.Y(0)-9,class:'mult'},RED?'×2':'×3');
+  }
+  function update(){
+    const mu=parseFloat(document.getElementById('cm').value);document.getElementById('cmv').value=String(mu);
+    const d=design(mu),G=tf(d),N=G.num[G.num.length-1]/G.den[G.den.length-1];
+    document.getElementById('cP').textContent=PLANTS[PK].kd;
+    document.getElementById('cK').textContent=`[${d.Ke.map(v=>f(v,2)).join('  ')}]ᵀ`;
+    document.getElementById('cG').textContent=`(${poly(G.num)}) / (${poly(G.den)})`;
+    document.getElementById('cN').textContent=`a_n/b_n = ${f(G.num[G.num.length-1],0)}/${f(G.den[G.den.length-1],0)} = ${f(N,3)}`;
+    const own=roots(G.den).map(z=>[z[0],Math.abs(z[1])<1e-6?0:z[1]]);
+    splane(document.getElementById('cs'),mu,own);
+    const unstable=own.some(z=>z[0]>=0);
+    const ownTxt=`G_R poles ${own.map(z=>f(z[0],2)+(Math.abs(z[1])>1e-6?(z[1]>0?'+':'−')+f(Math.abs(z[1]),2)+'j':'')).join(', ')} (${unstable?'UNSTABLE controller':'stable'})`;
+    const T=10;
+    if(!STEP){
+      const a=sim(d,'reg',N),b=sim(d,'ideal',N);
+      plot(document.getElementById('cy'),T,[{pts:b.Y,cls:'est'},{pts:a.Y,cls:'resp'}]);
+      plot(document.getElementById('cu'),T,[{pts:b.U,cls:'est'},{pts:a.U,cls:'uline'}]);
+      document.getElementById('cyc').innerHTML='<i class="key"></i>y with observer · <i class="key dash"></i>ideal u = −Kx';
+      document.getElementById('cuc').innerHTML='<i class="key b"></i>u with observer · <i class="key dash"></i>ideal';
+      const dev=Math.max(...a.Y.map((p,i)=>Math.abs(p[1]-b.Y[i][1])));
+      document.getElementById('cR').textContent=`largest |y − y_ideal| = ${f(dev,4)} · ${ownTxt}`;
+    } else {
+      const a=sim(d,'ff',N),b=sim(d,'fb',N);
+      const os=s=>Math.max(...s.Y.map(p=>p[1]))-1;
+      plot(document.getElementById('cy'),T,[{pts:[[0,1],[T,1]],cls:'rline'},{pts:a.Y,cls:'ff'},{pts:b.Y,cls:'fb'}]);
+      plot(document.getElementById('cu'),T,[{pts:a.U,cls:'ff'},{pts:b.U,cls:'fb'}]);
+      document.getElementById('cyc').innerHTML='<i class="key c2"></i>FF · <i class="key b2"></i>FB · r = 1 (dotted)';
+      document.getElementById('cuc').innerHTML='<i class="key c2"></i>u in FF · <i class="key b2"></i>N r + u in FB (plant input)';
+      const pk=s=>Math.max(...s.U.map(p=>Math.abs(p[1])));
+      const lowest=s=>Math.min(...s.Y.map(p=>p[1]));
+      document.getElementById('cR').textContent=`overshoot FF ${f(100*os(a),1)} % · FB ${f(100*Math.max(0,os(b)),1)} % · lowest y FF ${f(lowest(a),2)} · FB ${f(lowest(b),2)} · peak |plant input| FF ${f(pk(a),1)} · FB ${f(pk(b),2)} · ${ownTxt}`;
+    }
+    const set=(id,v)=>document.getElementById(id).setAttribute('aria-pressed',String(v));
+    set('cfull',!RED);set('cred',RED);set('creg',!STEP);set('cstep',STEP);set('cpL',PK==='L');set('cpT',PK==='T');
+    document.querySelectorAll('#cw .presets button').forEach(b=>{const v=b.dataset.v.split(',');b.setAttribute('aria-pressed',String(+v[0]===mu&&(v[1]==='r')===RED&&(v[2]==='s')===STEP&&v[3]===PK));});
+  }
+  document.getElementById('cm').addEventListener('input',update);
+  document.getElementById('cfull').addEventListener('click',()=>{RED=false;update();});
+  document.getElementById('cred').addEventListener('click',()=>{RED=true;update();});
+  document.getElementById('creg').addEventListener('click',()=>{STEP=false;update();});
+  document.getElementById('cstep').addEventListener('click',()=>{STEP=true;update();});
+  document.getElementById('cpL').addEventListener('click',()=>{setP('L');update();});
+  document.getElementById('cpT').addEventListener('click',()=>{setP('T');update();});
+  document.querySelectorAll('#cw .presets button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v.split(',');document.getElementById('cm').value=v[0];RED=v[1]==='r';STEP=v[2]==='s';setP(v[3]);update();}));
+  update();
+})();
+</script>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>

@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-Space L10</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* One reading column. Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
+:root{
+  --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
+  --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
+  --added:#8a5a00; --addedbg:#fff4dc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
+  padding:1px 6px;border-radius:3px;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
+/* role legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
+.bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
+mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* big idea */
+.idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.idea .eq{font-size:1.15rem;overflow-x:auto}
+/* links strip */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
+.strip > div:last-child{border-right:0}
+.strip .q{font-weight:600}
+.strip .a{font-size:.88rem;color:var(--muted)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
+/* lecture sections */
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
+.lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+figure .scroll{overflow-x:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+/* canonical forms grid */
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
+.form .use{font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.forms{grid-template-columns:1fr}}
+/* memorise box */
+.mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.mem li{overflow-x:auto}
+/* watch-outs */
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
+.watch b{font-family:var(--cond)}
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:var(--mono);font-size:.85em}
+/* ---- widget ---- */
+.widget{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.wctl label{font-family:var(--mono);font-size:.85rem;display:flex;align-items:center;gap:10px}
+.wctl input[type=range]{width:min(320px,60vw);accent-color:var(--A)}
+.wctl output{font-family:var(--mono);min-width:3.5em;display:inline-block}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;font-size:.92rem}
+.wread .k{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.case{font-family:var(--cond);font-weight:600;font-size:1.1rem}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--A);border-right:1.5px solid var(--A);border-radius:3px;font-family:var(--mono);color:var(--A);text-align:right}
+.wplots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wplots figure{padding:10px}
+.wplots svg{display:block;width:100%;height:auto}
+.wplots svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots .axis{stroke:var(--muted);stroke-width:1}
+.wplots .grid{stroke:var(--rule);stroke-width:1}
+.wplots .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+@media (max-width:640px){.wplots{grid-template-columns:1fr}}
+.typo{border-left:3px solid #b3261e;padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.93rem;max-width:72ch}
+@media (prefers-color-scheme: dark){.typo{border-left-color:#f2a196}}
+.verdict{font-family:var(--cond);font-weight:600}
+.yes{color:var(--D)} .no{color:#b3261e}
+@media (prefers-color-scheme: dark){.no{color:#f2a196}}
+.wplots .zero{stroke:var(--C);stroke-width:2.2;fill:var(--panel)}
+.wplots .curve{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .here{fill:var(--C)}
+.wplots .hit{fill:none;stroke:#b3261e;stroke-width:1.5}
+.mat3{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:3px;font-family:var(--mono);text-align:right}
+.mat3 .cB{color:var(--B)}
+.sys{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+.sys:first-of-type{border-top:0}
+.mirror td, .mirror th{vertical-align:middle}
+.mirror td:first-child{white-space:normal}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.seg button{font:inherit;font-family:var(--mono);font-size:.8rem;padding:4px 10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.wplots .curveM{stroke:var(--B);stroke-width:2;fill:none}
+.wplots .curveO{stroke:var(--C);stroke-width:2;fill:none}
+.wplots .hereM{fill:var(--B)} .wplots .hereO{fill:var(--C)}
+.mtab{border-collapse:collapse;font-size:.85rem}
+.mtab td{padding:2px 10px 2px 0}
+.wplots3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wplots3 figure{padding:10px}
+.wplots3 svg{display:block;width:100%;height:auto}
+.wplots3 svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots3 .axis{stroke:var(--muted);stroke-width:1}
+.wplots3 .grid{stroke:var(--rule);stroke-width:1}
+.wplots3 .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots3 .olpole{stroke:var(--muted);stroke-width:1.6;fill:none}
+.wplots3 .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots3 .ol{stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+.wplots3 .uline{stroke:var(--B);stroke-width:2;fill:none}
+.sliders{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-family:var(--mono);font-size:.85rem;max-width:520px}
+.sliders input[type=range]{width:100%;accent-color:var(--A)}
+pre.code{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:.82rem;overflow-x:auto;line-height:1.5}
+.wplots3 .t0{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.wplots3 .ref1{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.wplots3 .dline{stroke:#b3261e;stroke-width:1;stroke-dasharray:3 3}
+.wplots3 .want{stroke:var(--A);stroke-width:1.4;fill:none}
+.scroll svg text.int{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-style:italic} .scroll svg text.serif{font-family:Georgia,"Times New Roman",serif;font-size:15px}
+.scroll svg .fI{fill:var(--D)} .scroll svg .sI{stroke:var(--D)}
+.wplots3 .est{stroke:var(--A);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.wplots3 .e1{stroke:var(--C);stroke-width:2;fill:none}
+.wplots3 .e2{stroke:var(--B);stroke-width:2;fill:none}
+.scroll svg .obsbox{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:5 4}
+.scroll svg .fK{fill:var(--D)} .scroll svg .sK{stroke:var(--D)}
+.key{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-right:4px}
+.key.dash{border-top:2px dashed var(--A)} .key.c{border-top-color:var(--C)} .key.b{border-top-color:var(--B)}
+.wplots3 .estf{stroke:var(--C);stroke-width:1.8;fill:none;stroke-dasharray:2 3}
+.key.dot{border-top:2px dotted var(--C)}
+.scroll svg .tbox{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4}
+.split{font-family:var(--mono)}
+.walk > li > div{gap:8px}
+.walk h4{font-size:1.02rem}
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.pair > div{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pair .gen{border-left:2px solid var(--rule);padding-left:14px;font-size:.9rem;color:var(--muted)}
+.pair .gen .when{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:720px){.pair{grid-template-columns:1fr}.pair .gen{border-left:0;border-top:1px dashed var(--rule);padding:8px 0 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">EEEE4064 Advanced Control · L10 · read without the slides</span>
+  <h1>Reduced-order state observers, L10</h1>
+  <p class="lede">Everything from L10 is on this page: why you'd estimate fewer states, how the state is split into a measured part and an unmeasured part, the substitution that turns L09 into L10, the η trick that avoids differentiating y, and the same three methods for K<sub>e</sub>. It includes the lecture example done all three ways, a slider comparing reduced-order and full-order observers on a noisy sensor (the slides' "disadvantage" point), and a practice problem. Working tagged <span class="skip">derivation · skippable</span> shows where something comes from. Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="sw bgA"></i><b class="tA">A<sub>bb</sub></b>&nbsp;dynamics of the unmeasured part</span>
+    <span><i class="sw bgB"></i><b class="tB">A<sub>ba</sub>y + B<sub>b</sub>u</b>&nbsp;known "input"</span>
+    <span><i class="sw bgC"></i><b class="tC">A<sub>ab</sub></b>&nbsp;how x<sub>b</sub> shows up in ẏ</span>
+    <span><i class="sw bgD"></i><b class="tD">K<sub>e</sub></b>&nbsp;observer correction</span>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#why">1 Why reduced-order</a>
+    <a href="#split">2 Split the state</a>
+    <a href="#eta">3 The η trick</a>
+    <a href="#methods">4 Three methods</a>
+    <a href="#example">5 Worked example</a>
+    <a href="#slider">6 Slider</a>
+    <a href="#practice">7 Practice (T10)</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">The one idea behind L10 <span class="add">added</span></span>
+  <p><b>Don't estimate what you already measure. Treat the unmeasured states x<sub>b</sub> as a smaller system of their own, and run the L09 observer on that.</b></p>
+  <p>That smaller system has dynamics \(\class{mA}{\mathbf A_{bb}}\), a known "input" \(\class{mB}{\mathbf A_{ba}y+\mathbf B_bu}\), and a known "output" \(\class{mC}{\mathbf A_{ab}}\mathbf x_b\) (it's whatever part of ẏ the known terms don't explain). Swap those into L09 and the error obeys \(\dot{\mathbf e}_b=(\class{mA}{\mathbf A_{bb}}-\mathbf K_e\class{mC}{\mathbf A_{ab}})\,\mathbf e_b\). Same pole placement, one order smaller. The only new step is a change of variable, η = x̃<sub>b</sub> − K<sub>e</sub>y, so you never have to differentiate y.</p>
+  <p>Analogy: a car has an accurate odometer but no speedometer. You don't need to <i>estimate</i> distance; you read it. You only estimate speed, and you use how the distance reading is changing to correct that estimate.</p>
+</div>
+
+<div class="tablewrap">
+<table class="cmp mirror">
+  <tr><th>L09 full-order (n states)</th><th>L10 reduced-order (n − 1 states)</th></tr>
+  <tr><td>estimate \(\tilde{\mathbf x}\)</td><td>estimate only \(\tilde{\mathbf x}_b\); \(x_a=y\) is read directly</td></tr>
+  <tr><td>\(\class{mA}{\mathbf A}\)</td><td>\(\class{mA}{\mathbf A_{bb}}\)</td></tr>
+  <tr><td>\(\class{mB}{\mathbf B}u\)</td><td>\(\class{mB}{\mathbf A_{ba}x_a+\mathbf B_bu}\)</td></tr>
+  <tr><td>\(y\)</td><td>\(\dot x_a-A_{aa}x_a-B_au\)</td></tr>
+  <tr><td>\(\class{mC}{\mathbf C}\)</td><td>\(\class{mC}{\mathbf A_{ab}}\)</td></tr>
+  <tr><td>K<sub>e</sub> is n × 1</td><td>K<sub>e</sub> is (n − 1) × 1</td></tr>
+  <tr><td>error matrix \(\mathbf A-\mathbf K_e\mathbf C\) <span class="add">added</span></td><td>\(\mathbf A_{bb}-\mathbf K_e\mathbf A_{ab}\) (this is \(\hat{\mathbf A}\))</td></tr>
+  <tr><td>observable: \(\mathbf O=[\mathbf C^T\;\mathbf A^T\mathbf C^T\;\cdots]\) <span class="add">added</span></td><td>\(\hat{\mathbf O}=[\mathbf A_{ab}^T\;\;\mathbf A_{bb}^T\mathbf A_{ab}^T\;\cdots\;(\mathbf A_{bb}^T)^{n-2}\mathbf A_{ab}^T]\)</td></tr>
+  <tr><td>n observer poles</td><td>n − 1 observer poles</td></tr>
+  <tr><td colspan="2">The first six rows are the lecture's substitution table. <span class="add">added</span>: in MATLAB the duality shortcut carries over as <code>Ke = acker(Abb', Aab', p)'</code>.</td></tr>
+</table>
+</div>
+
+<!-- ======================================================= 1 WHY -->
+<section class="lec" id="why">
+  <div class="lec-head"><span class="num">L10 · 1</span><h2>Why a reduced-order observer</h2></div>
+  <div class="part">
+    <p>A full-order observer reconstructs <b>all</b> the states. In practice some states can be measured accurately, and those don't need estimating.</p>
+    <ul>
+      <li>The state x has n entries; the output y has m entries and is measured.</li>
+      <li>The m outputs are linear combinations of the states, so m states don't need estimating. Only <b>n − m</b> do.</li>
+      <li>The observer is then of order n − m. This is the <b>minimum-order observer</b>.</li>
+    </ul>
+    <p>L10 only covers a <b>scalar output (m = 1)</b>, so the observer has order n − 1.</p>
+  </div>
+  <div class="watch">
+    <p><b>Disadvantage (on the slides).</b> If the output measurement has significant noise or is inaccurate, a full-order observer may give better performance.</p>
+    <p>Why <span class="add">added</span>: the reduced-order observer uses y <b>directly</b> as part of its estimate (x̃<sub>a</sub> = y, and x̃<sub>b</sub> = η + K<sub>e</sub>y). Sensor noise goes straight into x̃, multiplied by K<sub>e</sub>. A full-order observer feeds y in only through an integrator, which smooths the noise. The slider in section 6 shows this.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 2 SPLIT -->
+<section class="lec" id="split">
+  <div class="lec-head"><span class="num">L10 · 2</span><h2>Split the state into measured and unmeasured</h2></div>
+  <div class="part">
+    <p>Plant: \(\dot{\mathbf x}=\mathbf A\mathbf x+\mathbf Bu,\ y=\mathbf C\mathbf x\). Split x into:</p>
+    <ul>
+      <li><b>x<sub>a</sub></b>, a scalar, equal to the output y, so it is <b>measured</b>;</li>
+      <li><b>x<sub>b</sub></b>, an (n − 1)-vector, the <b>unmeasured</b> part.</li>
+    </ul>
+    <div class="m">\[\begin{bmatrix}\dot x_a\\\dot{\mathbf x}_b\end{bmatrix}=\begin{bmatrix}A_{aa}&\class{mC}{\mathbf A_{ab}}\\\mathbf A_{ba}&\class{mA}{\mathbf A_{bb}}\end{bmatrix}\begin{bmatrix}x_a\\\mathbf x_b\end{bmatrix}+\begin{bmatrix}B_a\\\mathbf B_b\end{bmatrix}u,\qquad y=[1\;\;\mathbf 0]\begin{bmatrix}x_a\\\mathbf x_b\end{bmatrix}\]</div>
+    <div class="tablewrap">
+    <table class="cmp" style="max-width:560px">
+      <tr><th>Block</th><th>Size</th><th>Block</th><th>Size</th></tr>
+      <tr><td>\(A_{aa}\)</td><td>scalar</td><td>\(\mathbf A_{bb}\)</td><td>(n − 1) × (n − 1)</td></tr>
+      <tr><td>\(\mathbf A_{ab}\)</td><td>1 × (n − 1), a row</td><td>\(B_a\)</td><td>scalar</td></tr>
+      <tr><td>\(\mathbf A_{ba}\)</td><td>(n − 1) × 1, a column</td><td>\(\mathbf B_b\)</td><td>(n − 1) × 1</td></tr>
+    </table>
+    </div>
+    <p>In practice <span class="add">added</span>: draw a line after the first row and first column of A, and after the first entry of B. Top-left is A<sub>aa</sub>, the rest of the top row is A<sub>ab</sub>, the rest of the first column is A<sub>ba</sub>, and the bottom-right block is A<sub>bb</sub>.</p>
+    <p style="font-size:.92rem;color:var(--muted)">This needs C = [1 0 … 0], i.e. the measured state comes first. Every L10 example is already like that. If yours isn't, reorder or transform the states first <span class="add">added</span>; L10 doesn't cover that case.</p>
+  </div>
+
+  <div class="part">
+    <h3>Read each row as a sentence <span class="add">added</span></h3>
+    <div class="two">
+      <div><span class="when">bottom row: how x<sub>b</sub> moves</span>
+        <div class="m">\[\dot{\mathbf x}_b=\class{mA}{\mathbf A_{bb}}\mathbf x_b+\underbrace{\class{mB}{\mathbf A_{ba}x_a+\mathbf B_bu}}_{\text{known}}\]</div>
+        <p>A system with state x<sub>b</sub>, dynamics A<sub>bb</sub>, and an input you know (x<sub>a</sub> = y is measured, u is yours). This plays the role of L09's \(\mathbf A\mathbf x+\mathbf Bu\).</p></div>
+      <div><span class="when">top row: what x<sub>b</sub> does to y</span>
+        <div class="m">\[\underbrace{\dot x_a-A_{aa}x_a-B_au}_{\text{known}}=\class{mC}{\mathbf A_{ab}}\mathbf x_b\]</div>
+        <p>The left side is all known, so it acts as a "measurement" of x<sub>b</sub> through A<sub>ab</sub>. This plays the role of L09's y = Cx.</p></div>
+    </div>
+    <p>Those two sentences give the substitution table at the top of the page. Put them into L09's observer and you have the reduced-order observer.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 3 ETA -->
+<section class="lec" id="eta">
+  <div class="lec-head"><span class="num">L10 · 3</span><h2>From the plant to the observer, step by step</h2></div>
+
+  <div class="part">
+    <p>It's the same recipe as L09: <b>a copy of the plant, plus a correction from a sensor.</b> The only new questions are <i>which</i> plant gets copied and <i>which</i> sensor does the correcting. Here's the lecture example (section 5) traced from its three plant rows to the slide's final observer, with every symbol a number <span class="add">added</span>. The left column is the example; the right column is the same step in the slides' general symbols.</p>
+  </div>
+
+  <ol class="steps walk">
+    <li><div>
+      <h4>The plant, one row at a time</h4>
+      <div class="pair">
+        <div>
+          <div class="m">\[\begin{aligned}\dot x_1&=x_2\\\dot x_2&=x_3\\\dot x_3&=-6x_1-11x_2-6x_3+u\\y&=x_1\end{aligned}\]</div>
+          <p>We measure x<sub>1</sub>. We can't measure x<sub>2</sub> or x<sub>3</sub>. Goal: estimates x̃<sub>2</sub>, x̃<sub>3</sub>.</p>
+        </div>
+        <div class="gen">
+          <span class="when">general</span>
+          <div class="m">\[\begin{aligned}\dot x_a&=A_{aa}x_a+\mathbf A_{ab}\mathbf x_b+B_au\\\dot{\mathbf x}_b&=\mathbf A_{ba}x_a+\mathbf A_{bb}\mathbf x_b+\mathbf B_bu\end{aligned}\]</div>
+          <p>x<sub>a</sub> = x<sub>1</sub> = y, and x<sub>b</sub> = (x<sub>2</sub>, x<sub>3</sub>).</p>
+        </div>
+      </div>
+    </div></li>
+
+    <li><div>
+      <h4>Rows 2 and 3 are a smaller plant for (x<sub>2</sub>, x<sub>3</sub>)</h4>
+      <div class="pair">
+        <div>
+          <p>In row 3, x<sub>1</sub> is just y, which we know. So rows 2 and 3 only involve the unknowns plus known signals:</p>
+          <div class="m">\[\begin{bmatrix}\dot x_2\\\dot x_3\end{bmatrix}=\class{mA}{\begin{bmatrix}0&1\\-11&-6\end{bmatrix}}\begin{bmatrix}x_2\\x_3\end{bmatrix}+\class{mB}{\begin{bmatrix}0\\-6\end{bmatrix}y+\begin{bmatrix}0\\1\end{bmatrix}u}\]</div>
+          <p>That is a second-order plant with a known input. <b>This is the plant we copy.</b></p>
+        </div>
+        <div class="gen">
+          <span class="when">general</span>
+          <div class="m">\[\dot{\mathbf x}_b=\class{mA}{\mathbf A_{bb}}\mathbf x_b+\class{mB}{\mathbf A_{ba}y+\mathbf B_bu}\]</div>
+          <p>Where L09 has A, read A<sub>bb</sub>. Where L09 has Bu, read A<sub>ba</sub>y + B<sub>b</sub>u.</p>
+        </div>
+      </div>
+    </div></li>
+
+    <li><div>
+      <h4>Row 1 is that smaller plant's sensor</h4>
+      <div class="pair">
+        <div>
+          <p>Row 1 says \(\dot x_1=x_2\), i.e. \(\dot y=\class{mC}{x_2}\). The <b>rate of change</b> of what we measure tells us x<sub>2</sub>. So ẏ plays the part of L09's y: it's the reading we correct with.</p>
+          <div class="m">\[\underbrace{\dot y}_{\text{reading}}=\class{mC}{[1\;\;0]}\begin{bmatrix}x_2\\x_3\end{bmatrix}\]</div>
+        </div>
+        <div class="gen">
+          <span class="when">general</span>
+          <div class="m">\[\dot y-A_{aa}y-B_au=\class{mC}{\mathbf A_{ab}}\mathbf x_b\]</div>
+          <p>Where L09 has y, read the left side (here A<sub>aa</sub> = B<sub>a</sub> = 0, so it's just ẏ). Where L09 has C, read A<sub>ab</sub>.</p>
+        </div>
+      </div>
+    </div></li>
+
+    <li><div>
+      <h4>L09 observer on the smaller plant: copy + K<sub>e</sub> × (reading − prediction)</h4>
+      <div class="pair">
+        <div>
+          <p>The copy's prediction of the reading is x̃<sub>2</sub>. Using K<sub>e</sub> = [14 5]ᵀ (section 5 finds it):</p>
+          <div class="m">\[\begin{aligned}\dot{\tilde x}_2&=\tilde x_3&&+\class{mD}{14}(\dot y-\tilde x_2)\\\dot{\tilde x}_3&=-11\tilde x_2-6\tilde x_3-6y+u&&+\class{mD}{5}(\dot y-\tilde x_2)\end{aligned}\]</div>
+          <p>The first part of each line is step 2, copied with tildes. The second part is the correction.</p>
+        </div>
+        <div class="gen">
+          <span class="when">general</span>
+          <div class="m">\[\begin{aligned}\dot{\tilde{\mathbf x}}_b=\;&\class{mA}{\mathbf A_{bb}}\tilde{\mathbf x}_b+\class{mB}{\mathbf A_{ba}y+\mathbf B_bu}\\&+\mathbf K_e\big(\dot y-A_{aa}y-B_au-\class{mC}{\mathbf A_{ab}}\tilde{\mathbf x}_b\big)\end{aligned}\]</div>
+          <p>Literally L09's \(\dot{\tilde{\mathbf x}}=\mathbf A\tilde{\mathbf x}+\mathbf Bu+\mathbf K_e(y-\mathbf C\tilde{\mathbf x})\) after the swaps.</p>
+        </div>
+      </div>
+    </div></li>
+
+    <li><div>
+      <h4>Problem: ẏ. Fix: track x̃ − K<sub>e</sub>y instead</h4>
+      <div class="pair">
+        <div>
+          <p>We can't use ẏ: differentiating a noisy sensor blows up the noise (L09's reason for not getting speed from position). But ẏ only appears as 14ẏ and 5ẏ. Since \(\dot{\tilde x}_2-14\dot y=\tfrac{d}{dt}(\tilde x_2-14y)\), move it to the left:</p>
+          <div class="m">\[\begin{aligned}\tfrac{d}{dt}(\underbrace{\tilde x_2-14y}_{\eta_2})&=\tilde x_3-14\tilde x_2\\\tfrac{d}{dt}(\underbrace{\tilde x_3-5y}_{\eta_3})&=-11\tilde x_2-6\tilde x_3-6y+u-5\tilde x_2\end{aligned}\]</div>
+          <p>No ẏ left anywhere. So the observer integrates η instead of x̃. That's the only reason η exists.</p>
+        </div>
+        <div class="gen">
+          <span class="when">general</span>
+          <div class="m">\[\tilde{\boldsymbol\eta}=\tilde{\mathbf x}_b-\mathbf K_ey\]</div>
+          <div class="m">\[\begin{aligned}\dot{\tilde{\boldsymbol\eta}}=\;&(\mathbf A_{bb}-\mathbf K_e\mathbf A_{ab})\tilde{\mathbf x}_b\\&+(\mathbf A_{ba}-\mathbf K_eA_{aa})y\\&+(\mathbf B_b-\mathbf K_eB_a)u\end{aligned}\]</div>
+        </div>
+      </div>
+    </div></li>
+
+    <li><div>
+      <h4>Write the right side in η as well</h4>
+      <div class="pair">
+        <div>
+          <p>Swap in x̃<sub>2</sub> = η<sub>2</sub> + 14y and x̃<sub>3</sub> = η<sub>3</sub> + 5y:</p>
+          <div class="m">\[\begin{aligned}\dot\eta_2&=(\eta_3+5y)-14(\eta_2+14y)\\&=-14\eta_2+\eta_3-191y\\[4pt]\dot\eta_3&=-11(\eta_2+14y)-6(\eta_3+5y)-6y+u-5(\eta_2+14y)\\&=-16\eta_2-6\eta_3-260y+u\end{aligned}\]</div>
+          <p>Read off the matrices. <b>These are exactly the slide's numbers</b>:</p>
+          <div class="m">\[\hat{\mathbf A}=\begin{bmatrix}-14&1\\-16&-6\end{bmatrix},\quad \hat{\mathbf B}=\begin{bmatrix}-191\\-260\end{bmatrix},\quad \hat{\mathbf F}=\begin{bmatrix}0\\1\end{bmatrix}\]</div>
+        </div>
+        <div class="gen">
+          <span class="when">general</span>
+          <div class="m">\[\dot{\tilde{\boldsymbol\eta}}=\hat{\mathbf A}\tilde{\boldsymbol\eta}+\hat{\mathbf B}y+\hat{\mathbf F}u\]</div>
+          <p>\(\hat{\mathbf A}=\mathbf A_{bb}-\mathbf K_e\mathbf A_{ab}\): the η terms.</p>
+          <p>\(\hat{\mathbf F}=\mathbf B_b-\mathbf K_eB_a\): the u terms.</p>
+          <p>\(\hat{\mathbf B}=\hat{\mathbf A}\mathbf K_e+\mathbf A_{ba}-\mathbf K_eA_{aa}\): the y terms. The messy \(\hat{\mathbf A}\mathbf K_e\) is the K<sub>e</sub>y hidden inside each x̃: −191 = −14(14) + 1(5), and −260 = −16(14) − 6(5) − 6.</p>
+        </div>
+      </div>
+    </div></li>
+
+    <li><div>
+      <h4>Get the estimates back</h4>
+      <div class="pair">
+        <div>
+          <div class="m">\[\begin{aligned}\tilde x_1&=y\\\tilde x_2&=\eta_2+14y\\\tilde x_3&=\eta_3+5y\end{aligned}\quad\Longrightarrow\quad \tilde{\mathbf x}=\begin{bmatrix}0&0\\1&0\\0&1\end{bmatrix}\begin{bmatrix}\eta_2\\\eta_3\end{bmatrix}+\begin{bmatrix}1\\14\\5\end{bmatrix}y\]</div>
+          <p>x<sub>1</sub> isn't estimated at all: it's the sensor reading.</p>
+        </div>
+        <div class="gen">
+          <span class="when">general</span>
+          <div class="m">\[\tilde{\mathbf x}=\hat{\mathbf C}\tilde{\boldsymbol\eta}+\hat{\mathbf D}y,\quad \hat{\mathbf C}=\begin{bmatrix}\mathbf 0\\\mathbf I_{n-1}\end{bmatrix},\ \hat{\mathbf D}=\begin{bmatrix}1\\\mathbf K_e\end{bmatrix}\]</div>
+        </div>
+      </div>
+    </div></li>
+  </ol>
+
+  <div class="part">
+    <h3>Name the pieces (memorise)</h3>
+    <div class="m">\[\hat{\mathbf A}=\class{mA}{\mathbf A_{bb}}-\mathbf K_e\class{mC}{\mathbf A_{ab}},\qquad \hat{\mathbf B}=\hat{\mathbf A}\mathbf K_e+\mathbf A_{ba}-\mathbf K_eA_{aa},\qquad \hat{\mathbf F}=\mathbf B_b-\mathbf K_eB_a\]</div>
+    <div class="m">\[\hat{\mathbf C}=\begin{bmatrix}\mathbf 0\\\mathbf I_{n-1}\end{bmatrix},\qquad \hat{\mathbf D}=\begin{bmatrix}1\\\mathbf K_e\end{bmatrix}\]</div>
+    <p>Then the observer and the read-out are:</p>
+    <div class="m">\[\dot{\tilde{\boldsymbol\eta}}=\hat{\mathbf A}\tilde{\boldsymbol\eta}+\hat{\mathbf B}y+\hat{\mathbf F}u,\qquad \tilde{\mathbf x}=\begin{bmatrix}x_a\\\tilde{\mathbf x}_b\end{bmatrix}=\begin{bmatrix}y\\\tilde{\mathbf x}_b\end{bmatrix}=\begin{bmatrix}\mathbf 0\\\mathbf I_{n-1}\end{bmatrix}[\tilde{\mathbf x}_b-\mathbf K_ey]+\begin{bmatrix}1\\\mathbf K_e\end{bmatrix}y=\hat{\mathbf C}\tilde{\boldsymbol\eta}+\hat{\mathbf D}y\]</div>
+    <p>If you forget one, redo steps 2 to 7 above on the plant in front of you. That rebuilds all five.</p>
+  </div>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 18 740 400" role="img" aria-label="Plant and reduced-order observer block diagram. Top: the plant, u through B into a sum with Ax, integrated to x, then through C to y. Middle right, in a dashed box labelled minimum-order observer: u through F-hat and y through B-hat enter a sum together with A-hat times eta, which is integrated to give eta. Bottom left, in a dotted box labelled transformation: eta through C-hat and y through D-hat are summed to give x-tilde.">
+      <defs><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+      <text x="18" y="54">u</text>
+      <path class="wire" d="M12 60H60"/><circle class="dot" cx="60" cy="60" r="3"/>
+      <path class="wire" d="M60 60H98" marker-end="url(#arR)"/>
+      <!-- plant -->
+      <text x="180" y="36" class="lbl">plant</text>
+      <rect class="box" x="100" y="42" width="40" height="36" rx="3"/><text x="114" y="65" font-weight="600">B</text>
+      <path class="wire" d="M140 60H175" marker-end="url(#arR)"/>
+      <circle class="box" cx="190" cy="60" r="13"/><text x="184" y="65">+</text>
+      <path class="wire" d="M203 60H238" marker-end="url(#arR)"/>
+      <rect class="box" x="240" y="42" width="40" height="36" rx="3"/><text x="253" y="68" class="int">∫</text>
+      <path class="wire" d="M280 60H420" marker-end="url(#arR)"/>
+      <text x="360" y="52">x</text><circle class="dot" cx="320" cy="60" r="3"/>
+      <rect class="box" x="422" y="42" width="40" height="36" rx="3"/><text x="436" y="65" font-weight="600">C</text>
+      <path class="wire" d="M462 60H712" marker-end="url(#arR)"/>
+      <text x="716" y="64">y</text><circle class="dot" cx="680" cy="60" r="3"/>
+      <path class="wire" d="M320 60V115H282" marker-end="url(#arR)"/>
+      <rect class="box" x="240" y="97" width="40" height="36" rx="3"/><text x="254" y="120" font-weight="600">A</text>
+      <path class="wire" d="M240 115H190V75" marker-end="url(#arR)"/>
+      <!-- minimum-order observer -->
+      <rect class="obsbox" x="338" y="160" width="320" height="190" rx="6"/>
+      <text x="470" y="343" class="lbl">minimum-order observer</text>
+      <path class="wire" d="M60 60V198H398" marker-end="url(#arR)"/>
+      <rect class="box sB" x="400" y="180" width="40" height="36" rx="3"/><text x="413" y="203" class="fB" font-weight="600">F̂</text>
+      <path class="wire" d="M440 198H500V245" marker-end="url(#arR)"/>
+      <circle class="box" cx="500" cy="260" r="13"/><text x="494" y="265">+</text>
+      <path class="wire" d="M680 60V385H242" marker-end="url(#arR)"/>
+      <circle class="dot" cx="680" cy="260" r="3"/>
+      <path class="wire" d="M680 260H602" marker-end="url(#arR)"/>
+      <rect class="box sK" x="560" y="242" width="40" height="36" rx="3"/><text x="573" y="265" class="fK" font-weight="600">B̂</text>
+      <path class="wire" d="M560 260H515" marker-end="url(#arR)"/>
+      <path class="wire" d="M487 260H442" marker-end="url(#arR)"/>
+      <text x="444" y="250" font-size="11">dη/dt</text>
+      <rect class="box" x="400" y="242" width="40" height="36" rx="3"/><text x="413" y="268" class="int">∫</text>
+      <path class="wire" d="M400 260H242" marker-end="url(#arR)"/>
+      <text x="300" y="252">η</text><circle class="dot" cx="370" cy="260" r="3"/>
+      <path class="wire" d="M370 260V310H398" marker-end="url(#arR)"/>
+      <rect class="box sA" x="400" y="292" width="40" height="36" rx="3"/><text x="413" y="315" class="fA" font-weight="600">Â</text>
+      <path class="wire" d="M440 310H500V275" marker-end="url(#arR)"/>
+      <!-- transformation -->
+      <rect class="tbox" x="120" y="228" width="150" height="180" rx="6"/>
+      <text x="124" y="222" class="lbl">transformation</text>
+      <rect class="box sC" x="200" y="242" width="40" height="36" rx="3"/><text x="213" y="265" class="fC" font-weight="600">Ĉ</text>
+      <path class="wire" d="M200 260H160V317" marker-end="url(#arR)"/>
+      <rect class="box sK" x="200" y="367" width="40" height="36" rx="3"/><text x="213" y="390" class="fK" font-weight="600">D̂</text>
+      <path class="wire" d="M200 385H160V343" marker-end="url(#arR)"/>
+      <circle class="box" cx="160" cy="330" r="13"/><text x="154" y="335">+</text>
+      <path class="wire" d="M147 330H22" marker-end="url(#arR)"/>
+      <text x="40" y="322">x̃</text>
+    </svg>
+    </div>
+    <figcaption>The lecture's structure, redrawn. The minimum-order observer (dashed) is driven by u (through F̂) and y (through B̂), and integrates η̃ with Â in its loop. The transformation (dotted) rebuilds the full estimate of all n states: x̃ = Ĉη̃ + D̂y. Note the path from y through D̂ straight to x̃ with <b>no integrator</b> in between. That's where sensor noise gets in.</figcaption>
+  </figure>
+
+  <div class="part">
+    <h3>Observer error <span class="add">added</span></h3>
+    <p>The slides go straight from the substitution table to "use the three methods". The reason that works: subtract the observer from the plant's bottom row. The known input (A<sub>ba</sub>y + B<sub>b</sub>u) is the same in both, so it cancels, and with e<sub>b</sub> = x<sub>b</sub> − x̃<sub>b</sub>:</p>
+    <div class="m">\[\dot{\mathbf e}_b=(\class{mA}{\mathbf A_{bb}}-\mathbf K_e\class{mC}{\mathbf A_{ab}})\,\mathbf e_b=\hat{\mathbf A}\,\mathbf e_b\]</div>
+    <p>So choosing K<sub>e</sub> means placing the n − 1 eigenvalues of \(\mathbf A_{bb}-\mathbf K_e\mathbf A_{ab}\). It's L09's problem with A → A<sub>bb</sub> and C → A<sub>ab</sub>. The error in x<sub>a</sub> is zero all the time, since x̃<sub>a</sub> = y.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 4 METHODS -->
+<section class="lec" id="methods">
+  <div class="lec-head"><span class="num">L10 · 4</span><h2>Three ways to find K<sub>e</sub></h2></div>
+  <div class="idea">
+    <span class="eyebrow">Mental shortcut <span class="add">added</span></span>
+    <p><b>Every L10 method is the L09 method with two swaps: A → A<sub>bb</sub> and C → A<sub>ab</sub></b> (and n → n − 1, with hats on the letters).</p>
+    <div class="m">\[\mathbf A=\left[\begin{array}{c|c}A_{aa}&\class{mC}{\mathbf A_{ab}}\\\hline\mathbf A_{ba}&\class{mA}{\mathbf A_{bb}}\end{array}\right]\qquad \class{mA}{\mathbf A_{bb}}\ \text{(bottom-right) plays }\mathbf A,\qquad \class{mC}{\mathbf A_{ab}}\ \text{(top-right) plays }\mathbf C\]</div>
+    <p>Why: x<sub>b</sub>'s own dynamics are A<sub>bb</sub>, and its "sensor" is ẏ = … + A<sub>ab</sub>x<sub>b</sub> (section 3, steps 2–3).</p>
+    <div class="tablewrap">
+    <table class="cmp">
+      <tr><th></th><th>L09 (full-order)</th><th>L10 (reduced-order)</th></tr>
+      <tr><td>observability</td><td>\([\mathbf C^T\;\;\mathbf A^T\mathbf C^T\;\cdots]\)</td><td>\([\class{mC}{\mathbf A_{ab}}^T\;\;\class{mA}{\mathbf A_{bb}}^T\class{mC}{\mathbf A_{ab}}^T\;\cdots]\)</td></tr>
+      <tr><td>direct substitution</td><td>\(|s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|\)</td><td>\(|s\mathbf I-\class{mA}{\mathbf A_{bb}}+\mathbf K_e\class{mC}{\mathbf A_{ab}}|\)</td></tr>
+      <tr><td>transformation</td><td>a from \(|s\mathbf I-\mathbf A|\), \(\mathbf Q=(\mathbf W\mathbf O^T)^{-1}\)</td><td>â from \(|s\mathbf I-\class{mA}{\mathbf A_{bb}}|\), \(\hat{\mathbf Q}=(\hat{\mathbf W}\hat{\mathbf O}^T)^{-1}\)</td></tr>
+      <tr><td>Ackermann</td><td>\(\phi(\mathbf A)\,[\mathbf C;\ \mathbf C\mathbf A;\ \cdots]^{-1}[0\cdots1]^T\)</td><td>\(\phi(\class{mA}{\mathbf A_{bb}})\,[\class{mC}{\mathbf A_{ab}};\ \class{mC}{\mathbf A_{ab}}\class{mA}{\mathbf A_{bb}};\ \cdots]^{-1}[0\cdots1]^T\)</td></tr>
+      <tr><td>MATLAB</td><td><code>acker(A', C', p)'</code></td><td><code>acker(Abb', Aab', p)'</code></td></tr>
+    </table>
+    </div>
+    <p>Two corollaries: <b>A<sub>aa</sub> and A<sub>ba</sub> never affect K<sub>e</sub></b> (they only turn up later in B̂). And the shortcut only gets you K<sub>e</sub>: building Â, B̂, F̂, Ĉ, D̂ afterwards is the L10-only part (section 3).</p>
+  </div>
+  <p style="max-width:70ch">The full step lists below, in the slides' wording. Each starts by checking that the <b>reduced-order system is completely observable</b>:</p>
+  <div class="m">\[\hat{\mathbf O}=\big[\,\mathbf A_{ab}^T\;\;\mathbf A_{bb}^T\mathbf A_{ab}^T\;\;\cdots\;\;(\mathbf A_{bb}^T)^{n-2}\mathbf A_{ab}^T\,\big],\qquad |\hat{\mathbf O}|\neq0\]</div>
+  <p style="max-width:70ch">and the desired polynomial, now of degree n − 1: \((s-\mu_1)\cdots(s-\mu_{n-1})=s^{n-1}+\hat\alpha_1s^{n-2}+\dots+\hat\alpha_{n-1}\). Hats mark "reduced-order version".</p>
+
+  <div class="part">
+    <h3>4a · Transformation matrix</h3>
+    <p>Also called the <b>observable canonical form method</b>.</p>
+    <ol class="steps">
+      <li><div><p>Check observability of the reduced-order system (\(|\hat{\mathbf O}|\neq0\)).</p></div></li>
+      <li><div><p>Find \(\hat a_1,\dots,\hat a_{n-1}\) from \(|s\mathbf I-\mathbf A_{bb}|=s^{n-1}+\hat a_1s^{n-2}+\dots+\hat a_{n-1}\). Note: <b>A<sub>bb</sub></b>, not A.</p></div></li>
+      <li><div><p>Find \(\hat\alpha_1,\dots,\hat\alpha_{n-1}\) from the desired poles \(\mu_1,\dots,\mu_{n-1}\).</p></div></li>
+      <li><div><p>Find \(\hat{\mathbf Q}\), which puts \((\mathbf A_{bb},\mathbf A_{ab})\) into observable canonical form. If it's already in OCF, \(\hat{\mathbf Q}=\mathbf I\).</p>
+        <div class="m">\[\hat{\mathbf Q}=(\hat{\mathbf W}\hat{\mathbf O}^T)^{-1}=\left(\begin{bmatrix}\hat a_{n-2}&\hat a_{n-3}&\cdots&\hat a_1&1\\\hat a_{n-3}&\hat a_{n-4}&\cdots&1&0\\\vdots&\vdots&&\vdots&\vdots\\\hat a_1&1&\cdots&0&0\\1&0&\cdots&0&0\end{bmatrix}\begin{bmatrix}\mathbf A_{ab}^T&\mathbf A_{bb}^T\mathbf A_{ab}^T&\cdots&(\mathbf A_{bb}^T)^{n-2}\mathbf A_{ab}^T\end{bmatrix}^T\right)^{-1}\]</div>
+        <p>\(\hat{\mathbf O}^T\) is just the rows \(\mathbf A_{ab},\ \mathbf A_{ab}\mathbf A_{bb},\ \dots\) stacked. In the new coordinates:</p>
+        <div class="m">\[\hat{\mathbf Q}^{-1}\mathbf A_{bb}\hat{\mathbf Q}=\begin{bmatrix}0&0&\cdots&0&-\hat a_{n-1}\\1&0&\cdots&0&-\hat a_{n-2}\\\vdots&\vdots&&\vdots&\vdots\\0&0&\cdots&1&-\hat a_1\end{bmatrix},\qquad \mathbf A_{ab}\hat{\mathbf Q}=[0\;0\;\cdots\;0\;1]\]</div></div></li>
+      <li><div><div class="m">\[\mathbf K_e=\hat{\mathbf Q}\begin{bmatrix}\hat\alpha_{n-1}-\hat a_{n-1}\\\hat\alpha_{n-2}-\hat a_{n-2}\\\vdots\\\hat\alpha_1-\hat a_1\end{bmatrix}\]</div></div></li>
+    </ol>
+  </div>
+
+  <div class="part">
+    <h3>4b · Direct substitution</h3>
+    <p>Simpler for low order (n − 1 ≤ 3).</p>
+    <ol class="steps">
+      <li><div><p>Check observability of the reduced-order system.</p></div></li>
+      <li><div><p>Write K<sub>e</sub> with unknowns, e.g. for n − 1 = 3: \(\mathbf K_e=[k_{e1}\;\;k_{e2}\;\;k_{e3}]^T\).</p></div></li>
+      <li><div><p>Substitute and match coefficients:</p>
+        <div class="m">\[|s\mathbf I-\mathbf A_{bb}+\mathbf K_e\mathbf A_{ab}|=(s-\mu_1)(s-\mu_2)(s-\mu_3)\]</div></div></li>
+    </ol>
+  </div>
+
+  <div class="part">
+    <h3>4c · Ackermann's formula</h3>
+    <ol class="steps">
+      <li><div><p>Check observability of the reduced-order system.</p></div></li>
+      <li><div><p>\(\phi(\mathbf A_{bb})=\mathbf A_{bb}^{\,n-1}+\hat\alpha_1\mathbf A_{bb}^{\,n-2}+\dots+\hat\alpha_{n-2}\mathbf A_{bb}+\hat\alpha_{n-1}\mathbf I\)</p></div></li>
+      <li><div><div class="m">\[\mathbf K_e=\phi(\mathbf A_{bb})\begin{bmatrix}\mathbf A_{ab}\\\mathbf A_{ab}\mathbf A_{bb}\\\vdots\\\mathbf A_{ab}\mathbf A_{bb}^{\,n-3}\\\mathbf A_{ab}\mathbf A_{bb}^{\,n-2}\end{bmatrix}^{-1}\begin{bmatrix}0\\0\\\vdots\\0\\1\end{bmatrix}\]</div>
+        <p>The same shape as L09: φ times the last column of the inverse of the stacked rows.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="typo">
+    <p><b>Slide notes, for you to judge</b> (none of them changes an answer):</p>
+    <ul style="margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px">
+      <li>Transformation-matrix step 03 lists "α̂₁, α̂₂, …, α̂₂". The last one should be α̂ₙ₋₁.</li>
+      <li>The Ackermann slide writes φ(A<sub>bb</sub>) with α (no hat); the example uses α̂. They're the same reduced-order coefficients.</li>
+      <li>The step-04 slide also shows a \(\mathbf Q^{-1}\mathbf B_b\) formula with b̂ terms, carried over from L09. It isn't used to find K<sub>e</sub>, so I've left it out here.</li>
+      <li>The sizes/substitution-table slide is headed "Full-Order State Observer"; the content is reduced-order.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 5 EXAMPLE -->
+<section class="lec" id="example">
+  <div class="lec-head"><span class="num">L10 · 5</span><h2>Worked example: all three methods</h2></div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">L10 Example</span><h4>Reduced-order observer for a third-order plant</h4></div>
+    <p class="q">Consider \(\dot{\mathbf x}=\begin{bmatrix}0&1&0\\0&0&1\\-6&-11&-6\end{bmatrix}\mathbf x+\begin{bmatrix}0\\0\\1\end{bmatrix}u,\ \ y=[1\;0\;0]\,\mathbf x\). Design a reduced-order state observer, with desired observer poles \(\mu_1=-10,\ \mu_2=-10\). Then investigate the response of the system in MATLAB with initial conditions x(0) = [0.1 0.1 0.1].</p>
+
+    <h4>Step 0 · split, then check observability (all methods)</h4>
+    <p>y = x<sub>1</sub>, so x<sub>a</sub> = x<sub>1</sub> and x<sub>b</sub> = [x<sub>2</sub> x<sub>3</sub>]ᵀ. Cut after row 1 and column 1:</p>
+    <div class="m">\[\mathbf A=\left[\begin{array}{c|cc}0&\class{mC}{1}&\class{mC}{0}\\\hline 0&\class{mA}{0}&\class{mA}{1}\\-6&\class{mA}{-11}&\class{mA}{-6}\end{array}\right],\quad \mathbf B=\left[\begin{array}{c}0\\\hline0\\1\end{array}\right]\]</div>
+    <div class="m">\[A_{aa}=0,\ \ \class{mC}{\mathbf A_{ab}=[1\;\;0]},\ \ \mathbf A_{ba}=\begin{bmatrix}0\\-6\end{bmatrix},\ \ \class{mA}{\mathbf A_{bb}=\begin{bmatrix}0&1\\-11&-6\end{bmatrix}},\ \ B_a=0,\ \ \mathbf B_b=\begin{bmatrix}0\\1\end{bmatrix}\]</div>
+    <div class="m">\[|\hat{\mathbf O}|=\big|\,\mathbf A_{ab}^T\;\;\mathbf A_{bb}^T\mathbf A_{ab}^T\,\big|=\begin{vmatrix}1&0\\0&1\end{vmatrix}=1\neq0\]</div>
+    <p><span class="verdict yes">Completely observable</span>, so any method works.</p>
+
+    <h4>Method 1 · transformation matrix</h4>
+    <ol class="steps">
+      <li><div><p>\(|s\mathbf I-\mathbf A_{bb}|=\begin{vmatrix}s&-1\\11&s+6\end{vmatrix}=s^2+6s+11\), so \(\hat a_1=6,\ \hat a_2=11\).</p></div></li>
+      <li><div><p>\((s+10)(s+10)=s^2+20s+100\), so \(\hat\alpha_1=20,\ \hat\alpha_2=100\).</p></div></li>
+      <li><div><div class="m">\[\hat{\mathbf W}=\begin{bmatrix}\hat a_1&1\\1&0\end{bmatrix}=\begin{bmatrix}6&1\\1&0\end{bmatrix},\qquad \hat{\mathbf Q}=(\hat{\mathbf W}\hat{\mathbf O}^T)^{-1}=\left(\begin{bmatrix}6&1\\1&0\end{bmatrix}\begin{bmatrix}1&0\\0&1\end{bmatrix}\right)^{-1}=\begin{bmatrix}0&1\\1&-6\end{bmatrix}\]</div></div></li>
+      <li><div><div class="m">\[\mathbf K_e=\hat{\mathbf Q}\begin{bmatrix}\hat\alpha_2-\hat a_2\\\hat\alpha_1-\hat a_1\end{bmatrix}=\begin{bmatrix}0&1\\1&-6\end{bmatrix}\begin{bmatrix}100-11\\20-6\end{bmatrix}=\begin{bmatrix}0&1\\1&-6\end{bmatrix}\begin{bmatrix}89\\14\end{bmatrix}=\begin{bmatrix}14\\5\end{bmatrix}\]</div>
+        <p><span class="add">added</span>: check that \(\hat{\mathbf Q}^{-1}\mathbf A_{bb}\hat{\mathbf Q}=\begin{bmatrix}0&-11\\1&-6\end{bmatrix}\) (OCF) and \(\mathbf A_{ab}\hat{\mathbf Q}=[0\;\;1]\).</p></div></li>
+    </ol>
+
+    <h4>Method 2 · direct substitution</h4>
+    <ol class="steps">
+      <li><div><div class="m">\[|s\mathbf I-\mathbf A_{bb}+\mathbf K_e\mathbf A_{ab}|=\left|\begin{bmatrix}s&-1\\11&s+6\end{bmatrix}+\begin{bmatrix}k_{e1}\\k_{e2}\end{bmatrix}[1\;\;0]\right|\]</div>
+        <div class="m">\[=\begin{vmatrix}s+k_{e1}&-1\\k_{e2}+11&s+6\end{vmatrix}=s^2+(k_{e1}+6)s+6k_{e1}+k_{e2}+11\]</div>
+        <p>A<sub>ab</sub> = [1 0], so K<sub>e</sub>A<sub>ab</sub> only fills the <b>first column</b>.</p></div></li>
+      <li><div><p>Match with \(s^2+20s+100\): \(k_{e1}+6=20\), so \(k_{e1}=14\); then \(6(14)+k_{e2}+11=100\), so \(k_{e2}=5\). \(\mathbf K_e=[14\;\;5]^T\).</p></div></li>
+    </ol>
+
+    <h4>Method 3 · Ackermann</h4>
+    <ol class="steps">
+      <li><div><div class="m">\[\phi(\mathbf A_{bb})=\mathbf A_{bb}^2+20\mathbf A_{bb}+100\mathbf I=\begin{bmatrix}0&1\\-11&-6\end{bmatrix}^2+20\begin{bmatrix}0&1\\-11&-6\end{bmatrix}+100\begin{bmatrix}1&0\\0&1\end{bmatrix}=\begin{bmatrix}89&14\\-154&5\end{bmatrix}\]</div></div></li>
+      <li><div><div class="m">\[\mathbf K_e=\phi(\mathbf A_{bb})\begin{bmatrix}\mathbf A_{ab}\\\mathbf A_{ab}\mathbf A_{bb}\end{bmatrix}^{-1}\begin{bmatrix}0\\1\end{bmatrix}=\begin{bmatrix}89&14\\-154&5\end{bmatrix}\begin{bmatrix}1&0\\0&1\end{bmatrix}^{-1}\begin{bmatrix}0\\1\end{bmatrix}=\begin{bmatrix}14\\5\end{bmatrix}\]</div>
+        <p><span class="add">added</span>: the stacked rows are I here, so K<sub>e</sub> is just the <b>last column of φ(A<sub>bb</sub>)</b>.</p></div></li>
+    </ol>
+
+    <h4>Complete the design</h4>
+    <div class="m">\[\hat{\mathbf A}=\mathbf A_{bb}-\mathbf K_e\mathbf A_{ab}=\begin{bmatrix}0&1\\-11&-6\end{bmatrix}-\begin{bmatrix}14&0\\5&0\end{bmatrix}=\begin{bmatrix}-14&1\\-16&-6\end{bmatrix}\]</div>
+    <div class="m">\[\hat{\mathbf B}=\hat{\mathbf A}\mathbf K_e+\mathbf A_{ba}-\mathbf K_eA_{aa}=\begin{bmatrix}-14(14)+5\\-16(14)-6(5)\end{bmatrix}+\begin{bmatrix}0\\-6\end{bmatrix}-\begin{bmatrix}14\\5\end{bmatrix}(0)=\begin{bmatrix}-191\\-254\end{bmatrix}+\begin{bmatrix}0\\-6\end{bmatrix}=\begin{bmatrix}-191\\-260\end{bmatrix}\]</div>
+    <div class="m">\[\hat{\mathbf F}=\mathbf B_b-\mathbf K_eB_a=\begin{bmatrix}0\\1\end{bmatrix},\qquad \hat{\mathbf C}=\begin{bmatrix}0&0\\1&0\\0&1\end{bmatrix},\qquad \hat{\mathbf D}=\begin{bmatrix}1\\14\\5\end{bmatrix}\]</div>
+    <p>The observer:</p>
+    <div class="m">\[\begin{bmatrix}\dot{\tilde\eta}_2\\\dot{\tilde\eta}_3\end{bmatrix}=\begin{bmatrix}-14&1\\-16&-6\end{bmatrix}\begin{bmatrix}\tilde\eta_2\\\tilde\eta_3\end{bmatrix}+\begin{bmatrix}-191\\-260\end{bmatrix}y+\begin{bmatrix}0\\1\end{bmatrix}u,\qquad \begin{bmatrix}\tilde x_2\\\tilde x_3\end{bmatrix}=\begin{bmatrix}\tilde\eta_2\\\tilde\eta_3\end{bmatrix}+\mathbf K_e\,x_1\]</div>
+    <div class="watch">
+      <p><b>All three agree: K<sub>e</sub> = [14 5]ᵀ.</b> Check <span class="add">added</span>: \(|s\mathbf I-\hat{\mathbf A}|=s^2+20s+100\), so both observer poles are at −10. The plant's poles are −1, −2, −3, so the observer is over 3 times faster than the fastest of them.</p>
+      <p>The slide's MATLAB step. The slides don't give the observer's initial state or u; the slider below and this snippet use u = 0 and x̃<sub>b</sub>(0) = 0, so η̃(0) = −K<sub>e</sub>y(0) <span class="add">added</span>:</p>
+<pre class="code">A = [0 1 0; 0 0 1; -6 -11 -6];  B = [0; 0; 1];  C = [1 0 0];
+Aaa = A(1,1); Aab = A(1,2:3); Aba = A(2:3,1); Abb = A(2:3,2:3);
+Ba  = B(1);   Bb  = B(2:3);
+Ke = acker(Abb', Aab', [-10 -10])'        % duality -> [14; 5]
+Ah = Abb - Ke*Aab;  Bh = Ah*Ke + Aba - Ke*Aaa;  Fh = Bb - Ke*Ba;
+Ch = [0 0; eye(2)];  Dh = [1; Ke];
+% plant + observer, states [x; eta], outputs [x; x~]
+Aaug = [A, zeros(3,2); Bh*C, Ah];   Baug = [B; Fh];
+Caug = [eye(3), zeros(3,2); Dh*C, Ch];
+sys  = ss(Aaug, Baug, Caug, 0);
+x0 = [0.1; 0.1; 0.1];  eta0 = -Ke*(C*x0);  % x~b(0) = 0
+initial(sys, [x0; eta0])</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 6 SLIDER -->
+<section class="lec" id="slider">
+  <div class="lec-head"><span class="num">L10 · 6</span><h2>Slider: reduced-order vs full-order on a noisy sensor</h2></div>
+  <div class="widget" id="rw">
+    <p style="font-size:.92rem">This uses the lecture plant, with x(0) = [0.1 0.1 0.1] and x̃<sub>b</sub>(0) = 0. Choose the double observer pole −μ; the page recomputes K<sub>e</sub> = [2μ − 6, μ² − 12μ + 25]ᵀ (from direct substitution) and simulates. <span class="add">added</span>: add noise to the measured y, and overlay a <b>full-order</b> L09 observer on the same plant with all three poles at −μ, to test the slides' "disadvantage" claim.</p>
+    <div class="wctl">
+      <div class="sliders">
+        <span>μ</span><input type="range" id="rm" min="2" max="30" step="0.5" value="10"><output id="rmv">10</output>
+        <span>noise</span><input type="range" id="rn" min="0" max="0.01" step="0.0005" value="0"><output id="rnv">0</output>
+      </div>
+      <div class="seg" role="group" aria-label="Input u">
+        <button type="button" id="ru0" aria-pressed="true">u = 0</button><button type="button" id="ru1" aria-pressed="false">u = 1 (step)</button>
+      </div>
+      <div class="seg" role="group" aria-label="Full-order overlay">
+        <button type="button" id="rfoff" aria-pressed="true">reduced only</button><button type="button" id="rfon" aria-pressed="false">+ full-order</button>
+      </div>
+      <div class="presets" role="group" aria-label="Scenarios">
+        <button type="button" data-v="10,0,0">lecture design</button>
+        <button type="button" data-v="3,0,0">as slow as the plant</button>
+        <button type="button" data-v="10,0.002,1">lecture + noise</button>
+        <button type="button" data-v="25,0.002,1">very fast + noise</button>
+      </div>
+    </div>
+    <div class="wread">
+      <span class="k">K<sub>e</sub></span><span id="rK" style="font-family:var(--mono);font-size:.95rem;font-weight:600"></span>
+      <span class="k">Poles</span><span id="rp" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">Error</span><span id="re" style="font-family:var(--mono);font-size:.88rem"></span>
+    </div>
+    <div class="wplots3">
+      <figure><svg id="rx2" viewBox="0 0 260 200" role="img" aria-label="x2 true and estimated"></svg><figcaption><i class="key"></i>x₂ true · <i class="key dash"></i>x̃₂ reduced<span class="fo"> · <i class="key dot"></i>full-order</span></figcaption></figure>
+      <figure><svg id="rx3" viewBox="0 0 260 200" role="img" aria-label="x3 true and estimated"></svg><figcaption><i class="key"></i>x₃ true · <i class="key dash"></i>x̃₃ reduced<span class="fo"> · <i class="key dot"></i>full-order</span></figcaption></figure>
+      <figure><svg id="rer" viewBox="0 0 260 200" role="img" aria-label="reduced-order estimation error"></svg><figcaption><i class="key c"></i>e₂ · <i class="key b"></i>e₃, reduced-order error (e₁ ≡ 0 without noise)</figcaption></figure>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">Things to notice <span class="add">added</span>:</p>
+    <ul style="font-size:.85rem;color:var(--muted);margin:0;padding-left:1.2em">
+      <li>Without noise the reduced-order observer converges just like L09's, using only two states instead of three.</li>
+      <li>Switching to u = 1 doesn't change the error plot: u cancels in the error equation, as in L09.</li>
+      <li>"Lecture + noise" with the full-order overlay on: the reduced-order estimate is much noisier, because y reaches x̃ through D̂ with no integrator in between. That's the slides' disadvantage. The RMS numbers above make it concrete.</li>
+      <li>Push μ up: K<sub>e</sub> grows like μ², and the reduced-order estimate gets noisier faster than the full-order one.</li>
+      <li>The other side of the trade: with the overlay on, the full-order estimate swings much further at the start. It also has to work out x₁, which the reduced-order observer simply reads from y.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 7 PRACTICE -->
+<section class="lec" id="practice">
+  <div class="lec-head"><span class="num">L10 · 7</span><h2>Practice</h2></div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">Quick check</span><h4>Two "why" questions <span class="add">added</span></h4></div>
+    <p class="q">1. Why not just differentiate y to get the "measurement" ẏ − A<sub>aa</sub>y − B<sub>a</sub>u and run L09 directly?</p>
+    <details class="ans"><summary>Show answer</summary><div>
+      <p>You could on paper, but differentiating a measured signal amplifies its noise (L09's own reason not to get speed from position). The change of variable η̃ = x̃<sub>b</sub> − K<sub>e</sub>y moves K<sub>e</sub>ẏ to the left-hand side, where it cancels, so the observer only ever uses y itself.</p>
+    </div></details>
+    <p class="q">2. If the reduced-order observer is smaller, why would you ever use a full-order one?</p>
+    <details class="ans"><summary>Show answer</summary><div>
+      <p>The slides' answer: when the output measurement is noisy or inaccurate. The reduced-order observer trusts y completely (x̃<sub>a</sub> = y), and y also feeds x̃<sub>b</sub> directly through K<sub>e</sub>. The full-order observer only uses y through its integrators, which filter the noise.</p>
+    </div></details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">Tutorial 10</span><h4>Hydraulic positioning system: reduced vs full-order</h4></div>
+    <p class="q">Consider a hydraulic positioning system that is defined by: \(\dot{\mathbf x}=\begin{bmatrix}0&1&0\\0&0&1\\-4&-4&-2\end{bmatrix}\mathbf x+\begin{bmatrix}0\\0\\3\end{bmatrix}u,\ \ y=[1\;0\;0]\,\mathbf x\).</p>
+    <ol class="q" style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px">
+      <li>Design a reduced-order observer, considering that all the desired poles for the observer are located at s = −3. Investigate the step response of the observer using MATLAB when the initial conditions of the system and the observer are [0.1 0.1 0.1] and [0], respectively.</li>
+      <li>Design a full-order observer, considering that all the desired poles for the observer are located at s = −3. Then, compare the response of this observer with the one from the previous step using the same initial conditions.</li>
+      <li>You have been asked to select the best observer to be used when implementing the system practically and using a sensor to measure the output displacement. This displacement sensor suffers from high-noise measurements. Which observer will you use (use any type and level of noise to investigate the responses)?</li>
+    </ol>
+    <details class="ans"><summary>Hint (try first)</summary><div>
+      <p>Q1: use the shortcut. Cut A after row 1 and column 1, then do L09's direct substitution with A → A<sub>bb</sub> and C → A<sub>ab</sub>. Q2 is plain L09. Q3: section 1's "disadvantage", and the slider in section 6.</p>
+    </div></details>
+    <details class="ans"><summary>Show answer (official T10 solution)</summary><div>
+      <p><b>Q1.</b> \(A_{aa}=0,\ \mathbf A_{ab}=[1\;0],\ \mathbf A_{ba}=[0\;-4]^T,\ \mathbf A_{bb}=\begin{bmatrix}0&1\\-4&-2\end{bmatrix},\ B_a=0,\ \mathbf B_b=[0\;3]^T\). \(|\hat{\mathbf O}|=\big|\mathbf A_{ab}^T\;\;\mathbf A_{bb}^T\mathbf A_{ab}^T\big|=\begin{vmatrix}1&0\\0&1\end{vmatrix}=1\): completely observable.</p>
+      <div class="m">\[|s\mathbf I-\mathbf A_{bb}+\mathbf K_e\mathbf A_{ab}|=\begin{vmatrix}s+k_{e1}&-1\\k_{e2}+4&s+2\end{vmatrix}=s^2+(k_{e1}+2)s+2k_{e1}+k_{e2}+4\]</div>
+      <div class="m">\[=(s+3)^2=s^2+6s+9\quad\Rightarrow\quad \mathbf K_e=\begin{bmatrix}4\\-3\end{bmatrix}\]</div>
+      <p><b>Q2.</b> \(\mathbf O=\mathbf I\): completely observable.</p>
+      <div class="m">\[\begin{aligned}|s\mathbf I-\mathbf A+\mathbf K_e\mathbf C|&=\begin{vmatrix}s+k_{e1}&-1&0\\k_{e2}&s&-1\\k_{e3}+4&4&s+2\end{vmatrix}\\&=s^3+(k_{e1}+2)s^2+(2k_{e1}+k_{e2}+4)s+4k_{e1}+2k_{e2}+k_{e3}+4\end{aligned}\]</div>
+      <div class="m">\[=(s+3)^3=s^3+9s^2+27s+27\quad\Rightarrow\quad \mathbf K_e=\begin{bmatrix}7\\9\\-23\end{bmatrix}\]</div>
+      <p><b>Q3.</b> The full-order observer can give better system performance (the official answer, from simulation). This is section 1's disadvantage: the reduced-order observer passes the noisy y straight into x̃.</p>
+      <p>The solution refers to Simulink files (<code>EEEE4064_T10_Q1_Q2.slx</code>, <code>EEEE4064_T10_Q3.slx</code>) that aren't in the module folder. To build the reduced-order observer you also need <span class="add">added, mine</span>: \(\hat{\mathbf A}=\begin{bmatrix}-4&1\\-1&-2\end{bmatrix},\ \hat{\mathbf B}=\hat{\mathbf A}\mathbf K_e+\mathbf A_{ba}=\begin{bmatrix}-19\\-2\end{bmatrix},\ \hat{\mathbf F}=\begin{bmatrix}0\\3\end{bmatrix},\ \hat{\mathbf D}=\begin{bmatrix}1\\4\\-3\end{bmatrix}\).</p>
+    </div></details>
+  </div>
+
+  <div class="mem">
+    <h3>Can't rebuild: memorise</h3>
+    <ul>
+      <li>Split: x<sub>a</sub> = y (measured, first), x<sub>b</sub> = the rest. Cut A after row 1 and column 1 → A<sub>aa</sub>, A<sub>ab</sub> (row), A<sub>ba</sub> (column), A<sub>bb</sub>.</li>
+      <li>Substitution: A → A<sub>bb</sub>, C → A<sub>ab</sub>, n → n − 1. Error matrix and Â: \(\mathbf A_{bb}-\mathbf K_e\mathbf A_{ab}\).</li>
+      <li>\(\hat{\mathbf B}=\hat{\mathbf A}\mathbf K_e+\mathbf A_{ba}-\mathbf K_eA_{aa}\), \(\hat{\mathbf F}=\mathbf B_b-\mathbf K_eB_a\), \(\hat{\mathbf C}=[\mathbf 0;\mathbf I]\), \(\hat{\mathbf D}=[1;\mathbf K_e]\).</li>
+      <li>\(\dot{\tilde{\boldsymbol\eta}}=\hat{\mathbf A}\tilde{\boldsymbol\eta}+\hat{\mathbf B}y+\hat{\mathbf F}u\), \(\tilde{\boldsymbol\eta}=\tilde{\mathbf x}_b-\mathbf K_ey\), \(\tilde{\mathbf x}=\hat{\mathbf C}\tilde{\boldsymbol\eta}+\hat{\mathbf D}y\).</li>
+      <li>Methods: L09's three, with the hats. \(\hat{\mathbf O}=[\mathbf A_{ab}^T\;\mathbf A_{bb}^T\mathbf A_{ab}^T\cdots]\); \(\hat a\) from \(|s\mathbf I-\mathbf A_{bb}|\); direct substitution on \(|s\mathbf I-\mathbf A_{bb}+\mathbf K_e\mathbf A_{ab}|\).</li>
+      <li>Disadvantage: noisy y → full-order may be better.</li>
+    </ul>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L10 points next</span>
+    <ul>
+      <li><b>L11 observer-based controllers:</b> feed back u = −Kx̃, where x̃ comes from either a full-order (L09) or a reduced-order (L10) observer.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Checked in sympy on 2026-12-14 (27 checks, all pass). Example: the partition, |Ô| = 1, â and α̂, Ŵ, Q̂, that Q̂⁻¹A<sub>bb</sub>Q̂ is OCF with A<sub>ab</sub>Q̂ = [0 1], K<sub>e</sub> = [14 5]ᵀ by all three methods, the direct-substitution polynomial, φ(A<sub>bb</sub>), Â, B̂, F̂, the eigenvalues of Â, and the plant poles. Derivations: that the η̃ equation equals the substitution with K<sub>e</sub>ẏ, that e<sub>b</sub> obeys Â, and that x̃ = Ĉη̃ + D̂y. Widget: the formula K<sub>e</sub>(μ), and the full-order K<sub>e</sub> for a triple pole. T10 (2026-12-14): the split, |Ô| = 1, both characteristic polynomials, K<sub>e</sub> = [4 −3]ᵀ and [7 9 −23]ᵀ against the official solution, and the Â, B̂, F̂ I added. The noise comparison was also simulated in Python before being built into the widget.</p>
+  <p>Sources: lecture slides L10; Tutorial 10 official solution (the T10 Â, B̂, F̂, D̂ are my working).</p>
+</footer>
+</div>
+
+<script>
+/* Reduced-order observer widget. Plant (L10 example): A = [0 1 0; 0 0 1; -6 -11 -6], B = [0;0;1], C = [1 0 0].
+   Reduced, double pole -μ: Ke = [2μ-6, μ²-12μ+25]ᵀ, Â = [[-k1,1],[-11-k2,-6]], B̂ = ÂKe + [0,-6]ᵀ, F̂ = [0,1]ᵀ.
+   Full-order, triple pole -μ: Kf = [3μ-6, 3μ²-18μ+25, μ³-18μ²+75μ-90]ᵀ.
+   x(0) = [0.1,0.1,0.1], x~b(0) = 0 → η(0) = -Ke·y(0); full-order x~(0) = 0. Noise: fixed pseudo-random ZOH sequence on y. */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const M=document.getElementById('rm'),Nn=document.getElementById('rn');
+  let U=0, FULL=false;
+  const f=(v,d=2)=>{v=Math.abs(v)<5e-9?0:v;return (+v.toFixed(d)).toString().replace('-','−');};
+  function el(p,tag,a,t){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;}
+  const NOISE=(()=>{let a=20261214;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
+    const out=[];for(let i=0;i<2000;i++)out.push((2*r()-1)*Math.sqrt(3));return out;})();
+  function frame(svg,W,H,xr,yr,xt,yt,xl,yl){
+    svg.innerHTML='';
+    const X=v=>30+(v-xr[0])/(xr[1]-xr[0])*(W-38), Y=v=>10+(yr[1]-v)/(yr[1]-yr[0])*(H-32);
+    xt.forEach(v=>{el(svg,'line',{x1:X(v),x2:X(v),y1:Y(yr[0]),y2:Y(yr[1]),class:'grid'});el(svg,'text',{x:Math.max(30,Math.min(W-12,X(v))),y:H-8,'text-anchor':'middle'},xl(v));});
+    yt.forEach(v=>{el(svg,'line',{x1:X(xr[0]),x2:X(xr[1]),y1:Y(v),y2:Y(v),class:Math.abs(v)<1e-12?'axis':'grid'});el(svg,'text',{x:2,y:Y(v)+4},yl(v));});
+    return {X,Y};
+  }
+  const nice=m=>{const e=Math.pow(10,Math.floor(Math.log10(m)));const r=m/e;return (r<=1?1:r<=2?2:r<=5?5:10)*e;};
+  const ticks=(lo,hi,n)=>{const st=nice((hi-lo)/n),a=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)a.push(+v.toFixed(6));return a;};
+  function plot(svg,T,series,clip){
+    let lo=Infinity,hi=-Infinity;series.forEach(s=>s.pts.forEach(q=>{if(q[0]>=clip){lo=Math.min(lo,q[1]);hi=Math.max(hi,q[1]);}}));
+    const pad=0.08*Math.max(hi-lo,0.02);lo-=pad;hi+=pad;if(lo>0)lo=Math.min(lo,0);if(hi<0)hi=Math.max(hi,0);
+    const fr=frame(svg,260,200,[0,T],[lo,hi],ticks(0,T,5),ticks(lo,hi,4),v=>f(v,1),v=>f(v,3));
+    const cl=v=>Math.max(lo,Math.min(hi,v));
+    series.forEach(s=>el(svg,'polyline',{points:s.pts.map(q=>`${fr.X(q[0]).toFixed(1)},${fr.Y(cl(q[1])).toFixed(1)}`).join(' '),class:s.cls}));
+  }
+  function update(){
+    const mu=parseFloat(M.value),nz=parseFloat(Nn.value);
+    document.getElementById('rmv').value=String(mu);document.getElementById('rnv').value=nz.toFixed(4);
+    const k1=2*mu-6,k2=mu*mu-12*mu+25;
+    const Ah=[[-k1,1],[-11-k2,-6]], Bh=[Ah[0][0]*k1+Ah[0][1]*k2, Ah[1][0]*k1+Ah[1][1]*k2-6];
+    const f1=3*mu-6,f2=3*mu*mu-18*mu+25,f3=mu*mu*mu-18*mu*mu+75*mu-90;
+    document.getElementById('rK').innerHTML=`reduced [${f(k1)}  ${f(k2)}]ᵀ`+(FULL?` · full-order [${f(f1)}  ${f(f2)}  ${f(f3)}]ᵀ`:'');
+    document.getElementById('rp').innerHTML=`observer −${f(mu,1)}, −${f(mu,1)}${FULL?' (full-order: −'+f(mu,1)+' ×3)':''} · plant −1, −2, −3 · <b>${f(mu/3,1)}×</b> the fastest plant pole`;
+    const T=3,dt=0.0005,N=Math.round(T/dt);
+    const nAt=t=>nz*NOISE[Math.min(NOISE.length-1,Math.floor(t/0.005))];
+    // state vector: x(3), eta(2), z(3)
+    const der=(s,n)=>{const x=s.slice(0,3),e=s.slice(3,5),z=s.slice(5,8),y=x[0]+n,yz=y-z[0];
+      return [x[1],x[2],-6*x[0]-11*x[1]-6*x[2]+U,
+        Ah[0][0]*e[0]+Ah[0][1]*e[1]+Bh[0]*y, Ah[1][0]*e[0]+Ah[1][1]*e[1]+Bh[1]*y+U,
+        z[1]+f1*yz, z[2]+f2*yz, -6*z[0]-11*z[1]-6*z[2]+U+f3*yz];};
+    const y0=0.1+nAt(0);
+    let S=[0.1,0.1,0.1,-k1*y0,-k2*y0,0,0,0];
+    const P={x2:[],x3:[],r2:[],r3:[],f2:[],f3:[],e2:[],e3:[]};let sr=0,sf=0,cnt=0;
+    for(let i=0;i<=N;i++){
+      const t=i*dt,n=nAt(t),y=S[0]+n;
+      const r2=S[3]+k1*y,r3=S[4]+k2*y;
+      if(i%10===0){P.x2.push([t,S[1]]);P.x3.push([t,S[2]]);P.r2.push([t,r2]);P.r3.push([t,r3]);P.f2.push([t,S[6]]);P.f3.push([t,S[7]]);P.e2.push([t,S[1]-r2]);P.e3.push([t,S[2]-r3]);}
+      if(t>=1.5){sr+=(S[1]-r2)**2+(S[2]-r3)**2;sf+=(S[1]-S[6])**2+(S[2]-S[7])**2;cnt++;}
+      const a=der(S,n),b=der(S.map((v,j)=>v+dt/2*a[j]),n),c=der(S.map((v,j)=>v+dt/2*b[j]),n),d=der(S.map((v,j)=>v+dt*c[j]),n);
+      S=S.map((v,j)=>v+dt/6*(a[j]+2*b[j]+2*c[j]+d[j]));
+    }
+    const rr=Math.sqrt(sr/cnt/2),rf=Math.sqrt(sf/cnt/2);
+    const fm=v=>v<1e-4?v.toExponential(1).replace('-','−'):f(v,4);
+    document.getElementById('re').innerHTML=`RMS error in x₂, x₃ after t = 1.5 s: reduced <b>${fm(rr)}</b>`+(FULL?` · full-order <b>${fm(rf)}</b>`+(rf>1e-6&&rr>1e-6?` (reduced is ${f(rr/rf,1)}× noisier)`:''):'');
+    const clip=0; // y-range from the whole run
+    plot(document.getElementById('rx2'),T,[{pts:P.x2,cls:'resp'},{pts:P.r2,cls:'est'}].concat(FULL?[{pts:P.f2,cls:'estf'}]:[]),clip);
+    plot(document.getElementById('rx3'),T,[{pts:P.x3,cls:'resp'},{pts:P.r3,cls:'est'}].concat(FULL?[{pts:P.f3,cls:'estf'}]:[]),clip);
+    plot(document.getElementById('rer'),T,[{pts:P.e2,cls:'e1'},{pts:P.e3,cls:'e2'}],clip);
+    document.querySelectorAll('#rw .fo').forEach(s=>s.style.display=FULL?'':'none');
+    document.getElementById('ru0').setAttribute('aria-pressed',String(U===0));document.getElementById('ru1').setAttribute('aria-pressed',String(U===1));
+    document.getElementById('rfoff').setAttribute('aria-pressed',String(!FULL));document.getElementById('rfon').setAttribute('aria-pressed',String(FULL));
+    document.querySelectorAll('#rw .presets button').forEach(b=>{const v=b.dataset.v.split(',').map(Number);b.setAttribute('aria-pressed',String(v[0]===mu&&Math.abs(v[1]-nz)<1e-9&&(v[2]===1)===FULL));});
+  }
+  [M,Nn].forEach(e=>e.addEventListener('input',update));
+  document.getElementById('ru0').addEventListener('click',()=>{U=0;update();});
+  document.getElementById('ru1').addEventListener('click',()=>{U=1;update();});
+  document.getElementById('rfoff').addEventListener('click',()=>{FULL=false;update();});
+  document.getElementById('rfon').addEventListener('click',()=>{FULL=true;update();});
+  document.querySelectorAll('#rw .presets button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v.split(',');M.value=v[0];Nn.value=v[1];FULL=v[2]==='1';update();}));
+  update();
+})();
+</script>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>
