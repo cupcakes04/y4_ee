@@ -1,7 +1,7 @@
 # T8 worked examples: filtering and the complementary filter
 
 The pictures and sliders are in [T8_filter_lab.html](T8_filter_lab.html). This page is for practising the steps.
-Source: Topic 8 *Sensing and Estimation I* slides (no printed slide numbers, so **p = PDF page**). **There's no tutorial for T8 yet**: Tutorial 8 covers T7 Sensors and is worked in [T6_T7.md](T6_T7.md) B7. So this page uses the slides' own worked examples. Every number has been recomputed. *(added)* = not from the slides.
+Source: Topic 8 *Sensing and Estimation I* slides (no printed slide numbers, so **p = PDF page**). **Tutorial 9 = T8 Part I** (worked in §11 below). Tutorial 8 covers T7 Sensors and is worked in [T6_T7.md](T6_T7.md) B7. Part II (Kalman) is in [T8b_kalman.md](T8b_kalman.md). Every number has been recomputed. *(added)* = not from the slides.
 Conventions: body $x$ forward, $z$ down, $\theta > 0$ = **nose-up** (p21). $g = 9.81$.
 
 **The one idea:** a reading is not the state. Calibration removes what you **know** (bias, scale). Filtering shrinks what's **random** (noise), and pays for it in **delay**. Fusion uses a second sensor whose errors are the opposite kind.
@@ -117,3 +117,27 @@ $\alpha = 0.98$, $\Delta t = 0.02$ → $\tau = 0.98$ s → $f_c = 1/(2\pi \cdot 
 1. Stationary test: compare raw and filtered scatter. Is a bias still there? A flat trace alone doesn't prove the estimate is correct.
 2. Motion test: apply a real step or tilt. Does the estimate catch up fast enough? Too much delay hurts the controller.
 3. Sampling: digital smoothing can't undo aliasing. Initialise from a valid measurement, and keep units and timing consistent.
+
+---
+
+## 11 · Tutorial 9 (= T8 Part I; numbers verbatim, official answers)
+
+Conventions (Tut 9 p3): body $x$ forward, $z$ down, $\theta > 0$ nose-up, $g = 9.81$. **Letter trap:** Tut 9 writes the calibration as $h_m = a h + b$, so the scale here is $a$ (the slides used $k_s$, T7 used $k$).
+
+**Q1 (sensor choice, 1 m indoor hover).** (a) The downward range sensor, because it measures floor clearance directly (when level, range ≈ vertical distance). (b) Range sensor: tilt and bad surface returns distort it or make it drop out. Barometer: pressure changes and airflow disturb it at low hover. (c) No. An accelerometer needs gravity compensation and double integration, so small errors pile up, and it doesn't measure distance directly.
+
+**Q2 (recursive filter, step).** $\hat x_0 = 0$, $y = 10$:
+(a) $\alpha = 0.8$: $0.8(0) + 0.2(10) = 2.00$ → $0.8(2) + 0.2(10) = 3.60$ → $0.8(3.6) + 0.2(10) = 4.88$ m (= §3).
+(b) $\alpha = 0.2$: $0.2(0) + 0.8(10) = 8$ m, so **α = 0.2 responds faster**. More smoothing = more lag.
+
+**Q3 (calibrate, then differentiate).** $h_m = 1.20h + 0.060$, readings 1.50 and 1.56 m, 20 Hz.
+$$h = \frac{h_m - 0.060}{1.20}:\quad \frac{1.50 - 0.060}{1.20} = 1.20\ \text{m},\quad \frac{1.56 - 0.060}{1.20} = 1.25\ \text{m}$$
+$$\Delta t = 1/20 = 0.050\ \text{s},\qquad \text{rate} = \frac{1.25 - 1.20}{0.050} = +1.00\ \text{m/s}\ \text{(distance from the floor grows: rising)}$$
+The offset cancels in a difference, but the scale error doesn't: the raw difference 0.06 m gives 1.2 m/s, which is wrong.
+
+**Q4 (accelerometer pitch).** $f_x = +4.905$, $f_z = -8.496$:
+$$\theta_{acc} = \operatorname{atan2}(4.905,\ 8.496) \approx +30°\ \text{nose-up}$$
+(c) It's held still, so the ideal gyro reads $q = 0$ °/s. A tilt can exist with zero rotation rate (gyro = **rate**, not angle). (d) Level: $f_x = 0$, $f_z = -9.81$. MATLAB: `atan2d(fx,-fz)` gives degrees, `atan2` gives radians.
+
+**Q5 (complementary filter, two samples).** = §6 + §7 exactly: $\theta_g = 10.4°$, correction $-0.048°$, fused $10.352°$. Then $10.552°$, correction $-0.03104°$, fused $10.52096° \approx 10.521°$. The second sample starts from the **fused** 10.352°.
+

@@ -11,7 +11,8 @@ CW1 is due **2026-12-20 23:59** (40%). The exam is 60%, 2 h, all topics (T1 P1 s
 | T4 forces/moments | `T4_forces_lab.html` + `T4_forces.md` | probe done (2026-11-28): gap = thrust-position → roll/pitch vs spin → yaw; why invert A. Lab built; predicts ✓ → **understood enough** | ☐ |
 | T5 flight control I/II | `T5_control_lab.html` + `T5_control.md` | built (2026-11-28). Read and ask. Started before CW Task 1, which is still open | ☐ |
 | T6 trajectories + T7 sensors (joined) | `T6_T7_lab.html` + `T6_T7.md` | built (2026-12-01), no probe (student's call). Tut 6 (= T6-I) + **Tut 7 (= T6-II, not Sensors)** worked in; **Tut 8 (= T7 Sensors)** added 2026-12-08 (md B7 + lab presets). Read and ask | ☐ |
-| T8 filtering + complementary filter | `T8_filter_lab.html` + `T8_filter.md` | built (2026-12-08), no probe (student's call). No T8 tutorial yet; slide examples used. Read and ask | ☐ |
+| T8 filtering + complementary filter | `T8_filter_lab.html` + `T8_filter.md` | built (2026-12-08), no probe (student's call). **Tut 9 (= T8-I)** added as md §11 (2026-12-15). Read and ask | ☐ |
+| T8-II Kalman + EKF | `T8b_kalman_lab.html` + `T8b_kalman.md` | built (2026-12-15), no probe. No tutorial yet; slide examples + marked invented ones. Read and ask | ☐ |
 
 ## What to watch in T2
 - Order: R_vᵇ = Rx(φ)Ry(θ)Rz(ψ), rightmost first. Yaw-then-pitch ≠ pitch-then-yaw (lab panel 1).

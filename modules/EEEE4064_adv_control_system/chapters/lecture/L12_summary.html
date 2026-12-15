@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-Space L12</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* One reading column (L12: Φ, Γ take A's and B's colours). Per lecture: plain idea → definitions → worked examples (slide content, step by step)
+   → exercises with hidden answers → memorise box. Colour = matrix role (A, B, C, D) everywhere. */
+:root{
+  --paper:#f5f7f9; --panel:#ffffff; --ink:#18212b; --muted:#566273; --rule:#d7dde5;
+  --A:#1d6a86; --B:#a55a12; --C:#6a4a9c; --D:#3f7631;
+  --added:#8a5a00; --addedbg:#fff4dc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151b; --panel:#171c24; --ink:#e3e8ee; --muted:#9aa5b4; --rule:#2a323d;
+  --A:#62b6d6; --B:#e3a061; --C:#b79ce8; --D:#8fc479; --added:#f0c46a; --addedbg:#2b2414; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,h4{font-family:var(--cond);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.add{font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--added);background:var(--addedbg);
+  padding:1px 6px;border-radius:3px;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+nav.toc a{color:var(--ink)}
+/* role legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tA{color:var(--A)} .tB{color:var(--B)} .tC{color:var(--C)} .tD{color:var(--D)}
+.bgA{background:var(--A)} .bgB{background:var(--B)} .bgC{background:var(--C)} .bgD{background:var(--D)}
+mjx-container .mA{color:var(--A)} mjx-container .mB{color:var(--B)} mjx-container .mC{color:var(--C)} mjx-container .mD{color:var(--D)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+/* big idea */
+.idea{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.idea .eq{font-size:1.15rem;overflow-x:auto}
+/* links strip */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip > div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--rule)}
+.strip > div:last-child{border-right:0}
+.strip .q{font-weight:600}
+.strip .a{font-size:.88rem;color:var(--muted)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip > div{border-right:0;border-bottom:1px solid var(--rule)}.strip > div:last-child{border-bottom:0}}
+/* lecture sections */
+section.lec{display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:2px solid var(--ink)}
+.lec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lec-head .num{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part > p, .part > ul, .part > ol{max-width:70ch}
+.part ul, .part ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.m{overflow-x:auto;overflow-y:hidden}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+figure .scroll{overflow-x:auto}
+figure .scroll > svg{display:block;width:100%;min-width:520px;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+.scroll svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.scroll svg .lbl{fill:var(--muted);font-size:12px}
+.scroll svg .wire{stroke:var(--ink);stroke-width:1.4;fill:none}
+.scroll svg .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.scroll svg .sA{stroke:var(--A)} .scroll svg .sB{stroke:var(--B)} .scroll svg .sC{stroke:var(--C)} .scroll svg .sD{stroke:var(--D)}
+.scroll svg .fA{fill:var(--A)} .scroll svg .fB{fill:var(--B)} .scroll svg .fC{fill:var(--C)} .scroll svg .fD{fill:var(--D)}
+.scroll svg .dot{fill:var(--ink)}
+.scroll svg .arrowhead{fill:var(--ink)}
+/* comparison table */
+table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+table.cmp th, table.cmp td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+table.cmp th{font-family:var(--cond);font-weight:600}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.tablewrap{overflow-x:auto}
+/* worked example */
+.ex{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ex-head .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border-radius:3px;padding:2px 7px}
+.ex-head .tag.exer{background:var(--muted)}
+.ex .q{color:var(--muted);font-size:.93rem}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps > li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;counter-increment:st}
+.steps > li::before{content:counter(st);font-family:var(--mono);font-size:.72rem;color:var(--paper);background:var(--muted);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:2px}
+.steps > li > div{min-width:0;display:flex;flex-direction:column;gap:4px}
+details.ans{border:1px dashed var(--rule);border-radius:6px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+details.ans[open] summary{margin-bottom:8px}
+details.ans > div{display:flex;flex-direction:column;gap:8px}
+/* skippable derivations */
+.skip{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px}
+/* two-up */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two > div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--panel)}
+.two .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+/* canonical forms grid */
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.form b.name{font-family:var(--cond);font-size:1.05rem}
+.form .use{font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.forms{grid-template-columns:1fr}}
+/* memorise box */
+.mem{border:1.5px dashed var(--ink);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mem h3{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.mem ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.mem li{overflow-x:auto}
+/* watch-outs */
+.watch{border-left:3px solid var(--added);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:8px;font-size:.93rem;max-width:72ch}
+.watch b{font-family:var(--cond)}
+.fwd ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:16px}
+code{font-family:var(--mono);font-size:.85em}
+/* ---- widget ---- */
+.widget{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.wctl label{font-family:var(--mono);font-size:.85rem;display:flex;align-items:center;gap:10px}
+.wctl input[type=range]{width:min(320px,60vw);accent-color:var(--A)}
+.wctl output{font-family:var(--mono);min-width:3.5em;display:inline-block}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;font-size:.92rem}
+.wread .k{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.case{font-family:var(--cond);font-weight:600;font-size:1.1rem}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--A);border-right:1.5px solid var(--A);border-radius:3px;font-family:var(--mono);color:var(--A);text-align:right}
+.wplots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wplots figure{padding:10px}
+.wplots svg{display:block;width:100%;height:auto}
+.wplots svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots .axis{stroke:var(--muted);stroke-width:1}
+.wplots .grid{stroke:var(--rule);stroke-width:1}
+.wplots .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+@media (max-width:640px){.wplots{grid-template-columns:1fr}}
+.typo{border-left:3px solid #b3261e;padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;font-size:.93rem;max-width:72ch}
+@media (prefers-color-scheme: dark){.typo{border-left-color:#f2a196}}
+.verdict{font-family:var(--cond);font-weight:600}
+.yes{color:var(--D)} .no{color:#b3261e}
+@media (prefers-color-scheme: dark){.no{color:#f2a196}}
+.wplots .zero{stroke:var(--C);stroke-width:2.2;fill:var(--panel)}
+.wplots .curve{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots .here{fill:var(--C)}
+.wplots .hit{fill:none;stroke:#b3261e;stroke-width:1.5}
+.mat3{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 14px;padding:2px 8px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:3px;font-family:var(--mono);text-align:right}
+.mat3 .cB{color:var(--B)}
+.sys{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+.sys:first-of-type{border-top:0}
+.mirror td, .mirror th{vertical-align:middle}
+.mirror td:first-child{white-space:normal}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.seg button{font:inherit;font-family:var(--mono);font-size:.8rem;padding:4px 10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.wplots .curveM{stroke:var(--B);stroke-width:2;fill:none}
+.wplots .curveO{stroke:var(--C);stroke-width:2;fill:none}
+.wplots .hereM{fill:var(--B)} .wplots .hereO{fill:var(--C)}
+.mtab{border-collapse:collapse;font-size:.85rem}
+.mtab td{padding:2px 10px 2px 0}
+.wplots3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wplots3 figure{padding:10px}
+.wplots3 svg{display:block;width:100%;height:auto}
+.wplots3 svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.wplots3 .axis{stroke:var(--muted);stroke-width:1}
+.wplots3 .grid{stroke:var(--rule);stroke-width:1}
+.wplots3 .pole{stroke:var(--A);stroke-width:2.4;fill:none}
+.wplots3 .olpole{stroke:var(--muted);stroke-width:1.6;fill:none}
+.wplots3 .resp{stroke:var(--ink);stroke-width:2;fill:none}
+.wplots3 .ol{stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+.wplots3 .uline{stroke:var(--B);stroke-width:2;fill:none}
+.sliders{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-family:var(--mono);font-size:.85rem;max-width:520px}
+.sliders input[type=range]{width:100%;accent-color:var(--A)}
+pre.code{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:.82rem;overflow-x:auto;line-height:1.5}
+.wplots3 .t0{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.wplots3 .ref1{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.wplots3 .dline{stroke:#b3261e;stroke-width:1;stroke-dasharray:3 3}
+.wplots3 .want{stroke:var(--A);stroke-width:1.4;fill:none}
+.scroll svg text.int{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-style:italic} .scroll svg text.serif{font-family:Georgia,"Times New Roman",serif;font-size:15px}
+.scroll svg .fI{fill:var(--D)} .scroll svg .sI{stroke:var(--D)}
+.wplots3 .est{stroke:var(--A);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.wplots3 .e1{stroke:var(--C);stroke-width:2;fill:none}
+.wplots3 .e2{stroke:var(--B);stroke-width:2;fill:none}
+.scroll svg .obsbox{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:5 4}
+.scroll svg .fK{fill:var(--D)} .scroll svg .sK{stroke:var(--D)}
+.key{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-right:4px}
+.key.dash{border-top:2px dashed var(--A)} .key.c{border-top-color:var(--C)} .key.b{border-top-color:var(--B)}
+.wplots3 .estf{stroke:var(--C);stroke-width:1.8;fill:none;stroke-dasharray:2 3}
+.key.dot{border-top:2px dotted var(--C)}
+.scroll svg .tbox{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4}
+.split{font-family:var(--mono)}
+.walk > li > div{gap:8px}
+.walk h4{font-size:1.02rem}
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.pair > div{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pair .gen{border-left:2px solid var(--rule);padding-left:14px;font-size:.9rem;color:var(--muted)}
+.pair .gen .when{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:720px){.pair{grid-template-columns:1fr}.pair .gen{border-left:0;border-top:1px dashed var(--rule);padding:8px 0 0}}
+.wplots3 .ff{stroke:var(--C);stroke-width:2;fill:none}
+.wplots3 .fb{stroke:var(--B);stroke-width:2;fill:none}
+.wplots3 .rline{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3;fill:none}
+.wplots3 .cpole{stroke:var(--B);stroke-width:2.4;fill:none}
+.wplots3 .opole{stroke:var(--D);stroke-width:2.4;fill:none}
+.wplots3 .kpole{stroke:var(--muted);stroke-width:1.6;fill:none}
+.wplots3 .kpole.bad{stroke:#b3261e;stroke-width:2.2}
+@media (prefers-color-scheme: dark){.wplots3 .kpole.bad{stroke:#f2a196}}
+.wplots3 text.mult{fill:var(--D);font-size:10px}
+.key.c2{border-top-color:var(--C)} .key.b2{border-top-color:var(--B)} .key.idl{border-top:2px dashed var(--A)}
+.mk{font-family:var(--mono);font-weight:600}
+.mem li{overflow-y:hidden}
+.scroll svg .fKk{fill:var(--B)} .scroll svg .sKk{stroke:var(--B)}
+
+/* L12 widget */
+.wplots3 .cont{stroke:var(--ink);stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+.wplots3 .st,.wplots3 .fr{stroke-width:2;fill:none}
+.wplots3 .mz{stroke:var(--B)} .wplots3 .mf{stroke:var(--D)} .wplots3 .mi{stroke:var(--C)} .wplots3 .mt{stroke:var(--A)}
+.wplots3 .dt{stroke:none} .wplots3 .dt.mz{fill:var(--B)} .wplots3 .dt.mf{fill:var(--D)} .wplots3 .dt.mi{fill:var(--C)} .wplots3 .dt.mt{fill:var(--A)}
+.wplots3 .trail{stroke:var(--muted);stroke-width:1;fill:none;opacity:.5}
+.wplots3 .tpole{stroke:var(--A);stroke-width:2;fill:none}
+.wplots3 .one1{fill:var(--muted)}
+.wplots3 .nyq{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.key.mz{border-top-color:var(--B)} .key.mf{border-top-color:var(--D)} .key.mi{border-top-color:var(--C)} .key.mt{border-top-color:var(--A)}
+.presets button[aria-pressed="true"] .key{border-top-color:var(--paper)}
+.scroll svg .ydot{fill:var(--ink)}
+.wplots3.w4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.wplots3.w4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">EEEE4064 Advanced Control · L12 · read without the slides</span>
+  <h1>Discrete state-space design, L12</h1>
+  <p class="lede">Everything from L12 is on this page: the discrete state-space model, SS → TF, the two TF → SS routes, DC gain, the sampling-rate rules for the controller and the observer, the discrete integrator 1/(z − 1), "all the continuous theory still applies", and the table of discretisation methods with the slide's MATLAB exercise. The slides are short (seven content slides, rules with no worked example), so this page adds the steps they skip, worked on the exercise plant G(s) = 9/(s² + 2s + 9). Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy/scipy. There's a slider for the sampling time T, and practice with hidden answers.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="sw bgA"></i><b class="tA">A → Φ</b>&nbsp;dynamics (over one step)</span>
+    <span><i class="sw bgB"></i><b class="tB">B → Γ</b>&nbsp;how a held u pushes the state</span>
+    <span><i class="sw bgC"></i><b class="tC">C</b>&nbsp;how y is read off</span>
+    <span><i class="sw bgD"></i><b class="tD">D</b>&nbsp;direct feed-through</span>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#ss">1 Discrete state space</a>
+    <a href="#tf">2 SS → TF</a>
+    <a href="#routes">3 TF → SS: two routes</a>
+    <a href="#dc">4 DC gain</a>
+    <a href="#samp">5 Choosing T</a>
+    <a href="#int">6 Integral term</a>
+    <a href="#same">7 Everything else carries over</a>
+    <a href="#methods">8 Discretisation methods</a>
+    <a href="#slider">9 Slider</a>
+    <a href="#practice">10 Practice</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">The one idea behind L12 <span class="add">added</span></span>
+  <p><b>A computer controller only looks at the plant every T seconds and holds u constant in between. So instead of "how fast is x changing" (ẋ = Ax + Bu), you write "where will x be at the next tick" (x(k+1) = Φx(k) + Γu(k)).</b></p>
+  <p>After that there is almost nothing new to learn. Every tool from L02–L11 (TF, DC gain, controllability, K, K<sub>e</sub>, integrator, N) works the same way with <b>Φ, Γ in place of A, B</b>, <b>z in place of s</b>, the <b>unit circle |z| &lt; 1 in place of the left half-plane</b>, and <b>z = 1 in place of s = 0</b>. The only new jobs are (1) converting A, B into Φ, Γ (a "discretisation method", MATLAB <code>c2d</code>) and (2) picking T.</p>
+  <p>Analogy: cooking on a stove you only check every T seconds. At each check you set the knob and leave it there. Between checks the pot follows its own physics. Φ is how the pot drifts by itself over one gap; Γ is how much one gap of a held knob setting pushes it. Check too rarely and you miss the boil-over.</p>
+  <p style="font-size:.88rem;color:var(--muted)">Notation: the slides reuse the letters A, B for the discrete matrices. I write <b class="tA">Φ</b>, <b class="tB">Γ</b> on this page only so the continuous and discrete matrices don't get mixed up on the same line <span class="add">added</span>. In an exam answer, the slides' A, B are fine.</p>
+</div>
+
+<div class="strip" aria-label="Links back to earlier lectures">
+  <div><span class="q">L04 eigenvalues</span><span class="a">The discrete poles are the continuous ones mapped by z = e<sup>λT</sup> <span class="add">added</span>. Left half-plane → inside the unit circle.</span></div>
+  <div><span class="q">L08 integrator</span><span class="a">1/s becomes 1/(z − 1). Same job: it can only be at rest when r − y = 0.</span></div>
+  <div><span class="q">L11 N = DC gain</span><span class="a">The continuous D − CA⁻¹B becomes D + C(I − Φ)⁻¹Γ.</span></div>
+</div>
+
+<!-- ======================================================= 1 -->
+<section class="lec" id="ss">
+  <div class="lec-head"><span class="num">L12 · 1</span><h2>The discrete state-space model</h2></div>
+  <div class="part">
+    <p>The slide's definition: the discrete state-space equation gives the response of the system at <b>evenly spaced time steps</b>, keeping <b>u constant between two steps</b>.</p>
+    <div class="m">\[\mathbf x(k+1)=\class{mA}{\boldsymbol\Phi}\,\mathbf x(k)+\class{mB}{\boldsymbol\Gamma}\,u(k),\qquad y(k)=\class{mC}{\mathbf C}\,\mathbf x(k)+\class{mD}{D}\,u(k)\]</div>
+    <p>Here k counts ticks: x(k) means x at time t = kT, and T is the sampling interval (seconds). "u constant between two steps" is a <b>zero-order hold</b> (ZOH): the computer outputs a staircase.</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 720 320" role="img" aria-label="Zero-order hold picture. Top: the computer's output u is a staircase, constant over each sampling interval T. Bottom: the plant's output y is a smooth continuous curve; the computer only sees the dots at each tick k T.">
+      <text x="10" y="16" class="lbl">u(t): what the computer sends (held for T)</text>
+      <path class="grid" d="M60 93.6H700" style="stroke:var(--rule)"/>
+      <path d="M60.0,80.0 L100.0,80.0 L100.0,67.7 L140.0,67.7 L140.0,56.2 L180.0,56.2 L180.0,46.6 L220.0,46.6 L220.0,39.5 L260.0,39.5 L260.0,35.4 L300.0,35.4 L300.0,34.7 L340.0,34.7 L340.0,37.4 L380.0,37.4 L380.0,43.3 L420.0,43.3 L420.0,51.9 L460.0,51.9 L460.0,62.7 L500.0,62.7 L500.0,74.7 L540.0,74.7 L540.0,87.2 L580.0,87.2 L580.0,99.1 L620.0,99.1 L620.0,109.6 L660.0,109.6 L660.0,117.8 L700.0,117.8" style="stroke:var(--B);stroke-width:2;fill:none"/>
+      <text x="10" y="150" class="lbl">y(t): what the plant does (continuous) · ● what the computer sees, y(k)</text>
+      <path class="grid" d="M60 253.2H700" style="stroke:var(--rule)"/>
+      <path d="M60.0,253.2 L68.0,253.0 L76.0,252.5 L84.0,251.8 L92.0,250.8 L100.0,249.6 L108.0,248.1 L116.0,246.3 L124.0,244.1 L132.0,241.7 L140.0,239.1 L148.0,236.3 L156.0,233.2 L164.0,229.9 L172.0,226.5 L180.0,223.1 L188.0,219.6 L196.0,216.0 L204.0,212.4 L212.0,208.9 L220.0,205.5 L228.0,202.2 L236.0,199.0 L244.0,195.9 L252.0,193.0 L260.0,190.4 L268.0,187.9 L276.0,185.7 L284.0,183.7 L292.0,182.0 L300.0,180.5 L308.0,179.3 L316.0,178.3 L324.0,177.6 L332.0,177.1 L340.0,176.9 L348.0,176.9 L356.0,177.1 L364.0,177.6 L372.0,178.3 L380.0,179.2 L388.0,180.2 L396.0,181.5 L404.0,182.9 L412.0,184.5 L420.0,186.2 L428.0,188.0 L436.0,190.0 L444.0,192.2 L452.0,194.4 L460.0,196.7 L468.0,199.1 L476.0,201.6 L484.0,204.3 L492.0,206.9 L500.0,209.6 L508.0,212.3 L516.0,215.2 L524.0,218.2 L532.0,221.2 L540.0,224.1 L548.0,227.0 L556.0,230.1 L564.0,233.2 L572.0,236.3 L580.0,239.3 L588.0,242.3 L596.0,245.4 L604.0,248.5 L612.0,251.5 L620.0,254.4 L628.0,257.3 L636.0,260.2 L644.0,263.1 L652.0,265.9 L660.0,268.5 L668.0,271.0 L676.0,273.6 L684.0,276.0 L692.0,278.3 L700.0,280.5" style="stroke:var(--ink);stroke-width:1.6;fill:none"/>
+      <circle class="ydot" cx="60.0" cy="253.2" r="3.5"/><circle class="ydot" cx="100.0" cy="249.6" r="3.5"/><circle class="ydot" cx="140.0" cy="239.1" r="3.5"/><circle class="ydot" cx="180.0" cy="223.1" r="3.5"/><circle class="ydot" cx="220.0" cy="205.5" r="3.5"/><circle class="ydot" cx="260.0" cy="190.4" r="3.5"/><circle class="ydot" cx="300.0" cy="180.5" r="3.5"/><circle class="ydot" cx="340.0" cy="176.9" r="3.5"/><circle class="ydot" cx="380.0" cy="179.2" r="3.5"/><circle class="ydot" cx="420.0" cy="186.2" r="3.5"/><circle class="ydot" cx="460.0" cy="196.7" r="3.5"/><circle class="ydot" cx="500.0" cy="209.6" r="3.5"/><circle class="ydot" cx="540.0" cy="224.1" r="3.5"/><circle class="ydot" cx="580.0" cy="239.3" r="3.5"/><circle class="ydot" cx="620.0" cy="254.4" r="3.5"/><circle class="ydot" cx="660.0" cy="268.5" r="3.5"/><circle class="ydot" cx="700.0" cy="280.5" r="3.5"/>
+      <path d="M100 300V308M140 300V308" style="stroke:var(--muted)"/>
+      <path d="M100 304H140" style="stroke:var(--muted)"/>
+      <text x="112" y="300" class="lbl">T</text>
+      <text x="150" y="312" class="lbl">ticks k = 0, 1, 2, … at t = kT (here T = 0.25 s, plant 9/(s²+2s+9))</text>
+    </svg>
+    </div>
+    <figcaption><span class="add">added</span> A ZOH input (orange staircase) into the exercise plant. The discrete model tracks only the dots, but because u really is constant between ticks, the dots are <b>exact</b>, not an approximation.</figcaption>
+  </figure>
+
+  <div class="part">
+    <h3>Walk: from the plant's rows to Φ and Γ <span class="add">added</span></h3>
+    <p>The slides say "discretise" (slide 4) but never show what that does to A and B. Here it is on the exercise plant from slide 9, G(s) = 9/(s² + 2s + 9), with T = 0.25 s (my choice; §5 shows it's inside the slide's band).</p>
+    <ol class="steps walk">
+      <li><div>
+        <h4>Write the continuous model with physical states</h4>
+        <div class="pair">
+          <div><p>ÿ + 2ẏ + 9y = 9u. Take x₁ = y (position), x₂ = ẏ (velocity):</p>
+          <div class="m">\[\dot{\mathbf x}=\class{mA}{\begin{bmatrix}0&1\\-9&-2\end{bmatrix}}\mathbf x+\class{mB}{\begin{bmatrix}0\\9\end{bmatrix}}u,\quad y=\class{mC}{[1\;\;0]}\,\mathbf x\]</div></div>
+          <div class="gen"><span class="when">general</span><div class="m">\[\dot{\mathbf x}=\class{mA}{\mathbf A}\mathbf x+\class{mB}{\mathbf B}u,\ y=\class{mC}{\mathbf C}\mathbf x+\class{mD}{D}u\]</div><p>This is route 1 of slide 4: continuous state space first.</p></div>
+        </div>
+      </div></li>
+      <li><div>
+        <h4>Hold u for one interval and ask where x lands</h4>
+        <div class="pair">
+          <div><p>Over one tick u = u(k) is a constant, so the plant is a linear ODE with a constant input. The state after T seconds depends only on where it started, x(k), and on that constant.</p></div>
+          <div class="gen"><span class="when">general (formula to know)</span><div class="m">\[\begin{aligned}\class{mA}{\boldsymbol\Phi}&=e^{\class{mA}{\mathbf A}T}\\ \class{mB}{\boldsymbol\Gamma}&=\Big(\int_0^{T}e^{\class{mA}{\mathbf A}\tau}d\tau\Big)\class{mB}{\mathbf B}\\&=\class{mA}{\mathbf A}^{-1}(e^{\class{mA}{\mathbf A}T}-\mathbf I)\class{mB}{\mathbf B}\end{aligned}\]</div><p>The last form needs A invertible.</p></div>
+        </div>
+        <span class="skip">derivation · skippable</span>
+        <div class="deriv">
+          <p>The solution of ẋ = Ax + Bu from t = kT is \(\mathbf x(t)=e^{\mathbf A(t-kT)}\mathbf x(kT)+\int_{kT}^{t}e^{\mathbf A(t-\sigma)}\mathbf B\,u(\sigma)\,d\sigma\). Put t = (k + 1)T, pull the constant u(k) out of the integral, and substitute τ = (k + 1)T − σ:</p>
+          <div class="m">\[\mathbf x(k+1)=e^{\mathbf AT}\mathbf x(k)+\Big(\int_0^{T}e^{\mathbf A\tau}d\tau\Big)\mathbf B\,u(k).\]</div>
+          <p>If A is invertible, \(\int_0^T e^{\mathbf A\tau}d\tau=\mathbf A^{-1}(e^{\mathbf AT}-\mathbf I)\). For this plant, \(e^{\mathbf At}=e^{-t}\begin{bmatrix}\cos\omega_dt+\frac{\sin\omega_dt}{\omega_d}&\frac{\sin\omega_dt}{\omega_d}\\-\frac{9\sin\omega_dt}{\omega_d}&\cos\omega_dt-\frac{\sin\omega_dt}{\omega_d}\end{bmatrix}\) with ω<sub>d</sub> = 2√2 (checked: it satisfies d/dt e<sup>At</sup> = Ae<sup>At</sup> and equals I at t = 0). In practice: MATLAB <code>c2d</code>.</p>
+        </div>
+      </div></li>
+      <li><div>
+        <h4>Put in the numbers (T = 0.25 s)</h4>
+        <div class="pair">
+          <div><div class="m">\[\class{mA}{\boldsymbol\Phi}=\class{mA}{\begin{bmatrix}0.7710&0.1789\\-1.6099&0.4132\end{bmatrix}},\quad \class{mB}{\boldsymbol\Gamma}=\class{mB}{\begin{bmatrix}0.2290\\1.6099\end{bmatrix}}\]</div>
+          <p>C = [1 0] and D = 0 are unchanged: sampling doesn't change how y is read off the state.</p></div>
+          <div class="gen"><span class="when">MATLAB</span><pre class="code">T = 0.25;
+sysd = c2d(ss(A,B,C,D),T);
+sysd.A   % = Φ
+sysd.B   % = Γ</pre><p>ZOH is c2d's default method.</p></div>
+        </div>
+      </div></li>
+      <li><div>
+        <h4>Check the eigenvalues: z = e<sup>λT</sup></h4>
+        <div class="pair">
+          <div><p>Continuous: λ = −1 ± j2.828. Discrete: eig(Φ) = e<sup>λT</sup> = 0.5921 ± j0.5059, with |z| = e<sup>−0.25</sup> = 0.7788 &lt; 1. Stable plant → poles inside the unit circle.</p></div>
+          <div class="gen"><span class="when">general</span><div class="m">\[z_i=e^{\lambda_iT},\quad |z_i|=e^{\mathrm{Re}(\lambda_i)\,T}\]</div><p>Re λ &lt; 0 ⟺ |z| &lt; 1. s = 0 ↦ z = 1.</p></div>
+        </div>
+      </div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= 2 -->
+<section class="lec" id="tf">
+  <div class="lec-head"><span class="num">L12 · 2</span><h2>SS → TF: the same formula with z</h2></div>
+  <div class="part">
+    <p>The slide: the input–output relationship in the z-domain is</p>
+    <div class="m">\[G(z)=\class{mC}{\mathbf C}\,(z\mathbf I-\class{mA}{\boldsymbol\Phi})^{-1}\class{mB}{\boldsymbol\Gamma}+\class{mD}{D}\]</div>
+    <p>It's exactly L02's G(s) = C(sI − A)⁻¹B + D with s → z. The z-transform turns "next step" x(k + 1) into zX(z), the way the Laplace transform turns ẋ into sX(s) <span class="add">added</span>.</p>
+  </div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">Worked</span><h4>G(z) of the exercise plant, T = 0.25 s <span class="add">added</span></h4></div>
+    <ol class="steps">
+      <li><div><div class="m">\[z\mathbf I-\class{mA}{\boldsymbol\Phi}=\begin{bmatrix}z-0.7710&-0.1789\\1.6099&z-0.4132\end{bmatrix},\quad |z\mathbf I-\class{mA}{\boldsymbol\Phi}|=z^2-1.1842z+0.6065\]</div></div></li>
+      <li><div><p>C picks the first row of the adjugate: \(\class{mC}{[1\;0]}\,\mathrm{adj}(z\mathbf I-\boldsymbol\Phi)=[\,z-0.4132\;\;\;0.1789\,]\).</p></div></li>
+      <li><div><p>Times Γ: \(0.2290(z-0.4132)+0.1789(1.6099)=0.2290z+0.1933\).</p>
+        <div class="m">\[G_{\text{ZOH}}(z)=\frac{0.2290z+0.1933}{z^2-1.1842z+0.6065}\]</div></div></li>
+      <li><div><p>Sanity check: the denominator is \((z-e^{\lambda_1T})(z-e^{\lambda_2T})=z^2-2e^{-T}\cos(\omega_dT)\,z+e^{-2T}\), and \(e^{-0.5}=0.6065\) ✓. MATLAB: <code>tf(sysd)</code>.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= 3 -->
+<section class="lec" id="routes">
+  <div class="lec-head"><span class="num">L12 · 3</span><h2>TF → SS: two routes, one recommended</h2></div>
+  <div class="part">
+    <p>The slide: to get a discrete state space from a Laplace-domain G(s), there are two approaches.</p>
+  </div>
+  <div class="two">
+    <div><span class="when">route 1 · recommended</span><b>G(s) → continuous SS → discretise</b><p>Keeps the physical meaning of the states. That's what §1 did: x₁ = y and x₂ = ẏ stay position and velocity, now sampled.</p></div>
+    <div><span class="when">route 2 · not recommended</span><b>G(s) → G(z) → discrete SS (e.g. CCF)</b><p>Gives the same G(z) but loses the physical meaning of the states.</p></div>
+  </div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">Worked</span><h4>Route 2 on the same plant, to see what "loses physical properties" means <span class="add">added</span></h4></div>
+    <p>Take G<sub>ZOH</sub>(z) from §2 and write the L02 controllable canonical form (CCF) straight from its coefficients:</p>
+    <div class="m">\[\mathbf x(k+1)=\class{mA}{\begin{bmatrix}0&1\\-0.6065&1.1842\end{bmatrix}}\mathbf x(k)+\class{mB}{\begin{bmatrix}0\\1\end{bmatrix}}u(k),\quad y(k)=\class{mC}{[0.1933\;\;0.2290]}\,\mathbf x(k)\]</div>
+    <ul>
+      <li>Same G(z), same eigenvalues (0.5921 ± j0.5059), same step response. Checked.</li>
+      <li>But x₁ and x₂ are no longer position and velocity. They're internal bookkeeping; y is a mix of both. You can't put a sensor on them, set a meaningful initial condition, or limit "velocity" with them.</li>
+      <li>So for state feedback (u = −Kx) or an observer, use route 1: K then multiplies quantities you can measure or picture.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 4 -->
+<section class="lec" id="dc">
+  <div class="lec-head"><span class="num">L12 · 4</span><h2>DC gain: s → 0 becomes z → 1</h2></div>
+  <div class="part">
+    <p>The slides give four formulas. Each one takes one line to rebuild, so learn the one-liner rather than the formula <span class="add">added</span>:</p>
+  </div>
+  <div class="tablewrap">
+  <table class="cmp">
+    <tr><th></th><th>Continuous</th><th>Discrete</th></tr>
+    <tr><td>From TF</td><td>\(\lim_{s\to0}G(s)\)</td><td>\(\lim_{z\to1}G(z)\)</td></tr>
+    <tr><td>From SS</td><td>\(\class{mD}{D}-\class{mC}{\mathbf C}\class{mA}{\mathbf A}^{-1}\class{mB}{\mathbf B}\)</td><td>\(\class{mD}{D}+\class{mC}{\mathbf C}(\mathbf I-\class{mA}{\boldsymbol\Phi})^{-1}\class{mB}{\boldsymbol\Gamma}\)</td></tr>
+    <tr><td>Rebuild <span class="add">added</span></td><td>At rest, ẋ = 0: 0 = Ax + Bu → x = −A⁻¹Bu → y = (D − CA⁻¹B)u</td><td>At rest, x(k + 1) = x(k): x = Φx + Γu → x = (I − Φ)⁻¹Γu → y = (D + C(I − Φ)⁻¹Γ)u</td></tr>
+    <tr><td>Why z → 1 <span class="add">added</span></td><td colspan="2">z = e<sup>sT</sup>, and "DC" is s = 0, so z = e⁰ = 1. Same fact as the SS row: G(1) = D + C(I − Φ)⁻¹Γ.</td></tr>
+  </table>
+  </div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">Worked</span><h4>Exercise plant: both gains are 1 <span class="add">added</span></h4></div>
+    <ul>
+      <li>Continuous: G(0) = 9/9 = 1.</li>
+      <li>Discrete (ZOH): G(1) = (0.2290 + 0.1933)/(1 − 1.1842 + 0.6065) = 0.4223/0.4223 = 1. The SS formula gives 1 too (checked).</li>
+      <li>ZOH always keeps the DC gain, because a held constant input <i>is</i> a constant input. Not every method does: impulse-invariant gives 0.953 here (§8).</li>
+    </ul>
+  </div>
+  <div class="watch"><b>Trap:</b> the two SS formulas have opposite signs (− vs +), and the discrete one has I − Φ, not Φ. Using the continuous formula on Φ, Γ gives a wrong number with no warning (practice P2). Rebuild it from "at rest" if unsure.</div>
+</section>
+
+<!-- ======================================================= 5 -->
+<section class="lec" id="samp">
+  <div class="lec-head"><span class="num">L12 · 5</span><h2>Choosing T</h2></div>
+  <div class="part">
+    <p>The slides' two rules, with ω₀ the closed-loop natural frequency of the control loop:</p>
+  </div>
+  <div class="two">
+    <div><span class="when">controller loop</span><div class="m">\[T=\frac{2\pi}{\omega_s},\qquad 5\omega_0<\omega_s<10\omega_0\]</div><p>Sample 5 to 10 times faster than the loop you're controlling.</p></div>
+    <div><span class="when">observer</span><div class="m">\[50\omega_0<\omega_s<100\omega_0\]</div><p>The observer's poles are chosen 10 times faster than ω₀, so it needs sampling 10 times faster too.</p></div>
+  </div>
+  <div class="part">
+    <p><b>Rebuild the observer rule instead of memorising it</b> <span class="add">added</span>: the observer runs at about 10ω₀, then apply the same 5–10× rule to that: 5(10ω₀) to 10(10ω₀) = 50ω₀ to 100ω₀.</p>
+  </div>
+  <div class="ex">
+    <div class="ex-head"><span class="tag">Worked</span><h4>T for the exercise plant <span class="add">added</span></h4></div>
+    <p>There's no controller in the slide-9 exercise, so I take ω₀ as the plant's own natural frequency, ω<sub>n</sub> = √9 = 3 rad/s (my reading).</p>
+    <ol class="steps">
+      <li><div><p>Controller band: 15 &lt; ω<sub>s</sub> &lt; 30 rad/s → 2π/30 &lt; T &lt; 2π/15 → <b>0.209 s &lt; T &lt; 0.419 s</b>. I picked T = 0.25 s (ω<sub>s</sub> = 25.1 rad/s = 8.4ω₀).</p></div></li>
+      <li><div><p>If this loop had an observer: 150 &lt; ω<sub>s</sub> &lt; 300 rad/s → <b>0.021 s &lt; T &lt; 0.042 s</b>.</p></div></li>
+    </ol>
+  </div>
+  <div class="typo">
+    <b>Three things to check on these slides (flagged, not changed)</b>
+    <p><b>Names swapped (slide 5).</b> The slide says "sampling rate (T) and sampling interval (ω<sub>s</sub>)". It's the other way round: T is the sampling <i>interval</i> (seconds) and ω<sub>s</sub> is the sampling <i>rate</i>, an angular frequency in rad/s. The formula T = 2π/ω<sub>s</sub> is right.</p>
+    <p><b>"10 times faster" vs L09's "2 to 5 times faster".</b> L09 told you to place observer poles 2 to 5 times faster than the closed loop. L12 says 10 times. Both are rules of thumb from the slides. For a question on L12 sampling, use L12's 10× (it's what gives 50–100ω₀).</p>
+    <p><b>Unclear sentence (slide 6):</b> "If an observer and a controller have different sampling rates, the eigenvalues of the observer can be chosen to be exactly the same as those of the plant." I can't make this match L09: observer eigenvalues equal to the open-loop plant's would mean K<sub>e</sub> = 0, a model running with no correction. Worth asking the lecturer what is meant before using it in an answer.</p>
+    <p style="font-size:.88rem;color:var(--muted)">Background <span class="add">added</span>: the absolute minimum is Nyquist, ω<sub>s</sub> &gt; 2ω for the fastest frequency you care about. The 5–10× band leaves margin above that.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 6 -->
+<section class="lec" id="int">
+  <div class="lec-head"><span class="num">L12 · 6</span><h2>The integral term: 1/s becomes 1/(z − 1)</h2></div>
+  <div class="part">
+    <p>The slide: in discrete time the integral term 1/s is implemented as <b>1/(z − 1)</b>. That isn't the z-transform of 1/s, but it's enough to raise the system type.</p>
+  </div>
+  <ol class="steps walk">
+    <li><div>
+      <h4>What a computer integrator actually does <span class="add">added</span></h4>
+      <div class="pair">
+        <div><p>Keep a running sum of the error: each tick, add the new error to the total.</p><div class="m">\[\xi(k+1)=\xi(k)+\big(r(k)-y(k)\big)\]</div></div>
+        <div class="gen"><span class="when">continuous (L08)</span><div class="m">\[\dot\xi=r-y\]</div></div>
+      </div>
+    </div></li>
+    <li><div>
+      <h4>Take the z-transform</h4>
+      <div class="pair">
+        <div><p>zΞ(z) = Ξ(z) + E(z), so</p><div class="m">\[\frac{\Xi(z)}{E(z)}=\frac{1}{z-1}\]</div></div>
+        <div class="gen"><span class="when">continuous</span><div class="m">\[\frac{\Xi(s)}{E(s)}=\frac1s\]</div></div>
+      </div>
+    </div></li>
+    <li><div>
+      <h4>Why it still removes steady-state error</h4>
+      <div class="pair">
+        <div><p>The pole is at z = 1, the image of s = 0. Same L08 argument: ξ can only stop changing when r − y = 0, so at steady state y = r.</p></div>
+        <div class="gen"><span class="when">why "not the z-transform"</span><p>The z-transform of the step signal 1/s is z/(z − 1). The exact ZOH equivalent of the block 1/s is T/(z − 1) (checked). 1/(z − 1) differs only by the constant T, which the integral gain k<sub>I</sub> absorbs. What matters is the pole at z = 1, and all three have it.</p></div>
+      </div>
+    </div></li>
+    <li><div>
+      <h4>L08's augmented system, discrete version <span class="add">added</span></h4>
+      <div class="pair">
+        <div><div class="m">\[\begin{bmatrix}\mathbf x\\\xi\end{bmatrix}(k+1)=\begin{bmatrix}\class{mA}{\boldsymbol\Phi}&\mathbf 0\\-\class{mC}{\mathbf C}&1\end{bmatrix}\begin{bmatrix}\mathbf x\\\xi\end{bmatrix}(k)+\begin{bmatrix}\class{mB}{\boldsymbol\Gamma}\\0\end{bmatrix}u(k)+\begin{bmatrix}\mathbf 0\\1\end{bmatrix}r(k)\]</div><p>Then place poles on (Φ̂, Γ̂) exactly as L08 did on (Â, B̂). For the exercise plant this augmented pair is controllable (rank 3, checked).</p></div>
+        <div class="gen"><span class="when">continuous (L08)</span><p>The same block layout with A, B and a 0 in the corner. The corner becomes 1 because "ξ stays put" is ξ(k + 1) = 1·ξ(k), whereas in continuous time it's ξ̇ = 0·ξ.</p></div>
+      </div>
+    </div></li>
+  </ol>
+</section>
+
+<!-- ======================================================= 7 -->
+<section class="lec" id="same">
+  <div class="lec-head"><span class="num">L12 · 7</span><h2>"All the theory carries over": the translation table</h2></div>
+  <div class="part">
+    <p>The slide's two claims: the eigenvalues and poles are found the same way as in continuous time, and all the theory developed for continuous systems applies to discrete systems. The slides stop there. This table spells out what "applies" means, lecture by lecture <span class="add">added</span>:</p>
+  </div>
+  <div class="tablewrap">
+  <table class="cmp mirror">
+    <tr><th>Idea</th><th>Continuous (L02–L11)</th><th>Discrete (L12)</th></tr>
+    <tr><td>Model</td><td>ẋ = Ax + Bu</td><td>x(k + 1) = Φx(k) + Γu(k) <span class="ref">slide 3</span></td></tr>
+    <tr><td>TF (L02)</td><td>C(sI − A)⁻¹B + D</td><td>C(zI − Φ)⁻¹Γ + D <span class="ref">slide 3</span></td></tr>
+    <tr><td>Poles (L04)</td><td>roots of |sI − A| = 0</td><td>roots of |zI − Φ| = 0, and z = e<sup>λT</sup> under ZOH</td></tr>
+    <tr><td>Stable</td><td>Re λ &lt; 0 (left half-plane)</td><td>|z| &lt; 1 (inside the unit circle)</td></tr>
+    <tr><td>DC gain</td><td>s → 0; D − CA⁻¹B</td><td>z → 1; D + C(I − Φ)⁻¹Γ <span class="ref">slides 4–5</span></td></tr>
+    <tr><td>Controllable (L05)</td><td>M = [B AB …] full rank</td><td>M = [Γ ΦΓ …] full rank</td></tr>
+    <tr><td>Observable (L06)</td><td>O = [C; CA; …] full rank</td><td>O = [C; CΦ; …] full rank</td></tr>
+    <tr><td>Pole placement (L07)</td><td>|sI − A + BK| = α(s)</td><td>|zI − Φ + ΓK| = α(z), with each desired pole mapped z<sub>i</sub> = e<sup>s<sub>i</sub>T</sup>. Direct substitution, transformation matrix and Ackermann work unchanged</td></tr>
+    <tr><td>Integrator (L08)</td><td>1/s, ξ̇ = r − y</td><td>1/(z − 1), ξ(k + 1) = ξ(k) + r − y <span class="ref">slide 6</span></td></tr>
+    <tr><td>Observer (L09)</td><td>error dynamics A − K<sub>e</sub>C</td><td>x̃(k + 1) = Φx̃ + Γu + K<sub>e</sub>(y − Cx̃), error dynamics Φ − K<sub>e</sub>C</td></tr>
+    <tr><td>MATLAB</td><td><code>acker(A,B,p)</code>, <code>place</code></td><td>the same functions on <code>sysd.A, sysd.B</code> with <code>exp(p*T)</code></td></tr>
+  </table>
+  </div>
+  <div class="watch"><b>The one catch:</b> the gains depend on T. For the exercise plant with poles at s = −3 ± j3, the continuous K is [1 0.444] but the discrete K (T = 0.25) is [0.259 0.269]. Never reuse a continuous K in a discrete loop: redo the design on Φ, Γ (practice P3).</div>
+</section>
+
+<!-- ======================================================= 8 -->
+<section class="lec" id="methods">
+  <div class="lec-head"><span class="num">L12 · 8</span><h2>Discretisation methods</h2></div>
+  <div class="part">
+    <p>The slide's table, with a plain-words column and the MATLAB name added. Choose the method by <b>what the input really looks like between samples</b>, or by <b>which frequency range must match</b>.</p>
+  </div>
+  <div class="tablewrap">
+  <table class="cmp">
+    <tr><th>Method</th><th>Usage (slide 8)</th><th>In plain words <span class="add">added</span></th><th><code>c2d</code></th></tr>
+    <tr><td>Zero-order hold</td><td>Exact discretisation in the time domain for staircase inputs.</td><td>u held flat between ticks (what a DAC does). The method used in §1.</td><td><code>'zoh'</code></td></tr>
+    <tr><td>First-order hold</td><td>Exact in the time domain for piecewise-linear inputs.</td><td>u joined by straight lines between ticks.</td><td><code>'foh'</code></td></tr>
+    <tr><td>Impulse-invariant</td><td>Exact in the time domain for impulse-train inputs.</td><td>The discrete impulse response matches samples of the continuous one. Doesn't keep the DC gain.</td><td><code>'impulse'</code></td></tr>
+    <tr><td>Tustin</td><td>Good frequency-domain match. Use when the model has important dynamics at a particular frequency.</td><td>Substitute s = (2/T)(z − 1)/(z + 1). It keeps the shape of the frequency response but squeezes the frequency axis; "pre-warping" makes it exact at one chosen frequency.</td><td><code>'tustin'</code></td></tr>
+    <tr><td>Zero-pole matching</td><td>SISO models. Good frequency-domain match.</td><td>Map every pole and zero by z = e<sup>sT</sup>, then fix the gain.</td><td><code>'matched'</code></td></tr>
+    <tr><td>Least squares</td><td>SISO models. Good frequency-domain match. Captures fast dynamics but needs a larger sample time.</td><td>Fit the discrete frequency response to the continuous one numerically.</td><td><code>'least-squares'</code></td></tr>
+  </table>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">Slide 9 exercise</span><h4>Discretise G(s) = 9/(s² + 2s + 9) using several methods in MATLAB and investigate their step and frequency responses.</h4></div>
+    <pre class="code">s = tf('s');  G = 9/(s^2 + 2*s + 9);
+T = 0.25;   % my choice: ωs = 8.4 ω0, inside the slide's 5–10 band (§5)
+m = {'zoh','foh','impulse','tustin','matched','least-squares'};
+for i = 1:numel(m), Gd{i} = c2d(G, T, m{i}); end
+figure; step(G,'k--'); hold on; for i = 1:numel(m), step(Gd{i}); end; legend(['continuous', m])
+figure; bode(G,'k--'); hold on; for i = 1:numel(m), bode(Gd{i}); end; legend(['continuous', m])
+% 'least-squares' needs a recent Control System Toolbox; drop it if c2d rejects it.</pre>
+    <details class="ans"><summary>Show my results at T = 0.25 s (computed in scipy, not MATLAB)</summary><div>
+      <div class="tablewrap">
+      <table class="cmp">
+        <tr><th>Method</th><th>G(z)</th><th>DC gain</th><th>Step overshoot</th><th>Phase at 2.65 rad/s (continuous −69.3°)</th></tr>
+        <tr><td>ZOH</td><td>\(\dfrac{0.2290z+0.1933}{z^2-1.1842z+0.6065}\)</td><td>1</td><td>31.0 %</td><td>−88.2°</td></tr>
+        <tr><td>FOH</td><td>\(\dfrac{0.0809z^2+0.2786z+0.0629}{z^2-1.1842z+0.6065}\)</td><td>1</td><td>32.1 %</td><td>−69.3°</td></tr>
+        <tr><td>Impulse</td><td>\(\dfrac{0.4025z}{z^2-1.1842z+0.6065}\)</td><td>0.953</td><td>33.6 %</td><td>−70.9°</td></tr>
+        <tr><td>Tustin</td><td>\(\dfrac{9(z+1)^2}{89z^2-110z+57}\)</td><td>1</td><td>33.6 %</td><td>−75.2°</td></tr>
+      </table>
+      </div>
+      <p>The continuous step overshoot is 32.9 %. Measured from the samples, the overshoot is relative to each method's own final value.</p>
+      <ul>
+        <li><b>ZOH, FOH and impulse share a denominator</b>: all three map the poles by z = e<sup>λT</sup>. They differ only in the numerator, which encodes what the input does between ticks.</li>
+        <li><b>ZOH</b>: its step samples sit exactly on the continuous curve (a step <i>is</i> a staircase). In frequency it lags by about ωT/2 (here 19°): the hold behaves like a half-sample delay.</li>
+        <li><b>FOH</b>: the phase is almost exact. Its G(z) has a z² term on top (direct feed-through), because the straight line it draws from u(k) runs to the <i>next</i> sample u(k + 1).</li>
+        <li><b>Impulse-invariant</b>: exact for impulses but the DC gain is off (0.953), and it gets worse as T grows (0.50 at T = 0.8).</li>
+        <li><b>Tustin</b>: the resonant peak keeps its height (4.03 dB) but moves down in frequency (2.65 → 2.56 rad/s). That squeeze is "frequency warping".</li>
+        <li><b>Matched, least squares</b>: not computed here, because scipy has no equivalent. Read them off your MATLAB run.</li>
+      </ul>
+      <p style="font-size:.85rem;color:var(--muted)">If your MATLAB numbers differ from these, tell me. The impulse method's scaling convention (a factor T) is the one most likely to differ.</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ======================================================= 9 SLIDER -->
+<section class="lec" id="slider">
+  <div class="lec-head"><span class="num">L12 · 9</span><h2>Slider: the sampling time T</h2></div>
+  <div class="widget" id="dw">
+    <p style="font-size:.92rem">The slide-9 plant G(s) = 9/(s² + 2s + 9), ω₀ = 3 rad/s. Move T; the page re-discretises with each method you switch on and compares against the continuous plant (black dashed). The step plot shows what each discrete model outputs at the ticks, held in between.</p>
+    <div class="wctl">
+      <div class="sliders">
+        <span>T</span><input type="range" id="dT" min="0.02" max="1" step="0.01" value="0.25"><output id="dTv">0.25 s</output>
+      </div>
+      <div class="presets" role="group" aria-label="Methods" id="dmeth">
+        <button type="button" data-m="zoh" aria-pressed="true"><span class="key mz"></span>ZOH</button>
+        <button type="button" data-m="foh" aria-pressed="false"><span class="key mf"></span>FOH</button>
+        <button type="button" data-m="imp" aria-pressed="false"><span class="key mi"></span>impulse</button>
+        <button type="button" data-m="tus" aria-pressed="true"><span class="key mt"></span>Tustin</button>
+      </div>
+      <div class="presets" role="group" aria-label="Sampling-time presets" id="dpre">
+        <button type="button" data-t="0.25">T = 0.25 (this page)</button>
+        <button type="button" data-t="0.21">0.21 (band, fast edge)</button>
+        <button type="button" data-t="0.42">0.42 (band, slow edge)</button>
+        <button type="button" data-t="0.05">0.05 (fast)</button>
+        <button type="button" data-t="0.8">0.8 (too slow)</button>
+      </div>
+    </div>
+    <div class="wread">
+      <span class="k">Sampling</span><span id="dS" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">Φ, Γ (ZOH)</span><span id="dP" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">G<sub>ZOH</sub>(z)</span><span id="dG" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">Poles</span><span id="dZ" style="font-family:var(--mono);font-size:.88rem"></span>
+      <span class="k">DC gain</span><span id="dD" style="font-family:var(--mono);font-size:.88rem"></span>
+    </div>
+    <div class="wplots3 w4">
+      <figure><svg id="pz" viewBox="0 0 260 220" role="img" aria-label="z-plane with the unit circle and the discrete poles"></svg><figcaption><span class="mk tA">✕</span> e<sup>λT</sup> (ZOH, FOH, impulse) · <span class="mk" style="color:var(--A)">○</span> Tustin · grey spiral: where e<sup>λT</sup> goes as T runs from 0.02 to 1 s</figcaption></figure>
+      <figure><svg id="py" viewBox="0 0 260 220" role="img" aria-label="Step responses"></svg><figcaption>Step response, 0 to 6 s</figcaption></figure>
+      <figure><svg id="pm" viewBox="0 0 260 220" role="img" aria-label="Bode magnitude"></svg><figcaption>|G| in dB against ω (rad/s, log scale). Discrete curves stop at Nyquist, π/T (dotted).</figcaption></figure>
+      <figure><svg id="pp" viewBox="0 0 260 220" role="img" aria-label="Bode phase"></svg><figcaption>Phase in degrees against ω</figcaption></figure>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">Things to notice <span class="add">added</span>:</p>
+    <ul style="font-size:.85rem;color:var(--muted);margin:0;padding-left:1.2em">
+      <li>ZOH's stairs touch the dashed curve exactly at every tick, for every T. Discretisation isn't the approximation; T only decides how often you look.</li>
+      <li>Grow T and the ✕s spiral in towards the origin along the grey curve (|z| = e<sup>−T</sup>) but never leave the circle: a stable plant stays stable under ZOH.</li>
+      <li>"0.8 (too slow)": ω<sub>s</sub> = 2.6ω₀. The staircase barely resolves the oscillation, impulse settles at about 0.5, and Tustin's peak slides to about 2.0 rad/s.</li>
+      <li>Phase: ZOH lags the continuous curve by about ωT/2 (switch on FOH to see a near-exact phase). This hidden delay is one reason a too-slow T can destabilise a loop that was fine in continuous time.</li>
+      <li>Tustin's magnitude peak is always 4.03 dB, at every T; only its frequency moves.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= 10 PRACTICE -->
+<section class="lec" id="practice">
+  <div class="lec-head"><span class="num">L12 · 10</span><h2>Practice</h2></div>
+  <p class="lede">There's no Tutorial 12 in drills/, so these are my own questions <span class="add">added</span>, in the style of the slides. Answers are checked in sympy/scipy.</p>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">P1</span><h4>Choosing T</h4></div>
+    <p class="q">A closed-loop control system has natural frequency ω₀ = 4 rad/s. Using the L12 rules, give the range of sampling interval T for (a) the controller and (b) a state observer in the same loop.</p>
+    <details class="ans"><summary>Show answer</summary><div>
+      <p>(a) 20 &lt; ω<sub>s</sub> &lt; 40 rad/s → T = 2π/ω<sub>s</sub> → <b>0.157 s &lt; T &lt; 0.314 s</b>.</p>
+      <p>(b) 200 &lt; ω<sub>s</sub> &lt; 400 rad/s → <b>0.0157 s &lt; T &lt; 0.0314 s</b>. Larger ω<sub>s</sub> means smaller T, so the bounds swap.</p>
+    </div></details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">P2</span><h4>Discrete DC gain, both ways</h4></div>
+    <p class="q">\(\mathbf x(k+1)=\begin{bmatrix}0.5&0\\0.2&0.6\end{bmatrix}\mathbf x(k)+\begin{bmatrix}1\\0\end{bmatrix}u(k),\ y(k)=[0\;\;1]\,\mathbf x(k)\). Find the DC gain from the SS formula and from G(z). What would the continuous formula wrongly give?</p>
+    <details class="ans"><summary>Show answer</summary><div>
+      <p>SS: \(\mathbf I-\boldsymbol\Phi=\begin{bmatrix}0.5&0\\-0.2&0.4\end{bmatrix}\), \((\mathbf I-\boldsymbol\Phi)^{-1}=\begin{bmatrix}2&0\\1&2.5\end{bmatrix}\), \((\mathbf I-\boldsymbol\Phi)^{-1}\boldsymbol\Gamma=\begin{bmatrix}2\\1\end{bmatrix}\), so \(\mathbf C(\cdot)=\mathbf 1\).</p>
+      <p>TF: \(G(z)=\dfrac{0.2}{(z-0.5)(z-0.6)}=\dfrac{0.2}{z^2-1.1z+0.3}\), \(G(1)=\dfrac{0.2}{0.5\times0.4}=\mathbf 1\) ✓.</p>
+      <p>Trap: −CΦ⁻¹Γ = 0.667. Wrong, and nothing warns you.</p>
+    </div></details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag exer">P3</span><h4>Discrete pole placement (L07 on Φ, Γ)</h4></div>
+    <p class="q">For the ZOH model of §1 (T = 0.25 s), find K so that the discrete closed loop Φ − ΓK has the poles that s = −3 ± j3 map to. Compare with the continuous K for the same s-poles. Then find N so that u = −Kx + Nr gives unity DC gain.</p>
+    <details class="ans"><summary>Show answer</summary><div>
+      <ol class="steps">
+        <li><div><p>Map the poles: \(z=e^{(-3\pm j3)(0.25)}=e^{-0.75}(\cos0.75\pm j\sin0.75)=0.3456\pm j0.3220\).</p></div></li>
+        <li><div><p>Desired polynomial: \(\alpha(z)=z^2-0.6913z+0.2231\) (the constant term is e<sup>−1.5</sup>).</p></div></li>
+        <li><div><p>Direct substitution, as in L07: \(|z\mathbf I-\boldsymbol\Phi+\boldsymbol\Gamma\mathbf K|=z^2+(0.2290k_1+1.6099k_2-1.1842)z+(0.6065+0.1933k_1-1.6099k_2)\).</p></div></li>
+        <li><div><p>Match the coefficients: 0.2290k₁ + 1.6099k₂ = 0.4929 and 0.1933k₁ − 1.6099k₂ = −0.3834 → <b class="tB">K = [0.2593 0.2693]</b>. Ackermann gives the same (checked).</p></div></li>
+        <li><div><p>Continuous, for comparison: s² + (2 + 9k₂)s + (9 + 9k₁) = s² + 6s + 18 → K = [1 0.4444]. <b>Different.</b> The same s-poles give a different K once u is held for T, so the design has to be redone on Φ, Γ.</p></div></li>
+        <li><div><p>N: closed-loop DC gain = C(I − Φ + ΓK)⁻¹Γ = 0.7941, so <b>N = 1.2593</b>. Quick check: this plant has DC gain 1 and, at rest, velocity x₂ = 0, so y = u = −k₁y + Nr, giving N = 1 + k₁ = 1.2593 ✓. The continuous version gives N = 1 + 1 = 2.</p></div></li>
+      </ol>
+      <pre class="code">sysd = c2d(ss([0 1;-9 -2],[0;9],[1 0],0), 0.25);
+K = acker(sysd.A, sysd.B, exp([-3+3j, -3-3j]*0.25))
+N = 1/dcgain(ss(sysd.A - sysd.B*K, sysd.B, sysd.C, 0, 0.25))</pre>
+    </div></details>
+  </div>
+
+  <div class="mem">
+    <h3>Can't rebuild: memorise</h3>
+    <ul>
+      <li>x(k + 1) = Ax(k) + Bu(k), y(k) = Cx(k) + Du(k), with u held constant between steps. G(z) = C(zI − A)⁻¹B + D.</li>
+      <li>DC gain: continuous D − CA⁻¹B or lim<sub>s→0</sub>; discrete D + C(I − A)⁻¹B or lim<sub>z→1</sub> (rebuild from "at rest").</li>
+      <li>TF → SS: route 1 (continuous SS, then discretise) keeps the physical states and is recommended. Route 2 (G(z) → SS) doesn't.</li>
+      <li>T = 2π/ω<sub>s</sub>. Controller 5ω₀ &lt; ω<sub>s</sub> &lt; 10ω₀. Observer (poles 10× faster) 50ω₀ &lt; ω<sub>s</sub> &lt; 100ω₀.</li>
+      <li>Integral term 1/(z − 1): not the z-transform of 1/s, but it raises the system type.</li>
+      <li>Methods: ZOH = staircase, FOH = piecewise-linear, impulse-invariant = impulse train (all exact in time). Tustin, matched and least squares = frequency-domain match; Tustin for dynamics at a particular frequency; matched and least squares are SISO only.</li>
+      <li><span class="add">added</span> z = e<sup>λT</sup>, stable ⟺ |z| &lt; 1. Φ = e<sup>AT</sup>, Γ = A⁻¹(e<sup>AT</sup> − I)B for ZOH.</li>
+    </ul>
+  </div>
+
+  <div class="fwd">
+    <span class="eyebrow">Where L12 sits</span>
+    <ul>
+      <li>L12 is the last content lecture in raw/. For revision it's a lens over L02–L11, not a new method: re-read §7's table next to each earlier page.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Checked on 2026-12-15 with sympy/scipy (24 checks, all pass). They cover: G(s) from the physical SS; the closed form of e<sup>At</sup> (satisfies the ODE, equals I at 0, matches expm); Φ and Γ = A⁻¹(e<sup>AT</sup> − I)B against scipy ZOH; eig(Φ) = e<sup>λT</sup>; both DC gains and G(1) = 1; ZOH step samples equal the continuous step; the route-2 CCF gives the same G(z); the impulse, Tustin and FOH formulas used in the widget against scipy; Tustin by direct substitution = 9(z + 1)²/(89z² − 110z + 57); ZOH of 1/s = T/(z − 1); P3's K by Ackermann and by direct substitution, closed-loop poles, rank M, and N = 1 + k₁; P2's DC gain both ways; P1's bands; and controllability of the augmented discrete system. Overshoot and phase figures are from scipy step and frequency responses. The widget's numbers were checked against scipy in headless Chrome.</p>
+  <p>Sources: lecture slides L12 (slides 3–9). No Tutorial 12 in drills/. The worked examples, the choice T = 0.25 s and practice P1–P3 are mine.</p>
+</footer>
+</div>
+
+<script>
+/* L12 sampling-time widget. Plant: A=[0 1;-9 -2], B=[0;9], C=[1 0], D=0 (G = 9/(s^2+2s+9)).
+   ZOH: expm([[A,B],[0,0]]T). FOH: expm([[A,B,0],[0,0,1/T],[0,0,0]]T) -> H(z)=C(zI-Φ)^-1[G1+G2(z-1)].
+   Impulse (scaled by T, as scipy): Φ, TΦB, C, T·CB(=0). Tustin: s=(2/T)(z-1)/(z+1).
+   All checked against scipy.signal.cont2discrete. */
+(function(){
+  const NS='http://www.w3.org/2000/svg', W0=3, WD=2*Math.SQRT2;
+  const mm=(X,Y)=>X.map(r=>Y[0].map((_,j)=>r.reduce((s,v,k)=>s+v*Y[k][j],0)));
+  function expm(M){
+    let nrm=0;M.forEach(r=>{nrm=Math.max(nrm,r.reduce((s,v)=>s+Math.abs(v),0));});
+    const sq=Math.max(0,Math.ceil(Math.log2(nrm||1))+1),X=M.map(r=>r.map(v=>v/2**sq));
+    let E=X.map((r,i)=>r.map((_,j)=>i===j?1:0)),term=E.map(r=>r.slice());
+    for(let i=1;i<=20;i++){term=mm(term,X).map(r=>r.map(v=>v/i));E=E.map((r,a)=>r.map((v,b)=>v+term[a][b]));}
+    for(let i=0;i<sq;i++)E=mm(E,E);
+    return E;
+  }
+  function disc(T){
+    const E3=expm([[0,1,0],[-9,-2,9],[0,0,0]].map(r=>r.map(v=>v*T)));
+    const P=[[E3[0][0],E3[0][1]],[E3[1][0],E3[1][1]]],G=[E3[0][2],E3[1][2]];
+    const den=[1,-(P[0][0]+P[1][1]),P[0][0]*P[1][1]-P[0][1]*P[1][0]];
+    const N=v=>[v[0],-P[1][1]*v[0]+P[0][1]*v[1]]; // [1 0]·adj(zI-Φ)·v, coefficients of z^1, z^0
+    const nz=N(G);
+    const E4=expm([[0,1,0,0],[-9,-2,9,0],[0,0,0,1/T],[0,0,0,0]].map(r=>r.map(v=>v*T)));
+    const a=N([E4[0][2],E4[1][2]]),b=N([E4[0][3],E4[1][3]]);
+    const ni=N([9*P[0][1],9*P[1][1]]);
+    const td=[4+4*T+9*T*T,-8+18*T*T,4-4*T+9*T*T];
+    return {P,G,den,
+      zoh:{num:[0,nz[0],nz[1]],den},
+      foh:{num:[b[0],b[1]+a[0]-b[0],a[1]-b[1]],den},
+      imp:{num:[0,T*ni[0],T*ni[1]],den},
+      tus:{num:[9*T*T,18*T*T,9*T*T].map(v=>v/td[0]),den:td.map(v=>v/td[0])}};
+  }
+  function stepResp(tf,n){const b=tf.num,a=tf.den,y=[];for(let k=0;k<n;k++){const u=i=>i>=0?1:0;
+    y.push(b[0]*u(k)+b[1]*u(k-1)+b[2]*u(k-2)-a[1]*(y[k-1]||0)-a[2]*(y[k-2]||0));}return y;}
+  const cmul=(p,q)=>[p[0]*q[0]-p[1]*q[1],p[0]*q[1]+p[1]*q[0]];
+  const cdiv=(p,q)=>{const d=q[0]*q[0]+q[1]*q[1];return [(p[0]*q[0]+p[1]*q[1])/d,(p[1]*q[0]-p[0]*q[1])/d];};
+  function polyz(c,z){const z2=cmul(z,z);return [c[0]*z2[0]+c[1]*z[0]+c[2],c[0]*z2[1]+c[1]*z[1]];}
+  function freqD(tf,T,w){const z=[Math.cos(w*T),Math.sin(w*T)];return cdiv(polyz(tf.num,z),polyz(tf.den,z));}
+  const freqC=w=>cdiv([9,0],[9-w*w,2*w]);
+  const roots=d=>{const p=d[1]/d[0],q=d[2]/d[0],disc=p*p/4-q;
+    return disc>=0?[[-p/2+Math.sqrt(disc),0],[-p/2-Math.sqrt(disc),0]]:[[-p/2,Math.sqrt(-disc)],[-p/2,-Math.sqrt(-disc)]];};
+  const ycont=t=>1-Math.exp(-t)*(Math.cos(WD*t)+Math.sin(WD*t)/WD);
+
+  // ---- svg helpers
+  const el=(svg,tag,at,txt)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
+  const BOX={x0:34,x1:250,y0:12,y1:190};
+  function frame(svg,xt,yt,fx,fy){
+    svg.innerHTML='';
+    yt.forEach(v=>{el(svg,'line',{x1:BOX.x0,x2:BOX.x1,y1:fy(v),y2:fy(v),class:'grid'});el(svg,'text',{x:BOX.x0-4,y:fy(v)+4,'text-anchor':'end'},v);});
+    xt.forEach(([v,l])=>{el(svg,'line',{x1:fx(v),x2:fx(v),y1:BOX.y0,y2:BOX.y1,class:'grid'});el(svg,'text',{x:fx(v),y:BOX.y1+14,'text-anchor':'middle'},l);});
+    el(svg,'rect',{x:BOX.x0,y:BOX.y0,width:BOX.x1-BOX.x0,height:BOX.y1-BOX.y0,fill:'none',class:'axis'});
+  }
+  const lin=(a,b,p,q)=>v=>p+(v-a)*(q-p)/(b-a);
+  const pathOf=pts=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+  const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+
+  const METH={zoh:{name:'ZOH',cls:'mz'},foh:{name:'FOH',cls:'mf'},imp:{name:'impulse',cls:'mi'},tus:{name:'Tustin',cls:'mt'}};
+  const on={zoh:true,foh:false,imp:false,tus:true};
+  const f=(v,d)=>(Math.abs(v)<5e-13?0:v).toFixed(d);
+  const sgn=(v,d)=>(v<0?'− ':'+ ')+Math.abs(v).toFixed(d);
+
+  function update(){
+    const T=+document.getElementById('dT').value;
+    document.getElementById('dTv').textContent=T.toFixed(2)+' s';
+    const D=disc(T),ws=2*Math.PI/T,r=ws/W0;
+    const band=r<5?'below the 5–10ω₀ band: too slow':r<=10?'inside the controller band 5–10ω₀':'above 10ω₀ (fine for a controller; the observer band is 50–100ω₀)';
+    document.getElementById('dS').textContent=`ωs = 2π/T = ${f(ws,1)} rad/s = ${f(r,1)}ω₀ → ${band}`;
+    document.getElementById('dP').textContent=`Φ = [${f(D.P[0][0],4)} ${f(D.P[0][1],4)}; ${f(D.P[1][0],4)} ${f(D.P[1][1],4)}],  Γ = [${f(D.G[0],4)}; ${f(D.G[1],4)}]`;
+    document.getElementById('dG').textContent=`(${f(D.zoh.num[1],4)}z ${sgn(D.zoh.num[2],4)}) / (z² ${sgn(D.den[1],4)}z ${sgn(D.den[2],4)})`;
+    const pz=roots(D.den),pt=roots(D.tus.den);
+    document.getElementById('dZ').textContent=`e^(λT) = ${f(pz[0][0],4)} ± j${f(Math.abs(pz[0][1]),4)}, |z| = ${f(Math.hypot(...pz[0]),4)} (= e^(−T))`+(on.tus?` · Tustin ${f(pt[0][0],4)} ± j${f(Math.abs(pt[0][1]),4)}, |z| = ${f(Math.hypot(...pt[0]),4)}`:'');
+    const dc=k=>{const t=D[k];return (t.num[0]+t.num[1]+t.num[2])/(t.den[0]+t.den[1]+t.den[2]);};
+    document.getElementById('dD').textContent='continuous 1 · '+Object.keys(METH).filter(k=>on[k]).map(k=>`${METH[k].name} ${f(dc(k),3)}`).join(' · ');
+
+    // z-plane
+    let svg=document.getElementById('pz');svg.innerHTML='';
+    const cx=135,cy=105,R=80,X=v=>cx+R*v,Y=v=>cy-R*v;
+    el(svg,'line',{x1:X(-1.25),x2:X(1.25),y1:cy,y2:cy,class:'axis'});el(svg,'line',{x1:cx,x2:cx,y1:Y(1.25),y2:Y(-1.25),class:'axis'});
+    el(svg,'circle',{cx,cy,r:R,fill:'none',class:'axis'});
+    el(svg,'text',{x:X(1)+3,y:cy+13},'1');el(svg,'text',{x:X(-1)-12,y:cy+13},'−1');el(svg,'text',{x:cx+4,y:Y(1)-3},'j');
+    el(svg,'text',{x:6,y:212},'unit circle = stability boundary');
+    for(const s of [1,-1]){const pts=[];for(let t=0.02;t<=1.0001;t+=0.01)pts.push([X(Math.exp(-t)*Math.cos(WD*t)),Y(s*Math.exp(-t)*Math.sin(WD*t))]);
+      el(svg,'path',{d:pathOf(pts),class:'trail'});}
+    el(svg,'circle',{cx:X(1),cy,r:3,class:'one1'});
+    pz.forEach(p=>{const x=X(p[0]),y=Y(p[1]),d=5;el(svg,'path',{d:`M${x-d},${y-d}L${x+d},${y+d}M${x-d},${y+d}L${x+d},${y-d}`,class:'pole'});});
+    if(on.tus)pt.forEach(p=>el(svg,'circle',{cx:X(p[0]),cy:Y(p[1]),r:5.5,class:'tpole'}));
+
+    // step
+    svg=document.getElementById('py');
+    const fx=lin(0,6,BOX.x0,BOX.x1),fy=lin(-0.1,1.6,BOX.y1,BOX.y0);
+    frame(svg,[[0,'0'],[2,'2'],[4,'4'],[6,'6 s']],[0,0.5,1,1.5],fx,fy);
+    const cp=[];for(let t=0;t<=6;t+=0.02)cp.push([fx(t),fy(ycont(t))]);
+    el(svg,'path',{d:pathOf(cp),class:'cont'});
+    const n=Math.floor(6/T)+1;
+    Object.keys(METH).filter(k=>on[k]).forEach(k=>{
+      const y=stepResp(D[k],n),pts=[];
+      y.forEach((v,i)=>{const yy=fy(clip(v,-0.1,1.6));pts.push([fx(i*T),yy],[fx(Math.min(6,(i+1)*T)),yy]);});
+      el(svg,'path',{d:pathOf(pts),class:'st '+METH[k].cls});
+      if(T>=0.1)y.forEach((v,i)=>el(svg,'circle',{cx:fx(i*T),cy:fy(clip(v,-0.1,1.6)),r:2,class:'dt '+METH[k].cls}));
+    });
+
+    // bode
+    const lw0=-1,lw1=Math.log10(40),gx=lin(lw0,lw1,BOX.x0,BOX.x1);
+    const xt=[[-1,'0.1'],[0,'1'],[1,'10']];
+    const wn=Math.PI/T,ws_=[];for(let i=0;i<=400;i++)ws_.push(10**(lw0+(lw1-lw0)*i/400));
+    const mag=c=>20*Math.log10(Math.hypot(c[0],c[1]));
+    // magnitude
+    svg=document.getElementById('pm');const my=lin(-40,10,BOX.y1,BOX.y0);
+    frame(svg,xt,[-40,-20,0,10],gx,my);
+    el(svg,'path',{d:pathOf(ws_.map(w=>[gx(Math.log10(w)),my(clip(mag(freqC(w)),-40,10))])),class:'cont'});
+    // phase
+    const svp=document.getElementById('pp');const py=lin(-270,0,BOX.y1,BOX.y0);
+    frame(svp,xt,[-270,-180,-90,0],gx,py);
+    el(svp,'path',{d:pathOf(ws_.map(w=>{const c=freqC(w);return [gx(Math.log10(w)),py(Math.atan2(c[1],c[0])*180/Math.PI)];})),class:'cont'});
+    if(Math.log10(wn)<lw1){[svg,svp].forEach(s=>{el(s,'line',{x1:gx(Math.log10(wn)),x2:gx(Math.log10(wn)),y1:BOX.y0,y2:BOX.y1,class:'nyq'});
+      el(s,'text',{x:gx(Math.log10(wn))-3,y:BOX.y0+10,'text-anchor':'end'},'π/T');});}
+    Object.keys(METH).filter(k=>on[k]).forEach(k=>{
+      const ww=ws_.filter(w=>w<wn);let prev=null,off=0;const mp=[],pp=[];
+      ww.forEach(w=>{const c=freqD(D[k],T,w);let ph=Math.atan2(c[1],c[0])*180/Math.PI;
+        if(prev!==null){while(ph+off-prev>180)off-=360;while(ph+off-prev<-180)off+=360;}ph+=off;prev=ph;
+        mp.push([gx(Math.log10(w)),my(clip(mag(c),-40,10))]);pp.push([gx(Math.log10(w)),py(clip(ph,-270,0))]);});
+      el(svg,'path',{d:pathOf(mp),class:'fr '+METH[k].cls});el(svp,'path',{d:pathOf(pp),class:'fr '+METH[k].cls});
+    });
+
+    document.querySelectorAll('#dmeth button').forEach(b=>b.setAttribute('aria-pressed',String(on[b.dataset.m])));
+    document.querySelectorAll('#dpre button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(+b.dataset.t-T)<1e-9)));
+    window.__L12=D; // for the headless check
+  }
+  document.getElementById('dT').addEventListener('input',update);
+  document.querySelectorAll('#dmeth button').forEach(b=>b.addEventListener('click',()=>{on[b.dataset.m]=!on[b.dataset.m];update();}));
+  document.querySelectorAll('#dpre button').forEach(b=>b.addEventListener('click',()=>{document.getElementById('dT').value=b.dataset.t;update();}));
+  update();
+})();
+</script>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body>
+</html>

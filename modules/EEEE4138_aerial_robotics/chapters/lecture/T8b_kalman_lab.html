@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>T8-II Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f6f7; --panel:#ffffff; --ink:#18222b; --muted:#5b6872; --rule:#d9e1e5; --grid:#e8eef1;
+  --p1:#0f766e; --p2:#6b4fc8; --gyro:#2563eb; --acc:#c2570c; --fused:#0f766e; --raw:#8a969e; --map:#5b6872; --ok:#1d8a3a; --warn:#b42318; --sig:#6b4fc8;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --panel:#182027; --ink:#e4ecf0; --muted:#93a3ad; --rule:#2a353e; --grid:#1f2930;
+  --p1:#2dd4bf; --p2:#a993f5; --gyro:#6ea8ff; --acc:#f39a52; --fused:#2dd4bf; --raw:#6f7d86; --map:#93a3ad; --ok:#4cc46c; --warn:#ff7b6b; --sig:#a993f5; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;padding:24px 16px 48px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--f-display);font-weight:600;font-size:1.7rem;margin:0}
+h2{font-family:var(--f-display);font-weight:600;font-size:1.2rem;margin:0 0 4px}
+h3{font-family:var(--f-display);font-weight:600;font-size:.95rem;margin:0 0 6px}
+.part{font-family:var(--f-display);font-size:1.35rem;margin:8px 0 -6px;padding-left:10px;border-left:5px solid var(--c)}
+.lede{color:var(--muted);max-width:84ch;margin:4px 0 0}
+.src{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);margin:4px 0 0}
+.bar,.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
+.panel>header,.full{grid-column:1/-1}
+@media (max-width:820px){.panel{grid-template-columns:minmax(0,1fr)}}
+.dia{overflow-x:auto;background:var(--bg);border-radius:8px}
+.dia svg{display:block;width:100%;min-width:760px;height:auto}
+.plot{position:relative;width:100%;aspect-ratio:1.9}
+canvas{width:100%;height:100%;display:block;border-radius:6px;background:var(--bg)}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sliders{display:grid;grid-template-columns:auto minmax(90px,1fr) 10ch;gap:4px 10px;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.sliders output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sig)}
+input[type=number],input[type=text]{font:inherit;font-family:var(--f-mono);font-size:.8rem;width:100%;padding:2px 4px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px 10px;font-family:var(--f-mono);font-size:.78rem}
+.nums label{display:flex;flex-direction:column;color:var(--muted)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:.82rem;padding:5px 10px;border-radius:5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--sig);color:#fff;border-color:var(--sig)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.lbl{font-size:.8rem;color:var(--muted);margin-right:4px}
+.chk{font-size:.85rem;display:flex;gap:6px;align-items:center}
+.note{font-size:.88rem;color:var(--muted);max-width:86ch;margin:0}
+.note b{color:var(--ink);font-weight:600}
+.cap{font-size:.8rem;color:var(--muted);margin:0}
+.tag{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);border:1px dashed var(--rule);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.work{font-family:var(--f-mono);font-size:.8rem;font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:var(--bg);padding:8px 10px;border-radius:6px}
+.answer{border-left:3px solid var(--ok);padding:8px 12px;background:var(--bg);border-radius:0 6px 6px 0;font-size:.88rem}
+.answer ol{margin:4px 0 0;padding-left:20px}.answer li{margin:2px 0}
+.predict{border-left:3px solid var(--sig);padding:6px 10px;font-size:.9rem;background:var(--bg);border-radius:0 6px 6px 0}
+.predict summary{cursor:pointer;color:var(--sig);font-size:.85rem;margin-top:4px}
+.words{font-size:.92rem;background:var(--bg);border-radius:6px;padding:10px 12px}
+.words p{margin:0 0 6px}.words p:last-child{margin:0}
+table{border-collapse:collapse;font-size:.84rem;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:4px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--f-display);font-weight:600;color:var(--muted);font-size:.8rem}
+tr.hot td{background:color-mix(in srgb,var(--warn) 9%,transparent)}
+.tw{overflow-x:auto}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.88rem}
+.flow span.b{border:1.6px solid var(--map);border-radius:6px;padding:6px 10px;background:var(--panel)}
+.flow span.b small{display:block;font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.flow span.b.c1{border-color:var(--p1);border-width:2.4px}.flow span.b.c2{border-color:var(--p2);border-width:2.4px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+code{font-family:var(--f-mono);font-size:.88em}
+[hidden]{display:none!important}
+.blk rect{fill:var(--panel);stroke-width:1.6}
+.blk .t{font:600 13px var(--f-display);fill:var(--ink)}.blk .e{font:11px var(--f-mono);fill:var(--muted)}
+.wl{fill:none;stroke:var(--muted);stroke-width:1.4}
+.wn{font:500 11.5px var(--f-mono);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.wv{font:600 12px var(--f-mono);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#test{font-family:var(--f-mono);font-size:.8rem;white-space:pre-wrap}
+</style>
+<style>
+:root{--pred:#2563eb;--meas:#c2570c;--corr:#0f766e;--unc:#6b4fc8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pred:#6ea8ff;--meas:#f39a52;--corr:#2dd4bf;--unc:#a993f5}}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.skip{align-self:flex-start;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap;width:max-content}
+.plot.small{aspect-ratio:3.4}
+.twin td:nth-child(2){color:var(--p2)}.twin td:nth-child(3){color:var(--p1)}
+ul.tight{margin:4px 0 0;padding-left:20px}ul.tight li{margin:2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>T8-II lab: the Kalman filter (a weight that works itself out)</h1>
+    <p class="lede"><b>The one idea: the filter carries two numbers, a guess and how unsure it is.</b> Think of the blue dot on a phone map. Between GPS fixes the phone guesses from your walking, and the blue circle grows. When a fix arrives, the dot jumps toward it and the circle shrinks. <b>K</b> decides how far the dot jumps, and it's worked out from the two circle sizes.</p>
+    <p class="src">Source: EEEE4138 Topic 8 Sensing and Estimation II (33 pages, no printed slide numbers, so p = PDF page). There's no tutorial for T8-II yet (Tutorial 9 covers <b>T8 Part I</b>). Anything not from the slides is marked <span class="tag">added</span> or <span class="tag">invented numbers</span>.</p>
+  </header>
+
+  <section class="bar" aria-label="Part I vs Part II">
+    <h3>You've already met this filter (p2): it's the complementary filter, except the weight is calculated instead of picked</h3>
+    <div class="tw"><table class="twin">
+      <tr><th>Job</th><th>T8-I complementary filter (pitch, p25)</th><th>T8-II Kalman filter (height, p9–12)</th></tr>
+      <tr><td>predict from motion</td><td>θ_g = θ̂_(k−1) + q·Δt</td><td>ĥ⁻ = ĥ⁺_(k−1) + v·Δt</td></tr>
+      <tr><td>disagreement</td><td>θ_acc − θ_g</td><td>ε = y − ĥ⁻ (the "innovation")</td></tr>
+      <tr><td>how much of it to use</td><td><b>(1 − α)</b>: fixed, you choose it</td><td><b>K = P⁻/(P⁻ + R)</b>: recalculated every step from the two uncertainties</td></tr>
+      <tr><td>correct</td><td>θ̂ = θ_g + (1 − α)(θ_acc − θ_g)</td><td>ĥ⁺ = ĥ⁻ + K·ε</td></tr>
+      <tr><td>also stored</td><td>nothing else</td><td><b>P</b>, how unsure the estimate is: P⁻ = P⁺ + Q, then P⁺ = (1 − K)P⁻</td></tr>
+    </table></div>
+    <p class="cap" style="margin-top:6px">p2: "The estimate and its uncertainty travel together." The twin layout is <span class="tag">added</span>. The slides make the same point in words.</p>
+  </section>
+
+  <section class="bar">
+    <h3>T8-II terms. Red rows reuse a letter that meant something else in an earlier topic</h3>
+    <div class="tw"><table>
+      <tr><th>Symbol</th><th>Here it means</th><th>Units</th><th>Page</th></tr>
+      <tr class="hot"><td>h, v</td><td>height <b>up</b> and upward velocity. <b>h = −z</b> (NED z points down). A climb has v &gt; 0. ⚠ In T3, v was the body-y velocity</td><td>m, m/s</td><td>p3</td></tr>
+      <tr><td>ĥ⁻ , ĥ⁺</td><td>hat = estimate. <b>⁻ = before</b> the reading is used (predicted), <b>⁺ = after</b> (corrected)</td><td>m</td><td>p7</td></tr>
+      <tr class="hot"><td>P</td><td>how unsure the estimate is: the <b>variance</b> of its error. σ = √P is the same thing in metres. ⚠ lowercase p was the roll rate in T3</td><td>m²</td><td>p5–6</td></tr>
+      <tr><td>Q</td><td>how wrong one <b>prediction</b> step can be (motion-model noise), added every step</td><td>m²</td><td>p6, p8</td></tr>
+      <tr class="hot"><td>R</td><td>how noisy the <b>sensor</b> is (measurement-noise variance). ⚠ In T2/T3, R was a rotation matrix</td><td>m²</td><td>p6, p8</td></tr>
+      <tr class="hot"><td>K</td><td>Kalman gain: the fraction of the disagreement you use, 0 ≤ K &lt; 1. ⚠ In T5-II, K was the state-feedback gain</td><td>none (scalar height)</td><td>p10</td></tr>
+      <tr><td>y, ε</td><td>measured height; innovation ε = y − ĥ⁻ (what the sensor says minus what you expected)</td><td>m</td><td>p7, p11</td></tr>
+      <tr><td>w, n</td><td>prediction error (variance Q) and sensor error (variance R). Both zero-mean and independent</td><td>m</td><td>p8</td></tr>
+      <tr class="hot"><td>F, H</td><td>matrix form: F moves the state forward in time, H turns the state into "what the sensor should read". ⚠ F was force in T3, H was the T2 homogeneous transform</td><td></td><td>p24–25</td></tr>
+      <tr class="hot"><td>g(x), g₀</td><td>EKF: g(x) = the sensor model (a function). Gravity is written <b>g₀</b> = 9.81 on these slides</td><td></td><td>p26</td></tr>
+    </table></div>
+  </section>
+
+  <!-- ================= PART 1 ================= -->
+  <h2 class="part" id="part1" style="--c:var(--p1)">Part 1 · One state (height): predict, then correct</h2>
+
+  <section class="panel" id="pP1" aria-labelledby="hP1">
+    <header>
+      <h2 id="hP1">The slides' height example, in 7 steps (p3–23)</h2>
+      <p class="note">The numbers in steps 2–6 are the slides' own worked example (p13): ĥ⁺ = 2.00 m, P⁺ = 0.040 m², v = 0.40 m/s, Δt = 0.25 s, Q = 0.010 m², reading y = 2.25 m, R = 0.050 m². The slider defaults match these values.</p>
+    </header>
+    <div class="full row" id="p1_nav"><button data-p1="0">1 · the job</button><button data-p1="1">2 · P, Q, R</button><button data-p1="2">3 · predict</button><button data-p1="3">4 · gain K</button><button data-p1="4">5 · correct</button><button data-p1="5">6 · next cycle</button><button data-p1="6">7 · run it: tuning, gaps, bias</button>
+      <button id="p1_next" style="margin-left:auto">next →</button></div>
+    <div class="col">
+      <div class="words" id="p1_text"></div>
+      <div class="sliders">
+        <div id="r_P" style="display:contents"><span>last P⁺ [m²]</span><input type="range" id="s_P" min="0.005" max="0.2" step="0.005" value="0.04"><output id="o_P"></output></div>
+        <div id="r_v" style="display:contents"><span>velocity v [m/s]</span><input type="range" id="s_v" min="-1" max="1" step="0.05" value="0.4"><output id="o_v"></output></div>
+        <div id="r_Q" style="display:contents"><span>process Q [m²]</span><input type="range" id="s_Q" min="0" max="0.1" step="0.002" value="0.01"><output id="o_Q"></output></div>
+        <div id="r_R" style="display:contents"><span>sensor R [m²]</span><input type="range" id="s_R" min="0.005" max="0.3" step="0.005" value="0.05"><output id="o_R"></output></div>
+        <div id="r_y" style="display:contents"><span>reading y [m]</span><input type="range" id="s_y" min="1.5" max="3" step="0.01" value="2.25"><output id="o_y"></output></div>
+        <div id="r_fQ" style="display:contents"><span>filter's Q [m²]</span><input type="range" id="s_fQ" min="-3.5" max="-0.5" step="0.05" value="-2"><output id="o_fQ"></output></div>
+        <div id="r_fR" style="display:contents"><span>filter's R [m²]</span><input type="range" id="s_fR" min="-3" max="0" step="0.05" value="-1.3"><output id="o_fR"></output></div>
+      </div>
+      <div class="row" id="r_cyc"><button id="b_p13">reset to the p13 example</button><button id="b_next">next cycle → (p18: y = 2.30 m)</button></div>
+      <div class="row" id="r_run"><span class="lbl">add:</span>
+        <label class="chk"><input type="checkbox" id="t_gap"> readings missing 6–10 s (p22)</label>
+        <label class="chk"><input type="checkbox" id="t_bias"> sensor bias +0.4 m (p23)</label>
+        <label class="chk"><input type="checkbox" id="t_gust"> unmodelled climb +1 m/s, 12–14 s (p21)</label>
+        <button id="b_seed">new noise</button></div>
+      <pre class="work" id="p1_read"></pre>
+      <div class="predict" id="p1_q"></div>
+    </div>
+    <div class="col">
+      <div class="plot"><canvas id="c1"></canvas></div>
+      <div class="leg" id="p1_leg"></div>
+      <div class="plot small" id="c1b_wrap"><canvas id="c1b"></canvas></div>
+      <div class="leg" id="p1b_leg"></div>
+    </div>
+
+    <div class="full" id="dia_box" hidden>
+      <h3>One update, wire by wire. The values are live from the sliders. The top row carries uncertainty, the bottom two rows carry height.</h3>
+      <div class="dia"><svg viewBox="0 0 1000 250" role="img" aria-label="Kalman filter one-update block diagram">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+        <!-- variance row -->
+        <text class="wn" x="10" y="38">P⁺ (last step)</text><text class="wv" id="dv_Pp0" x="10" y="58" fill="var(--unc)"></text>
+        <path class="wl" d="M110,45 H158" marker-end="url(#ah)"/>
+        <g class="blk"><rect x="160" y="25" width="90" height="40" rx="6" stroke="var(--unc)" stroke-width="2"/><text class="t" x="205" y="43" text-anchor="middle">+ Q</text><text class="e" x="205" y="58" text-anchor="middle">p9</text></g>
+        <text class="wn" x="205" y="15" text-anchor="middle">Q</text><text class="wv" id="dv_Q" x="232" y="15" fill="var(--muted)"></text>
+        <path class="wl" d="M250,45 H558" marker-end="url(#ah)"/><text class="wn" x="270" y="37">P⁻</text><text class="wv" id="dv_Pm" x="300" y="37" fill="var(--unc)"></text>
+        <g class="blk"><rect x="560" y="22" width="150" height="46" rx="6" stroke="var(--unc)" stroke-width="2.2"/><text class="t" x="635" y="41" text-anchor="middle">gain</text><text class="e" x="635" y="58" text-anchor="middle">K = P⁻/(P⁻ + R) · p10</text></g>
+        <text class="wn" x="712" y="96">R</text><text class="wv" id="dv_R" x="726" y="96" fill="var(--meas)"></text><path class="wl" d="M705,92 V70" marker-end="url(#ah)"/>
+        <path class="wl" d="M710,45 H798" marker-end="url(#ah)"/>
+        <g class="blk"><rect x="800" y="25" width="100" height="40" rx="6" stroke="var(--unc)" stroke-width="2"/><text class="t" x="850" y="43" text-anchor="middle">(1 − K)·P⁻</text><text class="e" x="850" y="58" text-anchor="middle">p12</text></g>
+        <path class="wl" d="M900,45 H985" marker-end="url(#ah)"/><text class="wn" x="905" y="37">P⁺</text><text class="wv" id="dv_Pp" x="930" y="37" fill="var(--unc)"></text>
+        <path class="wl" d="M480,45 V8 H850 V23" marker-end="url(#ah)"/>
+        <!-- K down to ×K -->
+        <path class="wl" d="M640,68 V108" marker-end="url(#ah)"/><text class="wn" x="648" y="90">K</text><text class="wv" id="dv_K" x="664" y="90" fill="var(--unc)"></text>
+        <!-- measurement row -->
+        <text class="wn" x="10" y="122">sensor reading y</text><text class="wv" id="dv_y" x="10" y="142" fill="var(--meas)"></text>
+        <path class="wl" d="M150,130 H507" marker-end="url(#ah)"/>
+        <circle cx="520" cy="130" r="13" fill="var(--panel)" stroke="var(--ink)"/><text x="520" y="135" text-anchor="middle" style="font:600 12px var(--f-mono);fill:var(--ink)">Σ</text>
+        <text class="wn" x="528" y="160">−</text>
+        <path class="wl" d="M533,130 H588" marker-end="url(#ah)"/><text class="wn" x="538" y="122">ε</text><text class="wv" id="dv_e" x="538" y="152" fill="var(--meas)"></text>
+        <g class="blk"><rect x="590" y="110" width="100" height="40" rx="6" stroke="var(--map)"/><text class="t" x="640" y="135" text-anchor="middle">× K</text></g>
+        <path class="wl" d="M690,130 H747" marker-end="url(#ah)"/><text class="wn" x="694" y="122">K·ε</text><text class="wv" id="dv_Ke" x="694" y="152" fill="var(--corr)"></text>
+        <circle cx="760" cy="130" r="13" fill="var(--panel)" stroke="var(--ink)"/><text x="760" y="135" text-anchor="middle" style="font:600 12px var(--f-mono);fill:var(--ink)">Σ</text>
+        <path class="wl" d="M773,130 H985" marker-end="url(#ah)"/><text class="wn" x="785" y="122">ĥ⁺ → controller</text><text class="wv" id="dv_hp" x="785" y="152" fill="var(--corr)"></text>
+        <!-- prediction row -->
+        <text class="wn" x="10" y="202">ĥ⁺ (last step)</text><text class="wv" id="dv_hp0" x="10" y="222" fill="var(--muted)"></text>
+        <path class="wl" d="M110,210 H198" marker-end="url(#ah)"/>
+        <g class="blk"><rect x="200" y="190" width="150" height="40" rx="6" stroke="var(--pred)" stroke-width="2.2"/><text class="t" x="275" y="208" text-anchor="middle">predict</text><text class="e" x="275" y="223" text-anchor="middle">+ v·Δt · p9</text></g>
+        <text class="wv" id="dv_vdt" x="275" y="246" text-anchor="middle" fill="var(--muted)" style="font-size:10.5px"></text>
+        <path class="wl" d="M350,210 H760 V145" marker-end="url(#ah)"/><text class="wn" x="370" y="202">ĥ⁻ (prediction)</text><text class="wv" id="dv_hm" x="370" y="232" fill="var(--pred)"></text>
+        <path class="wl" d="M520,210 V145" marker-end="url(#ah)"/><circle cx="520" cy="210" r="3" fill="var(--muted)"/>
+      </svg></div>
+      <p class="cap">Next step, ĥ⁺ and P⁺ become the "last step" inputs on the left (p12: "store ĥ⁺ and P⁺ for the next prediction"). Look at the bottom two rows: they have exactly the shape of the T8-I complementary filter diagram, with K in place of (1 − α). <span class="tag">diagram added</span></p>
+    </div>
+
+    <div class="full answer"><b>Answer shape (Part 1, one scalar cycle, p19)</b>
+      <ol>
+        <li><b>Predict:</b> ĥ⁻ = ĥ⁺_(k−1) + vΔt and P⁻ = P⁺_(k−1) + Q. No measurement used yet.</li>
+        <li><b>Gain and disagreement:</b> K = P⁻/(P⁻ + R), ε = y − ĥ⁻ (keep the sign: + means the sensor says higher).</li>
+        <li><b>Correct:</b> ĥ⁺ = ĥ⁻ + Kε, P⁺ = (1 − K)P⁻. If σ is asked for, σ = √P⁺ in metres.</li>
+        <li><b>Next cycle</b> starts from this ĥ⁺, P⁺. If there's no reading, skip steps 2–3 and carry ĥ⁻, P⁻ forward.</li>
+        <li>Check: ĥ⁺ lies between ĥ⁻ and y, and P⁺ &lt; P⁻. Heights up (h = −z), P, Q, R all in m².</li>
+      </ol></div>
+    <details class="full" id="calc"><summary style="cursor:pointer;color:var(--sig)"><b>Calculator for questions</b> (any numbers, any number of cycles). Use it after the steps.</summary>
+      <div class="panel" style="border:0;padding:12px 0 0">
+        <div class="col">
+          <div class="nums">
+            <label>start ĥ⁺ [m]<input type="number" id="k_h" value="2.00" step="0.01"></label>
+            <label>start P⁺ [m²]<input type="number" id="k_P" value="0.040" step="0.005"></label>
+            <label>v [m/s]<input type="number" id="k_v" value="0.40" step="0.05"></label>
+            <label>Δt [s]<input type="number" id="k_dt" value="0.25" step="0.05"></label>
+            <label>Q [m²]<input type="number" id="k_Q" value="0.010" step="0.005"></label>
+            <label>R [m²]<input type="number" id="k_R" value="0.050" step="0.005"></label>
+            <label style="grid-column:1/-1">readings y, one per cycle (write "-" for a missing reading)<input type="text" id="k_ys" value="2.25, 2.30"></label>
+          </div>
+          <p class="cap">Defaults = p13 + p18. Try "2.25, 2.30, -, -" to see the uncertainty grow over a gap.</p>
+        </div>
+        <div class="col"><pre class="work" id="k_out"></pre></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= PART 2 ================= -->
+  <h2 class="part" id="part2" style="--c:var(--p2)">Part 2 · Same cycle, bigger: two states, curved sensors, the real aircraft</h2>
+
+  <section class="panel" id="pP2" aria-labelledby="hP2">
+    <header>
+      <h2 id="hP2">Matrix form, EKF, and where it sits, in 3 steps (p24–33)</h2>
+      <p class="note">The exam list (p33) asks you to <b>calculate</b> the scalar cycle, but only to <b>explain</b> the matrix form and the EKF. So this part is about the idea, not the algebra.</p>
+    </header>
+    <div class="full row" id="p2_nav"><button data-p2="0">1 · height + velocity</button><button data-p2="1">2 · EKF: curved sensor, local slope</button><button data-p2="2">3 · in the aircraft</button>
+      <button id="p2_next" style="margin-left:auto">next →</button></div>
+    <div class="col">
+      <div class="words" id="p2_text"></div>
+      <div class="sliders">
+        <div id="r2_qv" style="display:contents"><span>Q on velocity [(m/s)²]</span><input type="range" id="s_qv" min="-4" max="-0.5" step="0.05" value="-2"><output id="o_qv"></output></div>
+        <div id="r2_R" style="display:contents"><span>sensor R [m²]</span><input type="range" id="s_R2" min="0.005" max="0.3" step="0.005" value="0.05"><output id="o_R2"></output></div>
+        <div id="r2_th" style="display:contents"><span>predicted pitch θ̂⁻ [rad]</span><input type="range" id="s_th" min="0" max="1.4" step="0.01" value="0.2"><output id="o_th"></output></div>
+        <div id="r2_fx" style="display:contents"><span>measured f_x [m/s²]</span><input type="range" id="s_fx" min="0" max="10" step="0.01" value="2.05"><output id="o_fx"></output></div>
+      </div>
+      <div class="row" id="r2_ekf"><label class="chk"><input type="checkbox" id="t_fin"> finish the update with P⁻ = 0.01 rad², R = 0.04 (m/s²)² <span class="tag">invented numbers</span></label></div>
+      <div class="row" id="r2_seed"><button id="b_seed2">new noise</button></div>
+      <pre class="work" id="p2_read"></pre>
+      <div class="predict" id="p2_q"></div>
+    </div>
+    <div class="col">
+      <div class="plot" id="c2_wrap"><canvas id="c2"></canvas></div>
+      <div class="leg" id="p2_leg"></div>
+      <div class="plot small" id="c2b_wrap"><canvas id="c2b"></canvas></div>
+      <div class="leg" id="p2b_leg"></div>
+      <div id="p2_side"></div>
+    </div>
+    <div class="full answer"><b>Answer shape (Part 2, explain questions)</b>
+      <ol>
+        <li><b>Matrix form (p25):</b> same four jobs. F predicts motion (h += vΔt, v kept), H says what the sensor sees (height only). The gain is now a column, so one height reading corrects <b>both</b> h and v.</li>
+        <li><b>Why an EKF (p26):</b> rotations and some sensors are nonlinear (f_x = g₀ sin θ). Predict with the real nonlinear f and g. For uncertainty and gain, use the <b>local slope</b> (Jacobian): F = ∂f/∂x at the last corrected state, H = ∂g/∂x at the predicted state (p28).</li>
+        <li><b>Limits:</b> the tangent is only good near the expansion point, so recalculate it every step (p27). Residuals have sensor units, corrections have state units (p29).</li>
+        <li><b>Integration (p31–32):</b> timestamps, frames, units, the same reference height, no double-counting, test stationary → known motion → missing / bad readings before closing the loop.</li>
+      </ol></div>
+  </section>
+
+  <div id="test" hidden></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f=(v,p=4)=>{if(!isFinite(v))return v>0?'∞':'−∞';if(Math.abs(v)<1e-12)return '0';const a=Math.abs(v);let s=(a>=1e5||a<1e-3)?v.toExponential(2):String(+v.toPrecision(p));return s.replace('-','−')};
+const sg=v=>(v<0?'(':'')+f(v)+(v<0?')':'');
+const num=id=>parseFloat($(id).value);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function press(sel,el){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b===el?'true':'false'))}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+const pdf=(x,m,P)=>Math.exp(-((x-m)**2)/(2*P))/Math.sqrt(2*Math.PI*P);
+
+/* ---------- generic plot (from the T8 lab) ---------- */
+function ticks(a,b,n=4){const st=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const r=(b-a)/n/st;const m=r<1.5?1:r<3?2:r<7?5:10;const step=m*st;const o=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+step*1e-6;v+=step)o.push(+v.toFixed(10));return o}
+function plot(cv,o){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const L=46,R=10,T=20,B=22,pw=W-L-R,ph=H-T-B;const [x0,x1]=o.x;let y0,y1;
+  if(o.y){[y0,y1]=o.y}else{let lo=Infinity,hi=-Infinity;o.series.forEach(s=>s.ys.forEach(v=>{if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));(o.incl||[]).forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});if(!isFinite(lo)){lo=-1;hi=1}if(hi-lo<1e-9){lo-=1;hi+=1}const p=(hi-lo)*.1;y0=lo-p;y1=hi+p}
+  const X=x=>L+(x-x0)/(x1-x0)*pw,Y=y=>T+(1-(y-y0)/(y1-y0))*ph;
+  g.font='10.5px IBM Plex Mono, monospace';
+  g.strokeStyle=css('--rule');g.lineWidth=1;g.strokeRect(L,T,pw,ph);
+  g.fillStyle=css('--muted');g.textAlign='right';g.textBaseline='middle';
+  if(!o.noy)ticks(y0,y1).forEach(v=>{const y=Y(v);g.fillText(f(v,3),L-4,y);g.strokeStyle=css('--grid');g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke()});
+  if(y0<0&&y1>0){g.strokeStyle=css('--muted');g.lineWidth=.8;g.beginPath();g.moveTo(L,Y(0));g.lineTo(L+pw,Y(0));g.stroke()}
+  g.textAlign='center';g.textBaseline='top';ticks(x0,x1,5).forEach(v=>g.fillText((o.xlab||(v=>f(v,3)))(v),X(v),T+ph+4));
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=css('--ink');g.font='600 11.5px IBM Plex Mono, monospace';g.fillText(o.title||'',L+2,T-6);
+  g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();
+  (o.bands||[]).forEach(b=>{g.fillStyle=b.c;g.globalAlpha=b.alpha||.15;g.fillRect(X(b.x0),T,X(b.x1)-X(b.x0),ph);g.globalAlpha=1});
+  (o.vlines||[]).forEach(v=>{g.strokeStyle=v.c||css('--muted');g.setLineDash(v.dash||[3,3]);g.lineWidth=v.w||1;g.beginPath();g.moveTo(X(v.x),T);g.lineTo(X(v.x),T+ph);g.stroke();g.setLineDash([])});
+  o.series.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=s.w||2;g.setLineDash(s.dash||[]);g.globalAlpha=s.alpha||1;
+    if(s.fill){g.fillStyle=s.c;g.globalAlpha=(s.alpha||1)*.18;g.beginPath();g.moveTo(X(s.xs[0]),Y(0));s.xs.forEach((x,i)=>g.lineTo(X(x),Y(s.ys[i])));g.lineTo(X(s.xs[s.xs.length-1]),Y(0));g.fill();g.globalAlpha=s.alpha||1}
+    if(s.dots){g.fillStyle=s.c;s.xs.forEach((x,i)=>{if(isFinite(s.ys[i])){g.beginPath();g.arc(X(x),Y(s.ys[i]),s.r||2.4,0,7);g.fill()}})}
+    else{g.beginPath();let pen=false;s.xs.forEach((x,i)=>{const v=s.ys[i];if(!isFinite(v)){pen=false;return}const px=X(x),py=Y(v);if(pen)g.lineTo(px,py);else g.moveTo(px,py);pen=true});g.stroke()}
+    g.setLineDash([]);g.globalAlpha=1});
+  (o.pts||[]).forEach(m=>{g.fillStyle=m.c;g.beginPath();g.arc(X(m.x),Y(m.y),m.r||4,0,7);g.fill()});
+  (o.notes||[]).forEach(n=>{g.fillStyle=n.c;g.font='600 11.5px IBM Plex Sans, sans-serif';g.textAlign=n.align||'left';g.textBaseline='middle';const dx=n.align==='right'?-8:n.align==='center'?0:8;g.strokeStyle=css('--bg');g.lineWidth=4;g.lineJoin='round';g.strokeText(n.text,X(n.x)+dx,clamp(Y(n.y),T+8,T+ph-8));g.fillText(n.text,X(n.x)+dx,clamp(Y(n.y),T+8,T+ph-8));g.textAlign='left';g.textBaseline='alphabetic'});
+  g.restore();return{X,Y}}
+const legend=(id,items)=>$(id).innerHTML=items.map(([t,c,dash])=>`<span><i style="background:${dash?`repeating-linear-gradient(90deg,${c} 0 5px,transparent 5px 8px)`:c}"></i>${t}</span>`).join('');
+
+/* ================= the maths (used by the page and the self-test) ================= */
+function cycle(h,P,v,dt,Q,y,R){const hm=h+v*dt,Pm=P+Q;if(y===null||!isFinite(y))return{hm,Pm,K:NaN,e:NaN,hp:hm,Pp:Pm,miss:true};
+  const K=Pm/(Pm+R),e=y-hm;return{hm,Pm,K,e,hp:hm+K*e,Pp:(1-K)*Pm,miss:false}}
+const steadyK=(Q,R)=>{if(Q<=0)return 0;const Pm=(Q+Math.sqrt(Q*Q+4*Q*R))/2;return Pm/(Pm+R)};
+const DT=0.25,V0=0.40,QT=0.010,RT=0.050,TEND=20;
+function simRun(o){const r=rng(o.seed||7),n=Math.round(TEND/DT),noise=o.noise!==false;
+  const ts=[],hs=[],ys=[],dr=[],hp=[],Pp=[],Ks=[];let h=2.0,xh=2.0,P=0.040;
+  for(let k=0;k<=n;k++){const t=k*DT;
+    if(k>0){const extra=(o.gust&&t>12+1e-9&&t<=14+1e-9)?1.0:0;h+= (V0+extra)*DT+(noise?Math.sqrt(QT)*gauss(r):0)}
+    const miss=o.gap&&t>=6-1e-9&&t<10-1e-9,y=miss?NaN:h+(o.bias?0.4:0)+(noise?Math.sqrt(RT)*gauss(r):0);
+    let K=NaN;if(k>0){const c=cycle(xh,P,V0,DT,o.Q,miss?null:y,o.R);xh=c.hp;P=c.Pp;K=c.K}
+    ts.push(t);hs.push(h);ys.push(k>0?y:NaN);dr.push(2.0+V0*t);hp.push(xh);Pp.push(P);Ks.push(K)}
+  return{ts,hs,ys,dr,hp,Pp,Ks}}
+const rmsE=(a,b,from=0,to=Infinity)=>{let s=0,c=0;a.forEach((v,i)=>{if(i>=from&&i<=to&&isFinite(v)){s+=(v-b[i])**2;c++}});return Math.sqrt(s/c)};
+
+/* ================= PART 1 ================= */
+const S={h:2.00,P:0.040,y:2.25,hist:[],seed:7};
+const STP1=[
+ {sl:[],view:'time',
+  text:`<p><b>The job (p3–4).</b> The drone climbs at a known v = 0.40 m/s. You have two ways to say how high it is, and they disagree.</p>
+  <p><b>Prediction</b> (blue dashed): start from the last estimate and add v·Δt. It's smooth, but small errors pile up, so it wanders off. <b>Measurement</b> (orange dots): a height sensor reading, right on average but noisy. The filter <b>predicts</b> from motion, then <b>corrects</b> toward the reading (p4).</p>
+  <p><b>Sign first (p3):</b> height h points <b>up</b>, so h = −z. T5's NED z pointed down. Convert before you mix them.</p>`,
+  q:`In T5's NED frame the drone climbs at 0.40 m/s. What are ż and v (= ḣ)?`,
+  a:`ż = <b>−0.40 m/s</b> (z points down, so climbing makes z more negative). v = ḣ = −ż = <b>+0.40 m/s</b>. p3: "Convert signs before combining the model and measurements."`},
+ {sl:['P'],view:'bell1',
+  text:`<p><b>Putting a number on "how unsure" (p5–6).</b> Picture the estimate as a bell curve. Its centre is ĥ and its width is <b>σ</b>, in metres. The filter stores the width squared: the <b>variance P = σ²</b>, in m².</p>
+  <p>There are three variances, each with its own job (p6). <b>P</b>: how unsure the <b>estimate</b> is (it changes every step). <b>Q</b>: how much a <b>prediction</b> step can go wrong (you set it). <b>R</b>: how noisy the <b>sensor</b> is (you set it, from calibration, p21).</p>
+  <p>Move P: a smaller P means a narrow, tall bell, i.e. more confident. p5 warns that this is confidence <b>under the model</b>. It doesn't prove the estimate is right (step 7, bias).</p>`,
+  q:`p5: P = 0.040 m². What's σ? And p21: a sensor's calibrated error has σ = 0.20 m. What's R?`,
+  a:`σ = √0.040 = <b>0.20 m</b>. R = 0.20² = <b>0.040 m²</b>. Variance ↔ standard deviation is just square / square root.`},
+ {sl:['P','v','Q'],view:'bell',bells:['prev','pred'],
+  text:`<p><b>Predict (p9, p14).</b> Two lines, one for each stored number:</p>
+  <p><b>ĥ⁻ = ĥ⁺ + vΔt</b>: the bell <b>moves</b> by the distance flown. <b>P⁻ = P⁺ + Q</b>: the bell gets <b>wider</b>, because the motion model isn't perfect.</p>
+  <p>No reading has been used yet. The ⁻ means "before the reading". That's why you can still predict when a reading is missing (p9).</p>`,
+  q:`p14: ĥ⁺ = 2.00 m, P⁺ = 0.040 m², v = 0.40 m/s, Δt = 0.25 s, Q = 0.010 m². What are ĥ⁻ and P⁻?`,
+  a:`ĥ⁻ = 2.00 + 0.40 × 0.25 = <b>2.10 m</b> (a 0.10 m climb). P⁻ = 0.040 + 0.010 = <b>0.050 m²</b>, less certain than before.`},
+ {sl:['R','y'],view:'bell',bells:['pred','meas'],kcurve:true,
+  text:`<p><b>The gain K (p10–11, p15, p20).</b> Now the reading y arrives, and it has its own bell (width set by R). Two bells disagree. Which one do you believe?</p>
+  <p><b>K = P⁻/(P⁻ + R)</b>: compare the two <b>widths</b>, not the heights (p10). If the prediction is the wider bell (big P⁻), K goes toward 1 and you trust the sensor. If the sensor is the wider bell (big R), K goes toward 0 and you trust the prediction.</p>
+  <p>The disagreement itself is the <b>innovation ε = y − ĥ⁻</b> (p11). + means the sensor says higher.</p>`,
+  q:`p15: P⁻ = 0.050, R = 0.050, y = 2.25, ĥ⁻ = 2.10. K and ε? Then p20: keep P⁻ = 0.050 but make the sensor noisier, R = 0.200. New K?`,
+  a:`K = 0.050/0.100 = <b>0.50</b> (equal widths → equal trust). ε = 2.25 − 2.10 = <b>+0.15 m</b>. With R = 0.200: K = 0.050/0.250 = <b>0.20</b>. The reading is the same, but you trust it less.`},
+ {sl:['R','y','P','Q'],view:'bell',bells:['pred','meas','corr'],dia:true,deriv:true,
+  text:`<p><b>Correct (p12, p16–17).</b> Use the fraction K of the disagreement:</p>
+  <p><b>ĥ⁺ = ĥ⁻ + K·ε</b>. The new estimate always lands <b>between</b> the prediction and the reading (p12). <b>P⁺ = (1 − K)·P⁻</b>: the bell gets <b>narrower</b>, because you just got new information.</p>
+  <p>Look at the green bell. It's narrower than <b>both</b> of the others. Two imperfect sources together beat either one alone.</p>`,
+  q:`p16: ĥ⁻ = 2.10 m, K = 0.50, ε = +0.15 m, P⁻ = 0.050 m². What are ĥ⁺, P⁺ and σ⁺?`,
+  a:`ĥ⁺ = 2.10 + 0.50 × 0.15 = <b>2.175 m</b> (up 0.075 m). P⁺ = 0.50 × 0.050 = <b>0.025 m²</b>, σ⁺ = √0.025 ≈ <b>0.158 m</b>. Store 2.175 and 0.025 for next time (p16).`},
+ {sl:['y'],view:'hist',dia:true,cyc:true,
+  text:`<p><b>Next cycle (p18–19).</b> Start from what you stored (2.175 m, 0.025 m²) and do it all again with the new reading 2.30 m. Click <b>next cycle →</b>.</p>
+  <p>Watch K. It was 0.50 and now it's <b>0.412</b>, because P⁻ is smaller this time (0.035, not 0.050). The prediction has earned more trust (p18). Keep clicking and K settles to a fixed value. A <b>fixed</b> weight is exactly T8-I's recursive filter with (1 − α) = K <span class="tag">added</span>.</p>`,
+  q:`p18: start 2.175 m, 0.025 m². v = 0.40, Δt = 0.25, Q = 0.010, new y = 2.30, R = 0.050. Work out ĥ⁻, P⁻, K, ε, ĥ⁺, P⁺.`,
+  a:`ĥ⁻ = 2.175 + 0.100 = <b>2.275</b>; P⁻ = 0.025 + 0.010 = <b>0.035</b>; K = 0.035/0.085 ≈ <b>0.412</b>; ε = 2.30 − 2.275 = <b>0.025</b>; ĥ⁺ ≈ <b>2.2853 m</b>; P⁺ ≈ <b>0.0206 m²</b>.`},
+ {sl:['fQ','fR'],view:'run',
+  text:`<p><b>Run it, then break it (p21–23).</b> 80 cycles, Δt = 0.25 s, true noise Q = 0.010 and R = 0.050 <span class="tag">added scenario</span>. The sliders set what the <b>filter believes</b> Q and R are. The shaded band is ĥ ± 2σ.</p>
+  <p><b>Tuning (p21):</b> filter's Q too small → it trusts its prediction too much and is slow to follow real motion (tick the unmodelled climb). Filter's R too small → it chases every noisy reading.</p>
+  <p><b>Missing readings (p22):</b> keep predicting, don't reuse the old reading. P grows by Q each step, so the band widens. <b>Bias (p23):</b> the filter assumed zero-mean noise, so it follows the biased sensor while P stays small. It's <b>confidently wrong</b>. A bigger R only slows that down; calibration or a bias state fixes it.</p>`,
+  q:`From the p18 result (2.2853 m, 0.0206 m²), the next two readings are missing. Same v, Δt, Q. What are ĥ and P after the gap?`,
+  a:`Predict twice and correct zero times: ĥ = 2.2853 + 2 × 0.100 = <b>2.4853 m</b>, P = 0.0206 + 2 × 0.010 = <b>0.0406 m²</b> (σ 0.20 m, up from 0.14 m). <span class="tag">invented numbers, slide method p22</span>`}];
+const P1={i:0};
+function goP1(i){P1.i=clamp(i,0,STP1.length-1);const st=STP1[P1.i];press('[data-p1]',document.querySelector(`[data-p1="${P1.i}"]`));
+  $('s_P').value=.04;$('s_v').value=.4;$('s_Q').value=.01;$('s_R').value=.05;$('s_y').value=2.25;if(st.cyc)resetCyc();
+  $('p1_text').innerHTML=st.text+(st.deriv?DERIV:'');$('p1_q').innerHTML=`<b>Question:</b> ${st.q}<details><summary>check</summary>${st.a}</details>`;$('p1_next').disabled=P1.i===STP1.length-1;drawP1()}
+const DERIV=`<details class="deriv" style="margin-top:8px"><summary class="skip">derivation · skippable · why K = P⁻/(P⁻ + R)</summary>
+  <p>Any blend ĥ⁺ = ĥ⁻ + K(y − ĥ⁻) = (1 − K)ĥ⁻ + Ky mixes two independent errors, so its variance is <b>P⁺ = (1 − K)²P⁻ + K²R</b>.</p>
+  <p>Pick the K that makes this smallest: dP⁺/dK = −2(1 − K)P⁻ + 2KR = 0 → <b>K = P⁻/(P⁻ + R)</b>. Putting that back in gives P⁺ = P⁻R/(P⁻ + R) = <b>(1 − K)P⁻</b>.</p>
+  <p>The same thing as a weighted average: ĥ⁺ = (R·ĥ⁻ + P⁻·y)/(P⁻ + R). Each source is weighted by the <b>other</b> one's variance. p16: (0.05 × 2.10 + 0.05 × 2.25)/0.10 = 2.175 ✓ <span class="tag">added</span></p></details>`;
+function resetCyc(){S.h=2.00;S.P=0.040;S.hist=[];$('s_y').value=2.25}
+function cur(){const st=STP1[P1.i];if(st.cyc)return{h:S.h,P:S.P,v:.4,Q:.01,R:.05,y:num('s_y')};
+  return{h:2.00,P:num('s_P'),v:num('s_v'),Q:num('s_Q'),R:num('s_R'),y:num('s_y')}}
+function setDia(c,x){const s=(id,v)=>$(id).textContent=v;s('dv_Pp0','= '+f(x.P)+' m²');s('dv_Q','= '+f(x.Q));s('dv_Pm','= '+f(c.Pm,4)+' m²');s('dv_R','= '+f(x.R));s('dv_K','= '+f(c.K,4));
+  s('dv_Pp','= '+f(c.Pp,4));s('dv_y','= '+f(x.y)+' m');s('dv_e','= '+f(c.e,4)+' m');s('dv_Ke','= '+f(c.K*c.e,4)+' m');s('dv_hp','= '+f(c.hp,5)+' m');
+  s('dv_hp0','= '+f(x.h,5)+' m');s('dv_vdt',`v·Δt = ${f(x.v)} × 0.25 = ${f(x.v*.25)} m`);s('dv_hm','= '+f(c.hm,5)+' m')}
+function drawP1(){const st=STP1[P1.i];['P','v','Q','R','y','fQ','fR'].forEach(k=>$('r_'+k).hidden=!st.sl.includes(k));
+  $('r_cyc').hidden=!st.cyc;$('r_run').hidden=st.view!=='run';$('dia_box').hidden=!st.dia;
+  const showB=st.kcurve||st.view==='run'||st.view==='hist';$('c1b_wrap').hidden=!showB;$('p1b_leg').hidden=!showB;
+  const fQ=10**num('s_fQ'),fR=10**num('s_fR');
+  $('o_P').value=f(num('s_P'))+' m²';$('o_v').value=f(num('s_v'))+' m/s';$('o_Q').value=f(num('s_Q'))+' m²';$('o_R').value=f(num('s_R'))+' m²';$('o_y').value=f(num('s_y'))+' m';$('o_fQ').value=f(fQ,2)+' m²';$('o_fR').value=f(fR,2)+' m²';
+  const CI=css('--ink'),CP=css('--pred'),CM=css('--meas'),CC=css('--corr'),CU=css('--unc'),CW=css('--warn'),CR=css('--raw');
+  if(st.view==='time'||st.view==='run'){
+    const o=st.view==='run'?{Q:fQ,R:fR,gap:$('t_gap').checked,bias:$('t_bias').checked,gust:$('t_gust').checked,seed:S.seed}:{Q:QT,R:RT,seed:S.seed};
+    const W=simRun(o),series=[{xs:W.ts,ys:W.hs,c:CI,w:1.8},{xs:W.ts,ys:W.ys,c:CM,dots:true,r:2.2,alpha:.75},{xs:W.ts,ys:W.dr,c:CP,w:1.8,dash:[6,4]}],leg=[['true height',CI],['readings y',CM],['prediction only (2 + v·t)',CP,1]];
+    const bands=[];if(o.gap)bands.push({x0:6,x1:10,c:CW,alpha:.08});if(o.gust)bands.push({x0:12,x1:14,c:CP,alpha:.08});
+    if(st.view==='run'){const up=W.hp.map((v,i)=>v+2*Math.sqrt(W.Pp[i])),dn=W.hp.map((v,i)=>v-2*Math.sqrt(W.Pp[i]));
+      series.push({xs:W.ts,ys:up,c:CC,w:1,alpha:.6},{xs:W.ts,ys:dn,c:CC,w:1,alpha:.6},{xs:W.ts,ys:W.hp,c:CC,w:2.6});leg.push(['Kalman ĥ⁺ (band ± 2σ)',CC])}
+    plot($('c1'),{x:[0,TEND],series,bands,title:'height h [m] (up) vs time [s]'});legend('p1_leg',leg);
+    if(st.view==='time'){$('p1_read').textContent=`v = 0.40 m/s, Δt = 0.25 s, true Q = 0.010 m², R = 0.050 m²  (added scenario)\nprediction only, error RMS: ${f(rmsE(W.dr,W.hs),3)} m  (drifts, never pulled back)\nreadings only,   error RMS: ${f(rmsE(W.ys,W.hs,1),3)} m  (≈ σ = √R = ${f(Math.sqrt(RT),3)}, never improves)\nstep 7 shows the filter doing better than both`;return}
+    const n=W.ts.length-1,kss=steadyK(fQ,fR),iGapEnd=Math.round(10/DT)-1,last=Math.round(15/DT);
+    const Kc=W.Ks.map(v=>v);plot($('c1b'),{x:[0,TEND],y:[0,1],series:[{xs:W.ts,ys:Kc,c:CU,dots:true,r:2}],bands,title:'gain K each step',vlines:[]});legend('p1b_leg',[['K',CU],[`steady K (formula) = ${f(kss,3)}`,CW,1]]);
+    {const cv=$('c1b'),g=cv.getContext('2d'),Hh=cv.clientHeight,yk=20+(1-kss)*(Hh-42);g.strokeStyle=CW;g.setLineDash([4,4]);g.beginPath();g.moveTo(46,yk);g.lineTo(cv.clientWidth-10,yk);g.stroke();g.setLineDash([])}
+    const errEnd=W.hp.slice(last).map((v,i)=>v-W.hs[last+i]),mErr=errEnd.reduce((a,c)=>a+c,0)/errEnd.length,sEnd=Math.sqrt(W.Pp[n]);
+    let t=`filter believes Q = ${f(fQ,2)}, R = ${f(fR,2)}   (truth: Q = 0.010, R = 0.050)\nerror RMS:  Kalman ${f(rmsE(W.hp,W.hs),3)} m | readings ${f(rmsE(W.ys,W.hs,1),3)} m | prediction only ${f(rmsE(W.dr,W.hs),3)} m\nK settles to ${f(kss,3)}  → same as a fixed recursive filter with α = 1 − K = ${f(1-kss,3)} (added)`;
+    if(o.gap)t+=`\ngap 6–10 s: P grew ${f(W.Pp[Math.round(6/DT)-1],3)} → ${f(W.Pp[iGapEnd],3)} m² (+Q per step, 16 steps)`;
+    if(o.gust)t+=`\nunmodelled climb: error at 14 s = ${f(W.hp[56]-W.hs[56],3)} m (small Q → bigger lag)`;
+    if(o.bias)t+=`\nbias +0.4 m: mean error over the last 5 s = ${f(mErr,3)} m, but the filter's own 2σ = ${f(2*sEnd,3)} m → confidently wrong`;
+    $('p1_read').textContent=t;P1.W=W;return}
+  const x=cur(),c=cycle(x.h,x.P,x.v,.25,x.Q,x.y,x.R);P1.c=c;
+  if(st.view==='bell1'){const m=2.00,P=num('s_P'),sd=Math.sqrt(P),xs=[],ys=[];for(let i=0;i<=240;i++){const h=1.2+1.6*i/240;xs.push(h);ys.push(pdf(h,m,P))}
+    plot($('c1'),{x:[1.2,2.8],y:[0,8.5],noy:true,series:[{xs,ys,c:CU,w:2.4,fill:true}],vlines:[{x:m,c:CU},{x:m-sd,c:CW},{x:m+sd,c:CW}],notes:[{x:m+sd,y:pdf(m+sd,m,P)+.3,text:`σ = ${f(sd,3)} m`,c:CW}],title:'estimate ĥ as a bell: centre = ĥ, width = σ'});
+    legend('p1_leg',[['how likely each height is (taller = more sure)',CU]]);$('p1_read').textContent=`P = ${f(P)} m²  →  σ = √P = ${f(sd,4)} m\nabout 2 times in 3, the true height is within ĥ ± σ = ${f(m-sd,4)} … ${f(m+sd,4)} m (added)\nP, Q, R are all in m² here (p6)`;return}
+  if(st.view==='hist'){const rows=S.hist.length?S.hist:[];const xs=[0],kk=[NaN],ps=[S.hist.length?NaN:S.P];
+    const Ks=[],Pms=[],idx=[];let h=2.00,P=.04;const ys=[2.25,2.30];for(let i=0;i<12;i++){const yy=i<2?ys[i]:2.30+.1*(i-1);const cc=cycle(h,P,.4,.25,.01,yy,.05);Ks.push(cc.K);Pms.push(cc.Pm);idx.push(i+1);h=cc.hp;P=cc.Pp}
+    plot($('c1'),{x:[0.5,12.5],y:[0,0.6],series:[{xs:idx,ys:Ks,c:CU,dots:true,r:3.5},{xs:idx,ys:Ks,c:CU,w:1,alpha:.5}],pts:S.hist.map((r,i)=>({x:i+1,y:r.K,c:CC,r:6})),title:'gain K at each cycle (Q = 0.010, R = 0.050)',
+      notes:[{x:12,y:steadyK(.01,.05)+.05,text:`settles at ${f(steadyK(.01,.05),3)}`,c:CW,align:'right'}]});
+    legend('p1_leg',[['K per cycle',CU],['cycles you have clicked',CC]]);
+    plot($('c1b'),{x:[0.5,12.5],y:[0,0.06],series:[{xs:idx,ys:Pms,c:CP,dots:true,r:3},{xs:idx,ys:Pms.map((p,i)=>p*(1-Ks[i])),c:CC,dots:true,r:3}],title:'P⁻ (blue) and P⁺ (green) each cycle [m²]'});legend('p1b_leg',[['P⁻ predicted',CP],['P⁺ corrected',CC]]);
+    setDia(c,x);
+    $('p1_read').textContent=`cycle ${S.hist.length+1}: start ĥ⁺ = ${f(S.h,5)} m, P⁺ = ${f(S.P,4)} m²\n  predict  ĥ⁻ = ${f(S.h,5)} + 0.40 × 0.25 = ${f(c.hm,5)} m   P⁻ = ${f(S.P,4)} + 0.010 = ${f(c.Pm,4)} m²\n  gain     K = ${f(c.Pm,4)}/(${f(c.Pm,4)} + 0.050) = ${f(c.K,4)}   ε = ${f(x.y)} − ${f(c.hm,5)} = ${f(c.e,4)} m\n  correct  ĥ⁺ = ${f(c.hm,5)} + ${f(c.K,4)} × ${sg(c.e)} = ${f(c.hp,5)} m   P⁺ = (1 − ${f(c.K,4)}) × ${f(c.Pm,4)} = ${f(c.Pp,4)} m²\n`+
+      (S.hist.length?'done so far:\n'+S.hist.map((r,i)=>`  ${i+1}: y ${f(r.y)} → K ${f(r.K,4)}, ĥ⁺ ${f(r.hp,5)}, P⁺ ${f(r.Pp,4)}`).join('\n'):'(click "next cycle →" to apply it)');return}
+  // bell views
+  const sh=st.bells,B=[];if(sh.includes('prev'))B.push({m:x.h,P:x.P,c:CR,t:'last ĥ⁺'});if(sh.includes('pred'))B.push({m:c.hm,P:c.Pm,c:CP,t:'prediction ĥ⁻'});
+  if(sh.includes('meas'))B.push({m:x.y,P:x.R,c:CM,t:'reading y'});if(sh.includes('corr'))B.push({m:c.hp,P:c.Pp,c:CC,t:'corrected ĥ⁺'});
+  let lo=Math.min(...B.map(b=>b.m-3.2*Math.sqrt(b.P))),hi=Math.max(...B.map(b=>b.m+3.2*Math.sqrt(b.P)));
+  const series=B.map(b=>{const xs=[],ys=[];for(let i=0;i<=300;i++){const h=lo+(hi-lo)*i/300;xs.push(h);ys.push(pdf(h,b.m,b.P))}return{xs,ys,c:b.c,w:b.t.startsWith('corr')?2.8:2,fill:true,alpha:b.t.startsWith('last')?.6:1}});
+  const ymax=Math.max(...B.map(b=>pdf(b.m,b.m,b.P)))*1.15;
+  plot($('c1'),{x:[lo,hi],y:[0,ymax],noy:true,series,vlines:B.map(b=>({x:b.m,c:b.c})),notes:B.map((b,i)=>({x:b.m,y:pdf(b.m,b.m,b.P)*(1.06-.0*i),text:f(b.m,4),c:b.c,align:'center'})),title:'height [m]: each bell = a value and its σ'});
+  legend('p1_leg',B.map(b=>[`${b.t}  (σ ${f(Math.sqrt(b.P),3)} m)`,b.c]));
+  if(st.kcurve){const rs=[],ks=[];for(let i=0;i<=200;i++){const R=.3*i/200;rs.push(R);ks.push(c.Pm/(c.Pm+R))}
+    plot($('c1b'),{x:[0,.3],y:[0,1],series:[{xs:rs,ys:ks,c:CU,w:2.2}],pts:[{x:x.R,y:c.K,c:CM,r:5}],title:`K vs sensor R, at P⁻ = ${f(c.Pm,3)} m² (p20 plot)`});legend('p1b_leg',[['K = P⁻/(P⁻ + R)',CU],['your R',CM]])}
+  if(st.dia)setDia(c,x);
+  let t='';
+  if(P1.i===2)t=`predict (p9):\n  ĥ⁻ = ĥ⁺ + vΔt = ${f(x.h)} + ${f(x.v)} × 0.25 = ${f(c.hm,5)} m\n  P⁻ = P⁺ + Q   = ${f(x.P)} + ${f(x.Q)} = ${f(c.Pm,4)} m²   (σ ${f(Math.sqrt(x.P),3)} → ${f(Math.sqrt(c.Pm),3)} m)\nset Q = 0: the bell only moves, it doesn't widen`;
+  else if(P1.i===3)t=`P⁻ = ${f(c.Pm,4)} m² (from step 3), R = ${f(x.R)} m²\nK = P⁻/(P⁻ + R) = ${f(c.Pm,4)}/${f(c.Pm+x.R,4)} = ${f(c.K,4)}\nε = y − ĥ⁻ = ${f(x.y)} − ${f(c.hm,5)} = ${f(c.e,4)} m  (${c.e>0?'sensor says higher':c.e<0?'sensor says lower':'agree'})\nwidths: prediction σ ${f(Math.sqrt(c.Pm),3)} m vs sensor σ ${f(Math.sqrt(x.R),3)} m → trust ${c.K>.5?'the sensor more':c.K<.5?'the prediction more':'both equally'}`;
+  else t=`ĥ⁺ = ĥ⁻ + Kε = ${f(c.hm,5)} + ${f(c.K,4)} × ${sg(c.e)} = ${f(c.hp,5)} m\nP⁺ = (1 − K)P⁻ = ${f(1-c.K,4)} × ${f(c.Pm,4)} = ${f(c.Pp,4)} m²   σ⁺ = ${f(Math.sqrt(c.Pp),4)} m\nσ: prediction ${f(Math.sqrt(c.Pm),3)} | reading ${f(Math.sqrt(x.R),3)} | corrected ${f(Math.sqrt(c.Pp),3)} m  (smallest)`;
+  $('p1_read').textContent=t}
+document.querySelectorAll('[data-p1]').forEach(b=>b.onclick=()=>goP1(+b.dataset.p1));$('p1_next').onclick=()=>goP1(P1.i+1);
+['s_P','s_v','s_Q','s_R','s_y','s_fQ','s_fR'].forEach(id=>$(id).oninput=drawP1);['t_gap','t_bias','t_gust'].forEach(id=>$(id).onchange=drawP1);
+$('b_seed').onclick=()=>{S.seed++;drawP1()};
+$('b_p13').onclick=()=>{resetCyc();drawP1()};
+$('b_next').onclick=()=>{const y=num('s_y'),c=cycle(S.h,S.P,.4,.25,.01,y,.05);S.hist.push({y,K:c.K,hp:c.hp,Pp:c.Pp});S.h=c.hp;S.P=c.Pp;$('s_y').value=S.hist.length===1?2.30:clamp(+(S.h+.1).toFixed(2),1.5,3);drawP1()};
+
+/* calculator */
+const KC={};
+function drawK(){const h0=num('k_h'),P0=num('k_P'),v=num('k_v'),dt=num('k_dt'),Q=num('k_Q'),R=num('k_R');
+  const ys=$('k_ys').value.split(',').map(s=>s.trim()).filter(s=>s.length).map(s=>s==='-'?null:parseFloat(s));let h=h0,P=P0;const out=[],rows=[];
+  ys.forEach((y,i)=>{const c=cycle(h,P,v,dt,Q,y,R);rows.push(c);
+    out.push(`cycle ${i+1}${c.miss?'  (no reading: predict only)':''}\n  ĥ⁻ = ${f(h,5)} + ${f(v)} × ${f(dt)} = ${f(c.hm,5)}    P⁻ = ${f(P,4)} + ${f(Q)} = ${f(c.Pm,4)}`+
+      (c.miss?`\n  carry ĥ = ${f(c.hp,5)} m, P = ${f(c.Pp,4)} m²`:`\n  K = ${f(c.Pm,4)}/(${f(c.Pm,4)} + ${f(R)}) = ${f(c.K,4)}    ε = ${f(y)} − ${f(c.hm,5)} = ${f(c.e,4)}\n  ĥ⁺ = ${f(c.hm,5)} + ${f(c.K,4)} × ${sg(c.e)} = ${f(c.hp,5)} m    P⁺ = ${f(1-c.K,4)} × ${f(c.Pm,4)} = ${f(c.Pp,4)} m²  (σ ${f(Math.sqrt(c.Pp),3)} m)`));h=c.hp;P=c.Pp});
+  KC.rows=rows;$('k_out').textContent=out.join('\n')||'enter at least one reading'}
+['k_h','k_P','k_v','k_dt','k_Q','k_R','k_ys'].forEach(id=>$(id).oninput=drawK);
+
+/* ================= PART 2 ================= */
+const S2={seed:3};
+const SH5=s=>10*s**3-15*s**4+6*s**5;
+function vTrue(t){const seg=[[2,4,0,.6],[9,11,.6,-.4],[15,17,-.4,0]];let v=0;for(const[a,b,v0,v1] of seg){if(t<a)return v;if(t<=b)return v0+(v1-v0)*SH5((t-a)/(b-a));v=v1}return v}
+function kf2(o){const r=rng(o.seed||3),n=Math.round(TEND/DT),noise=o.noise!==false;let h=2.0,x=[2.0,0],P=[[.04,0],[0,.25]];const Qm=[[.001,0],[0,o.qv]];
+  const ts=[],hs=[],vs=[],ys=[],xh=[],xv=[],sv=[],Kh=[],Kv=[];
+  for(let k=0;k<=n;k++){const t=k*DT;if(k>0)h+=.5*(vTrue(t-DT)+vTrue(t))*DT;const y=h+(noise?Math.sqrt(RT)*gauss(r):0);
+    if(k>0){const r2=step2(x,P,o.qv,o.R,y,Qm);x=r2.x;P=r2.P;Kh.push(r2.K[0]);Kv.push(r2.K[1])}else{Kh.push(NaN);Kv.push(NaN)}
+    ts.push(t);hs.push(h);vs.push(vTrue(t));ys.push(k?y:NaN);xh.push(x[0]);xv.push(x[1]);sv.push(Math.sqrt(P[1][1]))}
+  return{ts,hs,vs,ys,xh,xv,sv,Kh,Kv,P}}
+function step2(x,P,qv,R,y,Qm,dt=DT){Qm=Qm||[[.001,0],[0,qv]];
+  const xm=[x[0]+dt*x[1],x[1]];
+  const FP=[[P[0][0]+dt*P[1][0],P[0][1]+dt*P[1][1]],[P[1][0],P[1][1]]];
+  const Pm=[[FP[0][0]+dt*FP[0][1]+Qm[0][0],FP[0][1]+Qm[0][1]],[FP[1][0]+dt*FP[1][1]+Qm[1][0],FP[1][1]+Qm[1][1]]];
+  const Sx=Pm[0][0]+R,K=[Pm[0][0]/Sx,Pm[1][0]/Sx],e=y-xm[0];
+  const xp=[xm[0]+K[0]*e,xm[1]+K[1]*e];
+  const Pp=[[(1-K[0])*Pm[0][0],(1-K[0])*Pm[0][1]],[Pm[1][0]-K[1]*Pm[0][0],Pm[1][1]-K[1]*Pm[0][1]]];
+  return{xm,Pm,K,e,x:xp,P:Pp,Sx}}
+const STP2=[
+ {sl:['qv','R'],seed:true,view:'kf2',
+  text:`<p><b>Height and velocity together (p24–25).</b> Now pretend nobody tells you v. Put it in the state: <b>x = [h; v]</b>. The sensor still reads only height.</p>
+  <p><b>F = [1 Δt; 0 1]</b> says "h moves by vΔt, and v stays the same unless noise changes it". <b>H = [1 0]</b> says "the sensor sees h and not v". The four jobs are the same as in Part 1. The scalars just become matrices:</p>
+  <table><tr><th>job</th><th>scalar (Part 1)</th><th>matrix (p25)</th></tr>
+  <tr><td>predict</td><td>ĥ⁻ = ĥ⁺ + vΔt, P⁻ = P⁺ + Q</td><td>x̂⁻ = Fx̂⁺, P⁻ = FP⁺Fᵀ + Q</td></tr>
+  <tr><td>disagreement</td><td>ε = y − ĥ⁻</td><td>ε = y − Hx̂⁻</td></tr>
+  <tr><td>gain</td><td>K = P⁻/(P⁻ + R)</td><td>K = P⁻Hᵀ(HP⁻Hᵀ + R)⁻¹</td></tr>
+  <tr><td>correct</td><td>ĥ⁺ = ĥ⁻ + Kε, P⁺ = (1 − K)P⁻</td><td>x̂⁺ = x̂⁻ + Kε, P⁺ = (I − KH)P⁻</td></tr></table>
+  <p style="margin-top:6px">Watch the bottom plot. <b>v̂ finds the true velocity even though no sensor measures it</b> (p24: "repeated measurements can also inform velocity"). The height keeps drifting from its prediction, and the filter works out which velocity explains that drift.</p>`,
+  q:`H = [1 0] and K is a 2 × 1 column. One reading comes in 0.15 m above the prediction. Which states get corrected?`,
+  a:`<b>Both.</b> K = [K_h; K_v], so h moves by K_h·ε and v by K_v·ε. K_v isn't zero because P⁻ has an off-diagonal term: h was predicted <i>using</i> v, so their errors are linked. In the invented one-step example below: K = [0.503; 0.025], v̂ 0.400 → 0.404 m/s.`},
+ {sl:['th','fx'],ekf:true,view:'ekf',
+  text:`<p><b>EKF: when the sensor is a curve (p26–29).</b> An accelerometer on a drone held still at pitch θ reads <b>f_x = g₀ sin θ</b> (p26). That's a curve, not a straight line like "the sensor reads h", so the plain Kalman H doesn't exist.</p>
+  <p>The fix: at the current guess θ̂⁻, use the <b>tangent</b> (the local slope) as if it were the straight line. <b>H = dg/dθ = g₀ cos θ̂⁻</b>. Predict the sensor with the real curve, g(θ̂⁻), but use the slope for the gain and P. Then recalculate the slope at the next step (p27–28).</p>
+  <p>Drag θ̂⁻ far from the measured value and watch the tangent (orange) leave the curve (blue). That's the EKF's weak spot (p27).</p>`,
+  q:`p29: θ̂⁻ = 0.20 rad, measured f_x = 2.05 m/s². What are the predicted f_x, H and the residual? What units does the residual have, and what units does the correction have?`,
+  a:`g(0.20) = 9.81 sin 0.20 = <b>1.95 m/s²</b>; H = 9.81 cos 0.20 = <b>9.61 (m/s²)/rad</b>; residual = 2.05 − 1.95 ≈ <b>0.10 m/s²</b>. The residual is in <b>m/s²</b> (sensor units). The gain turns it into an angle correction in <b>rad</b> (state units), p29.`},
+ {sl:[],view:'none',
+  text:`<p><b>Where the estimator sits (p30).</b> Sensors → <b>estimator</b> (state + uncertainty) → controller (T5) → aircraft → sensors. An estimator describes motion. A controller commands motion.</p>
+  <p><b>Real sensors don't arrive together (p31):</b> predict whenever new motion info arrives, and correct when a valid reading arrives, at <b>its</b> timestamp. Match up frames, units, reference heights (h = −z!) and angle conventions. Don't feed the same information in twice as if it were independent. Handle delayed or stale readings on purpose.</p>
+  <p><b>Test before closing the loop (p32):</b></p>
+  <ul class="tight"><li>stationary first: offsets, signs, sensible P</li><li>a known motion vs independent truth</li><li>innovations: a constant offset suggests bias, spikes suggest bad readings</li><li>a missing reading and an unreliable one</li><li>record the error <b>and</b> the reported uncertainty, in simulation or on logged data</li></ul>
+  <p style="margin-top:6px"><span class="tag">added link</span> This is the same structure as <code>robot_localization</code>'s EKF node in ROS 2 (IMU + wheel odometry → pose for Nav2).</p>`,
+  q:`The barometer says 2.30 m, the T5 controller logs z = −2.28 m, and the filter's ε suddenly jumps to −4.6 m. Name two things on p31–32 to check before blaming the filter.`,
+  a:`(1) A <b>sign/convention</b> mismatch: z = −2.28 means h = +2.28, and adding the two the wrong way gives ≈ −4.6 <span class="tag">invented numbers</span>. (2) <b>Timestamps / stale data</b> or a different <b>reference height</b>. p32: "inspect innovations for persistent offsets and unexpected spikes".`}];
+const P2={i:0};
+function goP2(i){P2.i=clamp(i,0,STP2.length-1);const st=STP2[P2.i];press('[data-p2]',document.querySelector(`[data-p2="${P2.i}"]`));
+  $('s_th').value=.2;$('s_fx').value=2.05;$('t_fin').checked=false;$('s_qv').value=-2;$('s_R2').value=.05;
+  $('p2_text').innerHTML=st.text;$('p2_q').innerHTML=`<b>Question:</b> ${st.q}<details><summary>check</summary>${st.a}</details>`;$('p2_next').disabled=P2.i===STP2.length-1;drawP2()}
+function ekf(th,fx,Pm=.01,R=.04){const g=9.81*Math.sin(th),H=9.81*Math.cos(th),e=fx-g,Sx=H*H*Pm+R,K=Pm*H/Sx;return{g,H,e,K,dth:K*e,thp:th+K*e,Pp:(1-K*H)*Pm}}
+function drawP2(){const st=STP2[P2.i];['qv','R','th','fx'].forEach(k=>$('r2_'+k).hidden=!st.sl.includes(k));$('r2_ekf').hidden=!st.ekf;$('r2_seed').hidden=!st.seed;
+  const qv=10**num('s_qv'),R=num('s_R2'),th=num('s_th'),fx=num('s_fx');$('o_qv').value=f(qv,2);$('o_R2').value=f(R)+' m²';$('o_th').value=f(th)+' rad';$('o_fx').value=f(fx)+' m/s²';
+  const CI=css('--ink'),CP=css('--pred'),CM=css('--meas'),CC=css('--corr'),CU=css('--unc'),CW=css('--warn');
+  $('c2_wrap').hidden=st.view==='none';$('p2_leg').hidden=st.view==='none';$('c2b_wrap').hidden=st.view!=='kf2';$('p2b_leg').hidden=st.view!=='kf2';
+  if(st.view==='none'){$('p2_read').textContent=`retain (p33):\n  calculate one scalar predict + correct cycle\n  explain how P, Q, R change confidence and gain\n  handle missing data, recognise sensor bias\n  explain how an EKF extends the same cycle to nonlinear models`;
+    $('p2_side').innerHTML=`<div class="flow"><span class="b">Sensors<small>IMU, height, position</small></span>→<span class="b c2">Estimator<small>x̂ and P (this topic)</small></span>→<span class="b">Controller<small>T5 · vs T6 reference</small></span>→<span class="b">Aircraft<small>T3–T4</small></span>→ back to sensors</div>`;return}
+  $('p2_side').innerHTML='';
+  if(st.view==='kf2'){const W=kf2({qv,R,seed:S2.seed});
+    plot($('c2'),{x:[0,TEND],series:[{xs:W.ts,ys:W.hs,c:CI,w:1.8},{xs:W.ts,ys:W.ys,c:CM,dots:true,r:2,alpha:.7},{xs:W.ts,ys:W.xh,c:CC,w:2.4}],title:'height h [m] (measured)'});
+    legend('p2_leg',[['true h',CI],['readings y',CM],['ĥ',CC]]);
+    plot($('c2b'),{x:[0,TEND],series:[{xs:W.ts,ys:W.vs,c:CI,w:1.8},{xs:W.ts,ys:W.xv,c:CU,w:2.4},{xs:W.ts,ys:W.xv.map((v,i)=>v+2*W.sv[i]),c:CU,w:1,alpha:.5},{xs:W.ts,ys:W.xv.map((v,i)=>v-2*W.sv[i]),c:CU,w:1,alpha:.5}],incl:[-.6,.8],title:'velocity v [m/s] (never measured)'});
+    legend('p2b_leg',[['true v',CI],['v̂ (± 2σ)',CU]]);
+    const one=step2([2.00,.40],[[.04,0],[0,.01]],.005,.05,2.25,[[.01,0],[0,.005]]);P2.one=one;
+    $('p2_read').textContent=`F = [1 ${DT}; 0 1]   H = [1 0]   Q = diag(0.001, ${f(qv,2)})   R = ${f(R)}  (Q, R choices added)\nlast gain K = [${f(W.Kh[W.Kh.length-1],3)}; ${f(W.Kv[W.Kv.length-1],3)}]   v̂ error RMS after 5 s: ${f(rmsE(W.xv,W.vs,20),3)} m/s\nbigger Q on v → v̂ reacts faster but is noisier\n\none step from the p13 numbers + v as a state (invented Q = diag(0.010, 0.005), P⁺ = diag(0.040, 0.010)):\n  x̂⁻ = [2.10; 0.40]   P⁻ = [0.0506 0.0025; 0.0025 0.0150]\n  K = [${f(one.K[0],4)}; ${f(one.K[1],4)}]   ε = 0.15   x̂⁺ = [${f(one.x[0],5)}; ${f(one.x[1],5)}]`;return}
+  // ekf
+  const E=ekf(th,fx),xs=[],ys=[],tg=[];for(let i=0;i<=200;i++){const a=1.4*i/200;xs.push(a);ys.push(9.81*Math.sin(a));tg.push(E.g+E.H*(a-th))}
+  const series=[{xs,ys,c:CP,w:2.4},{xs,ys:tg,c:CM,w:2},{xs:[0,1.4],ys:[fx,fx],c:CI,w:1,dash:[4,4]}];const pts=[{x:th,y:E.g,c:CP,r:5}],vl=[{x:th,c:CU}];
+  if($('t_fin').checked){pts.push({x:E.thp,y:9.81*Math.sin(E.thp),c:CC,r:5})}
+  plot($('c2'),{x:[0,1.4],y:[0,14],series,pts,vlines:vl,title:'predicted f_x [m/s²] vs pitch θ [rad] (p27)'});
+  legend('p2_leg',[['g(θ) = 9.81 sin θ',CP],[`tangent at θ̂⁻ = ${f(th,3)}`,CM],['measured f_x',CI,1]].concat($('t_fin').checked?[['θ̂⁺ after the update',CC]]:[]));
+  const far=Math.min(th+.3,1.4),te=E.g+E.H*(far-th),tr=9.81*Math.sin(far);
+  let t=`predicted sensor  g(θ̂⁻) = 9.81 sin(${f(th,3)}) = ${f(E.g,4)} m/s²\nslope            H = 9.81 cos(${f(th,3)}) = ${f(E.H,4)} (m/s²)/rad\nresidual         ε = ${f(fx)} − ${f(E.g,4)} = ${f(E.e,4)} m/s²\ntangent check 0.3 rad further: curve ${f(tr,4)}, tangent ${f(te,4)} → off by ${f(te-tr,3)} m/s²`;
+  if($('t_fin').checked)t+=`\n\nfinish (invented P⁻ = 0.01 rad², R = 0.04):\n  K = P⁻H/(H²P⁻ + R) = ${f(E.K,4)} rad per m/s²\n  θ̂⁺ = ${f(th,3)} + ${f(E.K,4)} × ${sg(E.e)} = ${f(E.thp,5)} rad\n  exact inverse asin(f_x/9.81) = ${fx<=9.81?f(Math.asin(fx/9.81),5):'n/a'} rad`;
+  $('p2_read').textContent=t;P2.E=E}
+document.querySelectorAll('[data-p2]').forEach(b=>b.onclick=()=>goP2(+b.dataset.p2));$('p2_next').onclick=()=>goP2(P2.i+1);
+['s_qv','s_R2','s_th','s_fx'].forEach(id=>$(id).oninput=drawP2);$('t_fin').onchange=drawP2;$('b_seed2').onclick=()=>{S2.seed++;drawP2()};
+
+function all(){drawP1();drawP2();drawK()}
+goP1(0);goP2(0);drawK();{const h1=location.hash.match(/p1=(\d)/),h2=location.hash.match(/p2=(\d)/);if(h1)goP1(+h1[1]);if(h2)goP2(+h2[1])}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,120)});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
+
+/* ---------- self-test: open with #test ---------- */
+if(location.hash==='#test'){const R=[];const chk=(n,got,exp,tol=1e-3)=>R.push(`${Math.abs(got-exp)<=tol?'PASS':'FAIL'}  ${n}: ${got} vs ${exp}`);
+  let c=cycle(2.00,.040,.40,.25,.010,2.25,.050);
+  chk('p14 h-',c.hm,2.10,1e-9);chk('p14 P-',c.Pm,.050,1e-9);chk('p15 K',c.K,.5,1e-9);chk('p15 eps',c.e,.15,1e-9);chk('p16 h+',c.hp,2.175,1e-9);chk('p16 P+',c.Pp,.025,1e-9);chk('p16 sigma+',Math.sqrt(c.Pp),.158,5e-4);
+  c=cycle(c.hp,c.Pp,.40,.25,.010,2.30,.050);chk('p18 h-',c.hm,2.275,1e-9);chk('p18 P-',c.Pm,.035,1e-9);chk('p18 K',c.K,.412,5e-4);chk('p18 eps',c.e,.025,1e-9);chk('p18 h+',c.hp,2.2853,5e-5);chk('p18 P+',c.Pp,.0206,5e-5);
+  chk('p20 K R=0.05',.05/(.05+.05),.5,1e-9);chk('p20 K R=0.2',.05/(.05+.2),.2,1e-9);chk('p5 sigma',Math.sqrt(.04),.2,1e-9);chk('p21 R',.2**2,.04,1e-9);
+  let h=c.hp,P=c.Pp;for(let i=0;i<2;i++){const m=cycle(h,P,.4,.25,.01,null,.05);h=m.hp;P=m.Pp}chk('gap x2 h (invented)',h,2.4853,5e-5);chk('gap x2 P (invented)',P,.0406,5e-5);
+  {let hh=2,PP=.04,K;for(let i=0;i<300;i++){const m=cycle(hh,PP,.4,.25,.01,hh+.1,.05);hh=m.hp;PP=m.Pp;K=m.K}chk('steady K iterate vs formula',K,steadyK(.01,.05),1e-9);chk('steady K value',steadyK(.01,.05),.35826,1e-5)}
+  {let best=1e9,bk=0;for(let k=0;k<=1e5;k++){const K=k/1e5,v=(1-K)**2*.05+K*K*.05;if(v<best){best=v;bk=K}}chk('min-variance K',bk,.5,1e-5);chk('min-variance P+',best,.025,1e-9)}
+  {const W=simRun({Q:.01,R:.05,bias:true,noise:false});chk('bias, no noise: error → +0.4',W.hp[W.hp.length-1]-W.hs[W.hs.length-1],.4,1e-3)}
+  {const W=simRun({Q:.01,R:.05,gap:true,noise:false});const i0=Math.round(6/DT)-1,i1=Math.round(10/DT)-1;chk('gap: P grows by 16Q',W.Pp[i1]-W.Pp[i0],16*.01,1e-9)}
+  {const W=simRun({Q:.01,R:.05,noise:false});chk('no noise, no faults: estimate = truth',rmsE(W.hp,W.hs),0,1e-9)}
+  const one=step2([2.00,.40],[[.04,0],[0,.01]],.005,.05,2.25,[[.01,0],[0,.005]]);
+  chk('2-state K_h (numpy)',one.K[0],.50311,5e-6);chk('2-state K_v (numpy)',one.K[1],.02484,5e-6);chk('2-state h+',one.x[0],2.17547,5e-6);chk('2-state v+',one.x[1],.40373,5e-6);
+  chk('2-state P+ 11',one.P[0][0],.02516,5e-6);chk('2-state P+ 12',one.P[0][1],.00124,5e-6);chk('2-state P+ 22',one.P[1][1],.01494,5e-6);
+  {const W=kf2({qv:.01,R:.05,noise:false});chk('2-state, no noise: v̂ tracks v at end (|err| < 0.05)',Math.abs(W.xv[W.xv.length-1]-W.vs[W.vs.length-1])<.05?1:0,1)}
+  const E=ekf(.2,2.05);chk('p29 g',E.g,1.95,5e-3);chk('p29 H',E.H,9.61,5e-3);chk('p29 residual',E.e,.10,2e-3);
+  chk('p27 tangent at 1.2',E.g+E.H*1.0,11.563,1e-3);chk('EKF finish K (invented)',E.K,.099696,1e-6);chk('EKF finish θ+ (invented)',E.thp,.210075,1e-6);
+  goP1(5);$('b_next').click();chk('UI next cycle 1 h+',S.h,2.175,1e-9);$('b_next').click();chk('UI next cycle 2 h+',S.h,2.2853,5e-5);chk('UI next cycle 2 P+',S.P,.0206,5e-5);
+  $('k_ys').value='2.25, 2.30, -, -';drawK();chk('calc cycle 2 h+',KC.rows[1].hp,2.2853,5e-5);chk('calc gap P',KC.rows[3].Pp,.0406,5e-5);
+  goP1(0);goP2(0);$('k_ys').value='2.25, 2.30';drawK();
+  const fails=R.filter(x=>x.startsWith('FAIL')).length;$('test').hidden=false;$('test').textContent=`${R.length-fails}/${R.length} pass\n`+R.join('\n');document.title=`TEST ${R.length-fails}/${R.length}`}
+</script>
+</body>
+</html>
