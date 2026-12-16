@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EEEE4064 · CW2 visual guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#18212b;font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1020px;margin:auto;padding:32px 20px 70px}
+header,.row,.controls,.stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #c6d3dd;padding-bottom:12px}
+small,header,b,dt{font-weight:650}small,header{color:#1d6a86;font-size:13px;letter-spacing:.07em}
+a{color:#165e79}h1,h2,h3{line-height:1.16;margin:12px 0}h1{font-size:clamp(32px,5vw,49px);letter-spacing:-.04em}h2{font-size:28px}
+p{margin:10px 0 16px;max-width:80ch}section{margin-top:38px}
+figure,article{margin:0;background:white;border:1px solid #d7dde5;border-radius:12px;padding:18px}
+.grid{display:grid;grid-template-columns:36% 1fr;gap:22px;align-items:center}
+svg,img{display:block;width:100%;height:auto}svg text{font:14px system-ui;fill:#34485a}
+button{font:inherit;font-weight:600;font-size:14px;border:1px solid #bccbd5;color:#18495d;background:white;border-radius:7px;padding:9px 14px;cursor:pointer}
+button[aria-pressed=true],#play{background:#195e79;color:white;border-color:#195e79}
+.controls{gap:6px}input{accent-color:#195e79;flex:1;min-width:80px}
+output,.stats{font-variant-numeric:tabular-nums}.stats{border-block:1px solid #d7dde5;margin:12px 0;padding:12px 0;justify-content:space-around}
+.stats span{font-size:14px}.stats b{display:block;font-size:19px}
+.pass{color:#337226}.fail{color:#ad362e}
+.note{background:#edf4f8;padding:12px 16px;border-left:4px solid #1d6a86;margin:16px 0 0;max-width:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+summary{cursor:pointer;font-weight:600;color:#195e79}details{margin-top:16px}code{font-size:.94em}
+.bar{display:flex;overflow:hidden;border-radius:6px;color:white;text-align:center;font-weight:600;margin:16px 0}.bar span{padding:10px 0}
+ol{padding-left:22px}li{margin-bottom:8px}
+@media(max-width:740px){.grid,.two{grid-template-columns:1fr}main{padding:18px 10px}figure,article{padding:12px}#drive{max-width:350px;margin:auto}.stats{justify-content:start}.stats b{font-size:16px}button{padding:10px}header{font-size:11px}}
+.math{background:#eff5f8;border-left:3px solid #1d6a86;padding:12px;margin:12px 0;font:16px/1.7 Cambria,Georgia,serif;overflow-wrap:anywhere}
+.matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;text-align:center;font:15px/2.25 Consolas,monospace;border-inline:2px solid #34485a;position:relative}
+.matrix span.active{background:#d7edf6;color:#10435b;font-weight:bold}
+.matrix span:nth-child(5n+2){color:#674498}
+.matwrap{display:grid;grid-template-columns:4fr 1fr;gap:12px;max-width:610px;margin:14px auto}
+.matwrap div:last-child .matrix{grid-template-columns:1fr;color:#975114}
+.steps{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px}
+.lesson{margin:22px 0}.lesson h3{font-size:21px}
+pre{padding:14px;background:#1a3344;color:#edf6fc;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 Consolas,monospace}
+.live{font-variant-numeric:tabular-nums}.live output{font-weight:600;color:#195e79}
+.live input{width:100%}
+.lesson svg{max-width:430px;margin:auto}
+@media(max-width:540px){.matrix{font-size:11px}.matwrap{gap:5px}.math{font-size:15px}.lesson h3{font-size:19px}}
+#views svg,#views img{max-width:690px;margin:16px auto}
+#paths{margin-bottom:12px}
+#results{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;background:white}td,th{padding:10px;border-bottom:1px solid #d7dde5}td:first-child,th:first-child{text-align:left}
+@media(max-width:560px){td,th{padding:6px;font-size:13px}}
+</style>
+<main>
+<header>EEEE4064 &nbsp; / &nbsp; ADVANCED CONTROL &nbsp; / &nbsp; CW2 <a href="#setup">MATLAB setup ↓</a></header>
+<nav class="steps"><a href="#seek">1 · Seek</a><a href="#read">2 · Specs</a><a href="#plant">3 · Model</a><a href="#rank">4 · Rank</a><a href="#poles">5 · K and Kₑ</a><a href="#observer">6 · Reference & observer</a><a href="#trace">7 · Signal trace</a><a href="#compare">8 · Evidence</a><a href="#closed-loop">9 · Closed-loop poles</a></nav>
+<section id="seek">
+<small>01 &nbsp; THE SEEK</small>
+<h1>Move 10 mm. Settle in 45 ms.</h1>
+<p>You’re steering the tiny read/write head at the end of a hard drive arm. The motor turns the arm, but the flexible tip can keep moving after the motor slows. Your sensor tells you where the <b style="color:#674498">head</b> is.</p>
+<figure>
+<div class="controls" aria-label="Controller examples">
+<button data-k="A">A · Feedback path</button><button data-k="B">B · Forward path</button>
+<span id="gain"></span></div>
+<div class="grid">
+<div>
+<svg id="drive" viewBox="0 0 340 308" role="img" aria-label="Hard drive schematic. The head travels along an arc from the outer track to the green target track.">
+<defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#b6cad6"/><stop offset=".45" stop-color="#f7fafc"/><stop offset="1" stop-color="#9eb8c9"/></linearGradient></defs>
+<rect x="4" y="20" width="330" height="260" rx="18" fill="#edf1f5"/>
+<circle cx="130" cy="150" r="121" fill="url(#metal)" stroke="#819aab"/>
+<g id="tracks" fill="none" stroke="#849eae" opacity=".55"/>
+<circle cx="130" cy="150" r="31" fill="#51697a"/><circle cx="130" cy="150" r="18" fill="#cedbe2"/>
+<circle cx="130" cy="150" r="62.4" stroke="#34712e" stroke-width="3" fill="none"/>
+<path d="M189 55 A165 165 0 0 0 132 212" fill="none" stroke="#674498" stroke-dasharray="3 4" stroke-width="2"/>
+<g id="arm">
+<path d="M310 165L310 195L140 185L140 175Z" fill="#286984" stroke="#174459"/>
+<path d="M270 173L270 187L188 180Z" fill="#edf1f5"/></g>
+<line id="flex" stroke="#674498" stroke-width="5"/>
+<circle cx="295" cy="180" r="21" fill="#24495e"/><circle cx="295" cy="180" r="10" fill="#b5c9d4"/>
+<circle id="head" r="7" fill="#674498" stroke="white" stroke-width="2"/>
+<text x="203" y="46">Start</text><text x="262" y="219">Motor</text>
+<path d="M125 213L100 240H41" fill="none" stroke="#34712e"/><text x="24" y="259">Target track</text>
+<text x="170" y="302" text-anchor="middle" id="reading"></text>
+</svg>
+</div>
+<div>
+<b style="color:#674498">Head</b> &nbsp; <span style="color:#1d6a86">┄ Motor</span> &nbsp; · &nbsp; position (mm)
+<svg id="pos" role="img" aria-label="Motor and head displacement over time"></svg>
+<b style="color:#a55a12">Applied</b> &nbsp; ┄ Requested &nbsp; · &nbsp; voltage (V)
+<svg id="volt" role="img" aria-label="Requested and limited motor voltage over time"></svg>
+</div>
+</div>
+<div class="row"><button id="play">Play seek</button><input type="range" aria-label="Time in milliseconds" id="time" min="0" max="120" step=".1" value="0"><output id="clock"></output></div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<b>Close-up of the target track</b> · position (mm)
+<svg id="zoom" role="img" aria-label="Settling band from 9.8 to 10.2 mm and overshoot ceiling of 10.4 mm"></svg>
+<p class="note" id="why"></p>
+<details><summary>Where do these curves come from?</summary>
+<p>Both L11 layouts use identical gains, zero initial states and a 10 mm command. The browser integrates the HDD and controller with a 0.02 ms Runge–Kutta step for 120 ms. The limiter acts on the voltage entering the plant. The arm is schematic and playback is slowed down.</p></details>
+</figure>
+</section>
+<section id="read"><small>02 &nbsp; READ THE GRAPH</small><h2>Crossing the track is only the beginning.</h2>
+<div class="two"><article><h3>How far past it?</h3>4% of 10 mm is 0.4 mm. Find the highest point of the purple curve. Anything above <b>10.4 mm</b> fails, even if the head returns immediately.</article>
+<article><h3>When does it stay put?</h3>Read the close-up from right to left. Find the last time the head was outside the green band, <b>9.8–10.2 mm</b>. It must return by 45 ms and stay inside.</article></div>
+<details><summary>Quick check · A peak of 10.3 mm at 30 ms, then settling at 52 ms. Pass?</summary><p>Overshoot passes at 3%. Settling fails by 7 ms. Both tests must pass on the same voltage-limited run.</p></details>
+</section>
+<section id="plant"><small>03 &nbsp; THE GIVEN MODEL · L01–03</small>
+<h2>How does a voltage move the head?</h2>
+<p>Design A starts at 5.414 V. Before deriving that number, follow the voltage through the four rows of the model on <a href="Coursework%202%20Guidelines.pdf#page=2">page 2</a>. Which part moves first?</p>
+<details id="setup"><summary>Set up the MATLAB script · L01–03</summary><pre>% Your name
+%% HDD model and seek
+A = [0       0       1       0
+     0       0       0       1
+    -1.25e4  1.25e4 -512.5   0
+     5e5    -5e5     0      -205];
+B = [0;0;60;0];
+C = [0 1 0 0]; D = 0;
+r = 0.01; x0 = zeros(4,1);
+Vmax = 12; TsMax = 45e-3;
+OSmax = 4; tol = 0.02;</pre>Use metres and seconds in the model. Convert to mm and ms on the plots. The snippets below belong in separate design and simulation sections.</details>
+<article class="lesson live">
+<h3>Read the matrix one row at a time</h3>
+<div class="math">x = [xₘ, xₕ, vₘ, vₕ]ᵀ &nbsp; · &nbsp; ẋ = Ax + Bu<br>y = Cx + Du = [0 1 0 0]x = xₕ &nbsp; (D = 0)</div>
+<p>The dot means rate of change. A position changes at its velocity. A velocity changes at its acceleration. Pick a derivative below to see which terms create it.</p>
+<div class="controls" id="rows"><button>1 · ẋₘ</button><button>2 · ẋₕ</button><button>3 · v̇ₘ</button><button>4 · v̇ₕ</button></div>
+<div class="matwrap"><div><b>A · internal motion</b><div class="matrix" id="matrixA"></div></div><div><b>B · input</b><div class="matrix" id="matrixB"></div></div></div>
+<div id="formula" class="math"></div>
+<label for="sample"><b>Design A</b> · <output id="moment"></output> · first 12 ms</label>
+<input type="range" id="sample" min="0" max="12" value="0" step=".1">
+<div id="state"></div><div class="math" id="sub"></div>
+<p id="meaning"></p>
+<p class="note"><b>Try it.</b> At 0 ms, row 3 gives 60 × 5.414 ≈ 325 m/s². Row 4 gives zero. Move to 1 ms. The motor has pulled ahead, so the flexible connection now accelerates the head. The voltage enters only row 3.</p>
+</article>
+<details><summary>Where does the computer get the next position?</summary>
+<p>Integrate acceleration to get velocity, then integrate velocity to get position. Over the first 0.1 ms, pretending motor acceleration stays at 325 m/s² gives a rough estimate.</p>
+<div class="math">Δvₘ ≈ 325 × 0.0001 = 0.0325 m/s<br>Δxₘ ≈ ½ × 325 × 0.0001² ≈ 1.62 μm</div>
+<p>The actual acceleration changes as the arm moves. The graph uses four derivative evaluations per integration step to account for this.</p></details></section>
+<section id="rank"><small>04 &nbsp; FEASIBILITY · L05–06</small><h2>Can one input control four states?</h2>
+<div class="two">
+<article><h3>Push from the motor</h3>
+<div class="math">𝒞 = [B &nbsp; AB &nbsp; A²B &nbsp; A³B]<br>rank(𝒞) = 4</div>
+<p>B acts directly on vₘ. The dynamics carry that influence to xₘ, then vₕ, then xₕ. Each successive column reaches another state.</p>
+<svg viewBox="0 0 320 85" role="img" aria-label="Input reaches motor velocity, motor position, head velocity and head position"><g text-anchor="middle"><text x="160" y="25">B　　　 AB　　 A²B　　 A³B</text><text x="160" y="61" style="font-size:20px;fill:#195e79">vₘ　→　xₘ　→　vₕ　→　xₕ</text></g></svg>
+<b>Conclusion.</b> We can assign the linear feedback poles. Voltage limits still matter.</article>
+<article><h3>Work back from the head</h3>
+<div class="math">𝒪 = [C; CA; CA²; CA³]<br>rank(𝒪) = 4</div>
+<p>We measure xₕ. Its slope gives vₕ. Rearrange row 4 to see where the motor position is hiding.</p>
+<div class="math">xₘ = xₕ + (v̇ₕ + 205vₕ) / 500000</div>
+<p>One more derivative contains vₘ. This explains observability. In practice we use an observer because differentiating measurements amplifies noise.</p></article></div>
+<details><summary>Check the ranks and identify L08 Case A</summary><pre>% Use A, B, C from step 3
+Rc = ctrb(A,B);
+Ro = obsv(A,C);
+[rank(Rc), rank(Ro)]   % expect [4 4]
+eig(A)  % 0, -506.72, -105.39 +/- 706.86i</pre>
+<p>The pole at zero comes from a common shift in both positions. Expect a tiny roundoff value in MATLAB. This is the integrator behind L08 Case A. The other pair explains why the head can ring. Review <a href="../lecture/L05_summary.html">L05</a> and <a href="../lecture/L06_summary.html">L06</a> if either rank is unclear.</p></details></section>
+<section id="poles"><small>05 &nbsp; DESIGN THE FEEDBACK · L07–11</small>
+<h2>How do 4% and 45 ms become a gain K?</h2>
+<article class="lesson">
+<h3>5a · Begin with the regulator</h3>
+<p><b>Set r = 0 when placing the poles for K.</b> This isolates the regulator dynamics. Restoring the 10 mm reference changes the input driving the linear system and leaves its poles unchanged.</p>
+<div class="math">u = −Kx &nbsp; → &nbsp; ẋ = (A − BK)x</div>
+<p>This derivation assumes full state knowledge and no clipping. Each eigenvalue of A − BK is a pole. Moving the poles changes how fast errors decay and how much the arm oscillates.</p>
+<h3>5b · Estimate a useful pole pair</h3>
+<p>As a starting approximation, imagine one oscillating pair dominates. Write its poles as −σ ± jω<sub>d</sub>. The envelope falls like exp(−σt). Damping ratio ζ controls the size of the first overshoot.</p>
+<div class="two"><div>
+<div class="math">Mₚ = exp(−πζ / √(1 − ζ²)) ≤ 0.04<br>ζ ≥ −ln(0.04) / √(π² + ln²(0.04)) ≈ 0.716<br>Tₛ ≈ 4 / σ ≤ 0.045 s<br>σ ≳ 88.9 s⁻¹</div>
+<p>Start with <b>−100 ± 70j</b>. This gives ζ ≈ 0.819 and Tₛ ≈ 40 ms. For the remaining pair, try <b>−110 ± 695j</b>, near the plant’s flexible mode.</p></div>
+<div><h3>Why this second pair?</h3><p>The original trial placed it at −320 ± 700j. When connected as in L11, the forward controller clipped and the feedback controller settled too late. I tuned both pole pairs and the observer poles together, checking both paths against the same three limits.</p><p>Keeping the second pair near the original oscillatory mode reduced the required voltage in these tests. The two decay rates are close, so the second-order estimate alone cannot certify either response.</p></div></div>
+<h3>5c · Design K for the regulator</h3>
+<pre>p = [-100+70i -100-70i -110+695i -110-695i];
+K = place(A,B,p);
+eig(A-B*K)</pre>
+<div class="math">K ≈ [−42.50, 288.412, −4.958, −0.241]</div>
+<p>K is a row. It converts four estimated states into one voltage. We still need a way to estimate those states from one head measurement.</p>
+</article>
+<article class="lesson" id="ke"><small>L09 · SLIDES 6–10, 14 &nbsp; / &nbsp; L11 · SLIDE 11</small>
+<h3>5d · Design the observer gain Kₑ</h3>
+<p>First we derive the equation that tells us <b>which poles to place</b>. Then we choose the poles and solve for the four numbers in Kₑ. Both steps happen before adding the reference in L11.</p>
+<h4>1 · Where does de/dt = (A − KₑC)e come from?</h4>
+<div class="two">
+<div><b><a href="../../raw/EEEE4064%20-%20L09%20-%20Full-Order%20State%20Observers.pdf#page=6">L09 slide 6 · Plant</a></b>
+<div class="math">dx/dt = Ax + Bu<br>y = Cx</div>
+<p>The HDD receives voltage u. Its sensor measures head position y. Here D = 0.</p></div>
+<div><b><a href="../../raw/EEEE4064%20-%20L09%20-%20Full-Order%20State%20Observers.pdf#page=7">L09 slide 7 · Observer</a></b>
+<div class="math">d x̃/dt = Ax̃ + Bu <b style="color:#674498">+ Kₑ(y − Cx̃)</b><br>ỹ = Cx̃</div>
+<p>Copy the plant model using x̃. Correct the prediction using the difference between measured and predicted head position.</p></div></div>
+<p><b>Why multiply by Kₑ?</b> The sensor gives one number, y − ỹ. The observer has four state derivatives to correct. A 4 × 1 gain column turns that one measurement difference into four corrections.</p>
+<p><b><a href="../../raw/EEEE4064%20-%20L09%20-%20Full-Order%20State%20Observers.pdf#page=8">L09 slide 8 · Subtract the two equations</a></b></p>
+<p>Define the state estimation error e = x − x̃. It has four entries. For this HDD, C = [0 1 0 0], so the one error we can measure is y − ỹ = C(x − x̃) = Ce. We use e for the derivation. The implementation only needs y and its own prediction.</p>
+<div class="math">de/dt = dx/dt − d x̃/dt<br>
+&nbsp; = (Ax + Bu) − [Ax̃ + Bu + <b style="color:#674498">Kₑ(y − Cx̃)</b>]</div>
+<p>Distribute the minus sign across the entire observer equation. Substitute y = Cx. The same voltage drives both models, so the two Bu terms cancel.</p>
+<div class="math">de/dt = Ax <del>+ Bu</del> − Ax̃ <del>− Bu</del> <b style="color:#674498">− Kₑ(Cx − Cx̃)</b><br>
+&nbsp; = A(x − x̃) − KₑC(x − x̃)<br>
+&nbsp; = (A − KₑC)(x − x̃)<br>
+<b>de/dt = (A − KₑC)e</b></div>
+<p class="note"><b><a href="../../raw/EEEE4064%20-%20L09%20-%20Full-Order%20State%20Observers.pdf#page=9">L09 slide 9 · The link to pole placement</a></b><br>
+L07 asks which K makes the poles of A − BK give the desired motion. L09 asks which Kₑ makes the poles of A − KₑC make estimation errors decay. Step 4 gave observability rank 4, so we can place all four observer poles.</p>
+<p><b>2. Choose the observer poles.</b> <a href="../../raw/EEEE4064%20-%20L09%20-%20Full-Order%20State%20Observers.pdf#page=10">L09 slide 10</a> suggests an observer two to five times faster. The slowest regulator poles have real part −100. Choose −300 for the slowest observer pole, giving three times the decay rate. The other three are faster trial choices for this HDD.</p>
+<div class="math">Desired poles &nbsp; −300, −440, −550, −650<br>Desired polynomial &nbsp; (s + 300)(s + 440)(s + 550)(s + 650)</div>
+<p><b>3. Match coefficients.</b> Use <a href="../../raw/EEEE4064%20-%20L09%20-%20Full-Order%20State%20Observers.pdf#page=14">L09 slide 14 · Direct substitution</a> as in the <a href="../../raw/EEEE4064%20-%20L11%20-%20Observers-Based%20Controllers.pdf#page=11">L11 worked example</a>. Write Kₑ = [kₑ₁, kₑ₂, kₑ₃, kₑ₄]ᵀ. Here y = x₂, so C = [0 1 0 0] puts Kₑ in column 2 of KₑC.</p>
+<p>For any state matrix, the characteristic polynomial is the determinant of sI minus that matrix. Here the matrix is A − KₑC, so the minus sign in front of the bracket changes −KₑC to +KₑC.</p>
+<div class="math">det[sI − (A − KₑC)] = det(sI − A + KₑC)<br>
+= (s + 300)(s + 440)(s + 550)(s + 650)<br>
+= s⁴ + 1940s³ + 1377500s² + 422950000s + 47190000000</div>
+<p><b>Where does 717.5 come from?</b> The s³ coefficient is the negative sum of the diagonal entries of A − KₑC. Its diagonal is [0, −kₑ₂, −512.5, −205]. The constant part is 512.5 + 205 = 717.5.</p>
+<div class="math">s³ terms &nbsp; 717.5 + kₑ₂ = 300 + 440 + 550 + 650<br>
+<b>kₑ₂ = 1940 − 717.5 = 1222.5</b></div>
+<details><summary>Work through the other three coefficients</summary>
+<p>The remaining equations are shown in the order you can solve them. Each line introduces one unknown.</p>
+<div class="math">s² &nbsp; 617562.5 + 717.5kₑ₂ + kₑ₄ = 1377500<br>→ kₑ₄ = −117206.25</div>
+<div class="math">s¹ &nbsp; 258812500 + 500000kₑ₁ + 117562.5kₑ₂ + 512.5kₑ₄ = 422950000<br>→ kₑ₁ = 160.97109375</div>
+<div class="math">s⁰ &nbsp; 256250000kₑ₁ + 2562500kₑ₂ + 500000kₑ₃ + 12500kₑ₄ = 47190000000<br>→ kₑ₃ = 8547.158203125</div></details>
+<p><b>4. Compute and verify in MATLAB.</b> MATLAB places the poles of A − BK. To use the same function here, transpose the observer matrix. (A − KₑC)ᵀ = Aᵀ − CᵀKₑᵀ has the same eigenvalues. Use Aᵀ and Cᵀ as inputs, then transpose the returned row into a column.</p>
+<pre>q = [-300 -440 -550 -650];
+Ke = place(A',C',q)';
+eig(A-Ke*C)   % compare with q, in any order</pre>
+<div class="math">Kₑ ≈ [160.971, 1222.5, 8547.158, −117206.25]ᵀ</div>
+<h4>5 · Why does the same Kₑ work for both paths?</h4>
+<p><b>Set r = 0 to find the poles.</b> Look at the two inputs in the diagrams in step 6. Keep the original −K sign and assume the limiter is inactive.</p>
+<div class="two"><div><b>A · Feedback</b><div class="math">Motor receives Nr − Kx̃ → −Kx̃<br>Correction = Kₑ(y − ỹ)</div></div>
+<div><b>B · Forward</b><div class="math">Motor receives −Kx̃<br>Correction = Kₑ[(y − r) − ỹ]<br>→ Kₑ(y − ỹ)</div></div></div>
+<p>With r set to zero, both diagrams reduce to the regulator in <a href="../../raw/EEEE4064%20-%20L11%20-%20Observers-Based%20Controllers.pdf#page=6">L11 slide 6</a>. Restoring the reference changes what drives the system. The coefficients multiplying its states stay the same.</p>
+<div class="math">dx/dt = (A − BK)x + BK e<br>de/dt = (A − KₑC)e</div>
+<p>The estimation error affects the plant, but the plant state does not appear in the error equation here. That one-way coupling is why the <b>closed-loop characteristic polynomial</b> factors.</p>
+<div class="math">det(sI − A + BK) × det(sI − A + KₑC) = 0</div>
+<p>For the HDD, the four chosen regulator poles and four chosen observer poles form the eight closed-loop poles. Multiply the polynomials and take the roots from both sets. The two reference paths can still give different overshoot and settling times.</p>
+<details><summary>What changes when we restore the 10 mm reference?</summary>
+<p>Keep e = x − x̃ and use y = Cx. In A the motor receives Nr in addition to −Kx̃, while the controller’s internal model receives only −Kx̃. In B the correction contains −Kₑr, which becomes +Kₑr when we subtract the controller equation.</p>
+<div class="math">A · de/dt = (A − KₑC)e + <b>BNr</b><br>B · de/dt = (A − KₑC)e + <b>Kₑr</b></div>
+<p>Both use the same matrix A − KₑC. The added terms explain why e itself need not go to zero. For B, interpret the estimate relative to the target. At the target y = r, the signal y − r is zero and ỹ tends to zero too.</p></details>
+<p class="note"><b>Which poles belong to G<sub>C</sub> alone?</b> The controller block has four states and state matrix A − KₑC − BK (<a href="../../raw/EEEE4064%20-%20L11%20-%20Observers-Based%20Controllers.pdf#page=8">L11 slides 7–8</a>). The eight-pole result belongs to the plant and controller connected together.</p>
+<details><summary>How does place connect to L07 coefficient matching?</summary><p>It chooses K so that det(sI − A + BK) equals the polynomial formed by the four desired roots. Complex conjugates multiply into real quadratics.</p><div class="math">[(s + 100)² + 70²] [(s + 110)² + 695²]</div></details>
+</article></section>
+<section id="observer"><small>06 &nbsp; L11 · WHERE DOES r GO?</small>
+<h2>One controller, two ways to introduce the reference</h2>
+<p>Follow <a href="../../raw/EEEE4064%20-%20L11%20-%20Observers-Based%20Controllers.pdf#page=26">L11 slides 26–27</a>. We keep the gains fixed and move the controller between the return path and the forward path.</p>
+<figure class="live">
+<h3>Slide 7 · Turn the observer and K into one transfer function</h3>
+<p>Follow <a href="../../raw/EEEE4064%20-%20L11%20-%20Observers-Based%20Controllers.pdf#page=7">slide 7</a> and <a href="../lecture/L11_summary.html">L11 summary §3</a>. The lecture writes the estimated state as x̃. We keep the lecture’s −K sign when opening the controller in step 7.</p>
+<p><b>1. Substitute the regulator.</b> With r = 0 and no clipping, replace u in the L09 observer by −Kx̃.</p>
+<div class="math">d x̃/dt = Ax̃ + Bu + Kₑ(y − Cx̃)<br>
+&nbsp; &nbsp; = Ax̃ − BKx̃ + Kₑy − KₑCx̃<br>
+&nbsp; &nbsp; = <b style="color:#674498">(A − KₑC − BK)</b>x̃ + Kₑy</div>
+<p><b>2. Take the Laplace transform.</b> For zero initial conditions, collect all terms containing X̃(s) on the left. Then solve for X̃(s).</p>
+<div class="math">(sI − A + KₑC + BK)X̃(s) = KₑY(s)<br>
+X̃(s) = (sI − A + KₑC + BK)⁻¹KₑY(s)<br>
+U(s) = −KX̃(s)</div>
+<p><b>3. Read off the controller.</b> At r = 0 the error entering the forward path is −y. That is why slide 7 divides by −Y(s). The two minus signs cancel.</p>
+<div class="math">G<sub>R</sub>(s) = U(s)/[−Y(s)] = K(sI − A + KₑC + BK)⁻¹Kₑ</div>
+<p><b>4. Add the reference.</b> Slides 26–27 use G<sub>C</sub> for this controller. The plant is G<sub>P</sub>. Put the same G<sub>C</sub> in either lecture diagram below and use Y = G<sub>P</sub>U to solve for Y/R.</p>
+<details><summary>Example 3 · How slides 29–30 find N</summary>
+<p>The lecture reuses the full-order controller from Example 1. Evaluate it at s = 0 to find the feedback-path gain for that type-1 plant.</p>
+<div class="math">G<sub>FOC</sub>(s) = (1511s² + 1166s + 1024)/(s³ + 22s² + 185s + 754)<br>N = G<sub>FOC</sub>(0) = 1024/754 ≈ 1.358</div>
+<p>These numbers are for the lecture plant only.</p></details>
+<h3>Build the shared blocks</h3>
+<pre>Gp = ss(A,B,C,0);
+Gc = ss(A-Ke*C-B*K,Ke,K,0);</pre>
+<p>For Simulink, use these four arguments in each State-Space block and start both at zero. The slides show the linear loops. In the coursework model, place the ±12 V limiter immediately before the HDD in both layouts.</p>
+<div class="controls" id="paths"><button aria-pressed="true">A · Feedback path</button><button aria-pressed="false">B · Forward path</button></div>
+<div id="views">
+<div id="reference-gain"><h3>A · Feedback path</h3><small>L11 · SLIDE 26</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 191" text-anchor="middle" role="img" aria-label="Lecture feedback path. Subtract the controller output from Nr."><title>Lecture feedback path. Subtract the controller output from Nr.</title><defs><marker id="tipfb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="#34485a" d="M0 0L10 5L0 10Z"/></marker></defs><rect width="620" height="100%" rx="9" fill="#f5f7f9"/><text x="16" y="61" style="font:17px Segoe UI,sans-serif;fill:#18212b">r</text><text x="605" y="61" style="font:17px Segoe UI,sans-serif;fill:#18212b">y</text><path d="M26 56H88" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipfb)"/><rect x="89" y="32" width="65" height="48" rx="5" fill="#deedf5" stroke="#697c90"/><text x="121.5" y="62" style="font:17px Segoe UI,sans-serif;fill:#18212b">N</text><path d="M154 56H221" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipfb)"/><text x="187" y="43" style="font:17px Segoe UI,sans-serif;fill:#18212b">Nr</text><circle cx="241" cy="56" r="19" fill="white" stroke="#34485a"/><text x="233" y="58" style="font:17px Segoe UI,sans-serif;fill:#18212b">+</text><text x="244" y="71" style="font:17px Segoe UI,sans-serif;fill:#18212b">−</text><path d="M260 56H395" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipfb)"/><text x="328" y="44" style="font:17px Segoe UI,sans-serif;fill:#18212b">Nr − v</text><rect x="396" y="32" width="110" height="48" rx="5" fill="#dfefdd" stroke="#697c90"/><text x="451" y="62" style="font:17px Segoe UI,sans-serif;fill:#18212b">HDD</text><path d="M506 56H592" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipfb)"/><path d="M553 56V142H482" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipfb)"/><rect x="307" y="118" width="174" height="48" rx="5" fill="#ebe3f7" stroke="#697c90"/><text x="394" y="148" style="font:17px Segoe UI,sans-serif;fill:#18212b">Controller G꜀</text><path d="M307 142H241V76" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipfb)"/><text x="275" y="129" style="font:17px Segoe UI,sans-serif;fill:#18212b">v</text></svg>
+
+<p><b>1. Follow the wires.</b> Send the measured head position y into the controller. Subtract the controller output from Nr before the plant.</p>
+<h4>Inside the same circuit · plant above, observer below</h4>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 345" role="img" text-anchor="middle" aria-label="Nr joins minus K times the state at the plant input. The correction is y minus estimated y."><defs><marker id="cA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path fill="#34485a" d="M0 0L10 5L0 10Z"/></marker><marker id="cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path fill="#a04d0c" d="M0 0L10 5L0 10Z"/></marker></defs><rect width="720" height="345" rx="10" fill="#f5f7f9"/><rect x="60" y="108" width="506" height="218" rx="10" fill="#f0ecf8" stroke="#8970ad" stroke-dasharray="6 4"/><text x="16" y="56" style="font:17px Segoe UI,sans-serif;fill:#a04d0c">r</text><path d="M28 50H52" fill="none" stroke="#a04d0c" stroke-width="3" marker-end="url(#cAr)"/><rect x="53" y="28" width="58" height="44" rx="5" fill="#fae6ce" stroke="#637689"/><text x="82" y="56" style="font:17px Segoe UI,sans-serif;fill:#192c3d">N</text><path d="M111 50H171" fill="none" stroke="#a04d0c" stroke-width="3" marker-end="url(#cAr)"/><text x="139" y="39" style="font:17px Segoe UI,sans-serif;fill:#a04d0c">Nr</text><circle cx="191" cy="50" r="19" fill="white" stroke="#34485a"/><text x="182" y="54" style="font:17px Segoe UI,sans-serif;fill:#192c3d">+</text><text x="194" y="65" style="font:17px Segoe UI,sans-serif;fill:#192c3d">+</text><path d="M305 143H191V70" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><path d="M210 50H292" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><text x="249" y="39" style="font:17px Segoe UI,sans-serif;fill:#192c3d">request</text><rect x="293" y="28" width="90" height="44" rx="5" fill="#fbe6d1" stroke="#637689"/><text x="338" y="56" style="font:17px Segoe UI,sans-serif;fill:#192c3d">±12 V</text><path d="M383 50H465" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><text x="425" y="39" style="font:17px Segoe UI,sans-serif;fill:#192c3d">u</text><rect x="466" y="28" width="94" height="44" rx="5" fill="#dfefdd" stroke="#637689"/><text x="513" y="56" style="font:17px Segoe UI,sans-serif;fill:#192c3d">HDD</text><path d="M560 50H693" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><text x="700" y="39" style="font:17px Segoe UI,sans-serif;fill:#192c3d">y</text><circle cx="616" cy="50" r="4" fill="#34485a"/><path d="M616 50V187" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><text x="632" y="152" style="font:17px Segoe UI,sans-serif;fill:#192c3d">y</text><circle cx="616" cy="207" r="19" fill="white" stroke="#34485a"/><text x="618" y="204" style="font:17px Segoe UI,sans-serif;fill:#192c3d">+</text><text x="605" y="215" style="font:17px Segoe UI,sans-serif;fill:#192c3d">−</text><path d="M616 226V289H470" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><text x="537" y="280" style="font:17px Segoe UI,sans-serif;fill:#674498">y − ỹ</text><rect x="391" y="267" width="78" height="44" rx="5" fill="#e0d5f1" stroke="#637689"/><text x="430" y="295" style="font:17px Segoe UI,sans-serif;fill:#192c3d">Kₑ</text><path d="M391 289H345V235" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><rect x="270" y="179" width="150" height="55" rx="5" fill="white" stroke="#637689"/><text x="345" y="202" style="font:17px Segoe UI,sans-serif;fill:#192c3d">Observer</text><text x="345" y="223" style="font:17px Segoe UI,sans-serif;fill:#192c3d">model + ∫</text><path d="M420 207H487" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><text x="465" y="196" style="font:17px Segoe UI,sans-serif;fill:#192c3d">x̃</text><rect x="488" y="185" width="63" height="44" rx="5" fill="#deedf5" stroke="#637689"/><text x="519.5" y="213" style="font:17px Segoe UI,sans-serif;fill:#192c3d">C</text><path d="M551 207H596" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><text x="579" y="195" style="font:17px Segoe UI,sans-serif;fill:#192c3d">ỹ</text><circle cx="450" cy="207" r="4" fill="#34485a"/><path d="M450 207V143H386" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><rect x="305" y="121" width="80" height="44" rx="5" fill="#deedf5" stroke="#637689"/><text x="345" y="149" style="font:17px Segoe UI,sans-serif;fill:#192c3d">−K</text><circle cx="191" cy="143" r="4" fill="#34485a"/><path d="M191 143V207H269" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cA)"/><text x="248" y="133" style="font:17px Segoe UI,sans-serif;fill:#192c3d">−Kx̃</text><text x="188" y="297" style="font:17px Segoe UI,sans-serif;fill:#674498">Observer-controller</text></svg>
+<p><b>2. Trace the orange reference wire.</b> It joins the voltage request above the observer. The two plus signs add Nr and −Kx̃. The lower model gets −Kx̃ alone.</p>
+<p>With the original −K block, the measured y enters the correction sum. The motor also receives Nr, which bypasses the controller.</p>
+<div class="math">ỹ = Cx̃<br>d x̃/dt = Ax̃ + B(−Kx̃) + Kₑ[<b>y − ỹ</b>]<br>u<sub>cmd</sub> = Nr − Kx̃</div>
+<p>The internal model receives −Kx̃ while the motor receives Nr − Kx̃. The internal ỹ can differ from y even at steady state.</p>
+<p><a href="#trace">Inspect this junction at 0, 1 and 5 ms ↓</a></p>
+<p><b>3. Find the closed-loop transfer function.</b> Substitute the voltage into Y = G<sub>P</sub>U and collect the Y terms.</p>
+<div class="math">U = NR − G<sub>C</sub>Y<br>Y = G<sub>P</sub>(NR − G<sub>C</sub>Y)<br>Y/R = NG<sub>P</sub> / (1 + G<sub>P</sub>G<sub>C</sub>)</div>
+<p><b>4. Check tracking.</b> Divide by G<sub>P</sub> to get N/(1/G<sub>P</sub> + G<sub>C</sub>). The HDD has an integrator, so 1/G<sub>P</sub> tends to zero at DC. Set <b>N = G<sub>C</sub>(0) ≈ 541.365 V/m</b> for unity steady-state gain.</p>
+<p><b>5. Predict the first voltage.</b> The controller starts at zero, but r reaches the motor directly. The first voltage is <b>541.365 × 0.01 ≈ 5.414 V</b>.</p>
+<pre>N = dcgain(Gc);
+Tfeedback = N*feedback(Gp,Gc);
+step(r*Tfeedback)  % linear prediction</pre>
+
+<details><summary>Wire A in Simulink</summary><ol>
+<li>Route y into the Gc block. Multiply r by N in a separate branch.</li>
+<li>Subtract the Gc output from Nr using a Sum block.</li>
+<li>Send the request through Saturation [−12, 12] to Gp. Log the applied voltage and head position. Return y to Gc.</li></ol></details></div>
+<div hidden><h3>B · Forward path</h3><small>L11 · SLIDE 26</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 191" text-anchor="middle" role="img" aria-label="Lecture forward path. The controller receives r minus y."><title>Lecture forward path. The controller receives r minus y.</title><defs><marker id="tipff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="#34485a" d="M0 0L10 5L0 10Z"/></marker></defs><rect width="620" height="100%" rx="9" fill="#f5f7f9"/><text x="16" y="61" style="font:17px Segoe UI,sans-serif;fill:#18212b">r</text><text x="605" y="61" style="font:17px Segoe UI,sans-serif;fill:#18212b">y</text><path d="M26 56H84" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipff)"/><circle cx="104" cy="56" r="19" fill="white" stroke="#34485a"/><text x="96" y="58" style="font:17px Segoe UI,sans-serif;fill:#18212b">+</text><text x="107" y="71" style="font:17px Segoe UI,sans-serif;fill:#18212b">−</text><path d="M123 56H204" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipff)"/><text x="164" y="43" style="font:17px Segoe UI,sans-serif;fill:#18212b">r − y</text><rect x="205" y="32" width="164" height="48" rx="5" fill="#ebe3f7" stroke="#697c90"/><text x="287" y="62" style="font:17px Segoe UI,sans-serif;fill:#18212b">Controller G꜀</text><path d="M369 56H435" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipff)"/><text x="402" y="42" style="font:17px Segoe UI,sans-serif;fill:#18212b">u</text><rect x="436" y="32" width="86" height="48" rx="5" fill="#dfefdd" stroke="#697c90"/><text x="479" y="62" style="font:17px Segoe UI,sans-serif;fill:#18212b">HDD</text><path d="M522 56H592" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipff)"/><path d="M558 56V143H104V76" stroke="#34485a" stroke-width="2" fill="none" marker-end="url(#tipff)"/><text x="330" y="132" style="font:17px Segoe UI,sans-serif;fill:#18212b">measured y</text></svg>
+
+<p><b>1. Follow the wires.</b> Subtract the measured head position y from r. Send that difference into the controller. Its output goes to the plant.</p>
+<h4>Inside the same circuit · plant above, observer below</h4>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 345" role="img" text-anchor="middle" aria-label="Reference is subtracted from y before the observer correction. Minus K times the state drives the plant."><defs><marker id="cB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path fill="#34485a" d="M0 0L10 5L0 10Z"/></marker><marker id="cBr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path fill="#a04d0c" d="M0 0L10 5L0 10Z"/></marker></defs><rect width="720" height="345" rx="10" fill="#f5f7f9"/><rect x="60" y="108" width="506" height="218" rx="10" fill="#f0ecf8" stroke="#8970ad" stroke-dasharray="6 4"/><path d="M305 143H191V50H292" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><text x="249" y="39" style="font:17px Segoe UI,sans-serif;fill:#192c3d">request</text><rect x="293" y="28" width="90" height="44" rx="5" fill="#fbe6d1" stroke="#637689"/><text x="338" y="56" style="font:17px Segoe UI,sans-serif;fill:#192c3d">±12 V</text><path d="M383 50H465" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><text x="425" y="39" style="font:17px Segoe UI,sans-serif;fill:#192c3d">u</text><rect x="466" y="28" width="94" height="44" rx="5" fill="#dfefdd" stroke="#637689"/><text x="513" y="56" style="font:17px Segoe UI,sans-serif;fill:#192c3d">HDD</text><path d="M560 50H693" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><text x="700" y="39" style="font:17px Segoe UI,sans-serif;fill:#192c3d">y</text><circle cx="616" cy="50" r="4" fill="#34485a"/><path d="M616 50V113" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><circle cx="616" cy="133" r="19" fill="white" stroke="#34485a"/><text x="614" y="130" style="font:17px Segoe UI,sans-serif;fill:#192c3d">+</text><text x="626" y="141" style="font:17px Segoe UI,sans-serif;fill:#192c3d">−</text><text x="694" y="139" style="font:17px Segoe UI,sans-serif;fill:#a04d0c">r</text><path d="M681 133H636" fill="none" stroke="#a04d0c" stroke-width="3" marker-end="url(#cBr)"/><path d="M616 152V187" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><text x="653" y="176" style="font:17px Segoe UI,sans-serif;fill:#a04d0c">y − r</text><circle cx="616" cy="207" r="19" fill="white" stroke="#34485a"/><text x="618" y="204" style="font:17px Segoe UI,sans-serif;fill:#192c3d">+</text><text x="605" y="215" style="font:17px Segoe UI,sans-serif;fill:#192c3d">−</text><path d="M616 226V289H470" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><text x="537" y="280" style="font:17px Segoe UI,sans-serif;fill:#674498">(y − r) − ỹ</text><rect x="391" y="267" width="78" height="44" rx="5" fill="#e0d5f1" stroke="#637689"/><text x="430" y="295" style="font:17px Segoe UI,sans-serif;fill:#192c3d">Kₑ</text><path d="M391 289H345V235" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><rect x="270" y="179" width="150" height="55" rx="5" fill="white" stroke="#637689"/><text x="345" y="202" style="font:17px Segoe UI,sans-serif;fill:#192c3d">Observer</text><text x="345" y="223" style="font:17px Segoe UI,sans-serif;fill:#192c3d">model + ∫</text><path d="M420 207H487" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><text x="465" y="196" style="font:17px Segoe UI,sans-serif;fill:#192c3d">x̃</text><rect x="488" y="185" width="63" height="44" rx="5" fill="#deedf5" stroke="#637689"/><text x="519.5" y="213" style="font:17px Segoe UI,sans-serif;fill:#192c3d">C</text><path d="M551 207H596" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><text x="579" y="195" style="font:17px Segoe UI,sans-serif;fill:#192c3d">ỹ</text><circle cx="450" cy="207" r="4" fill="#34485a"/><path d="M450 207V143H386" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><rect x="305" y="121" width="80" height="44" rx="5" fill="#deedf5" stroke="#637689"/><text x="345" y="149" style="font:17px Segoe UI,sans-serif;fill:#192c3d">−K</text><circle cx="191" cy="143" r="4" fill="#34485a"/><path d="M191 143V207H269" fill="none" stroke="#34485a" stroke-width="2" marker-end="url(#cB)"/><text x="248" y="133" style="font:17px Segoe UI,sans-serif;fill:#192c3d">−Kx̃</text><text x="188" y="297" style="font:17px Segoe UI,sans-serif;fill:#674498">Observer-controller</text></svg>
+<p><b>2. Trace the orange reference wire.</b> It enters the right-hand sum below the plant. The controller output −Kx̃ now supplies the whole voltage request.</p>
+<p>The outer diagram uses G<sub>C</sub>(r − y). Slide 7 defines G<sub>C</sub> = U/(−Y). Keeping −K inside means reversing the input sign, since −G<sub>C</sub>(y − r) = G<sub>C</sub>(r − y).</p>
+<div class="math">ỹ = Cx̃<br>d x̃/dt = Ax̃ + B(−Kx̃) + Kₑ[<b>(y − r) − ỹ</b>]<br>u<sub>cmd</sub> = −Kx̃</div>
+<p>With a constant reference and inactive limiter, ỹ estimates the head displacement relative to the target. At the target, y − r is zero.</p>
+<p><a href="#trace">Inspect this junction at 0, 1 and 5 ms ↓</a></p>
+<p><b>3. Find the closed-loop transfer function.</b> Substitute the voltage into Y = G<sub>P</sub>U and collect the Y terms.</p>
+<div class="math">U = G<sub>C</sub>(R − Y)<br>Y = G<sub>P</sub>G<sub>C</sub>(R − Y)<br>Y/R = G<sub>C</sub>G<sub>P</sub> / (1 + G<sub>C</sub>G<sub>P</sub>)</div>
+<p><b>4. Check tracking.</b> Divide by G<sub>C</sub>G<sub>P</sub> to get 1/(1 + 1/(G<sub>C</sub>G<sub>P</sub>)). The HDD has an integrator and the controller has nonzero DC gain. The ratio tends to one at DC, so <b>no extra reference gain is needed</b>.</p>
+<p><b>5. Predict the first voltage.</b> The controller starts at zero and has no direct feedthrough. Its input jumps to 10 mm. The first voltage is <b>0 V</b> and begins changing immediately.</p>
+<pre>Tforward = feedback(Gp*Gc,1);
+step(r*Tforward)  % linear prediction</pre>
+
+<details><summary>Wire B in Simulink</summary><ol>
+<li>Connect r to the plus input of a Sum block and y to its minus input.</li>
+<li>Send the sum r − y into the Gc block. Use its output as the voltage request.</li>
+<li>Send the request through Saturation [−12, 12] to Gp. Log the applied voltage and head position. Return y to the minus input.</li></ol></details></div>
+</div>
+</figure></section>
+<section id="trace"><small>07 &nbsp; INSIDE THE L11 BLOCK</small><h2>What changes at the instant we ask for 10 mm?</h2>
+<p>We designed Kₑ in <a href="#ke">step 5d</a>. Now check what reaches it in each method. The diagram uses the <a href="../lecture/L11_summary.html">L11 combined block</a> with −K inside. Its right-hand input is y in A and y − r in B. The difference at the junction drives all four state derivatives through Kₑ.</p>
+<figure class="live"><div class="controls"><button id="modeA">A · Feedback</button><button id="modeB">B · Forward</button></div>
+<svg viewBox="0 0 390 169" role="img" aria-label="Right summing junction. Subtract internal head output from the incoming signal, multiply the difference by Ke and integrate the state derivative." style="max-width:550px;margin:auto">
+<defs><marker id="endArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="#34485a" d="M0 0L10 5L0 10Z"/></marker></defs>
+<g stroke="#34485a" fill="none" stroke-width="2" marker-end="url(#endArrow)"><path d="M375 50H217"/><path d="M14 50H173"/><path d="M195 72V125H105"/></g>
+<circle cx="195" cy="50" r="21" fill="#edf4f8" stroke="#34485a"/><rect x="24" y="104" width="80" height="42" rx="5" fill="#ebe3f7"/>
+<g text-anchor="middle"><text x="185" y="55">−</text><text x="205" y="55">+</text><text x="64" y="131">Kₑ</text>
+<text x="92" y="32" id="leftValue" style="fill:#674498"></text><text x="298" y="32" id="rightValue" style="fill:#195e79"></text><text x="286" y="117">Mismatch</text><text x="286" y="139" id="differenceValue"></text></g></svg>
+<div class="row"><label for="traceTime">Time</label><input type="range" id="traceTime" min="0" max="60" step=".1" value="0"><output id="traceClock"></output></div>
+<div class="controls" id="instants"><button>0 ms</button><button>1 ms</button><button>5 ms</button><button>30 ms</button><button>60 ms</button></div>
+<div class="stats" id="traceValues"></div>
+<b style="color:#195e79" id="inputName"></b> &nbsp; <b style="color:#674498">┄ Internal ỹ</b> · mm
+<svg id="signalPlot" role="img" aria-label="Input and internal head output with a movable time cursor"></svg>
+<p id="traceNote" class="note"></p>
+<div class="math" id="correctionExample"></div>
+<p><b>Read this term carefully.</b> The head estimate changes at the estimated head velocity plus the correction shown above. A large correction changes the slope immediately. The estimate itself changes continuously.</p>
+</figure>
+<article class="lesson"><h3>What do we check after the graph?</h3>
+<p><b>Observer design.</b> Verify <code>eig(A-Ke*C)</code> against the four poles from step 5d. The graph above shows signals inside the connected controller. The gap between those lines is not a general test of observer pole placement.</p>
+<p><b>Seek performance.</b> L11 Example 3 compares the two step responses. Plot the actual head position y for both and check it against the same 10 mm target. Use the limited simulations for your final results.</p>
+<pre>% Linear comparison after building both methods
+t = 0:2e-5:0.12;
+step(r*Tfeedback,r*Tforward,t)
+legend('A · Feedback','B · Forward')
+grid on</pre></article></section>
+<section id="compare"><small>08 &nbsp; EVIDENCE</small><h2>What does the comparison actually show?</h2>
+<p>Use these browser results as checkpoints when building MATLAB and Simulink. Both designs use a 10 mm seek, zero initial estimates and the same voltage limit.</p>
+<div id="results"></div>
+<p>Both responses stay below the voltage limit, so the linear pole analysis in <a href="#closed-loop">step 9</a> applies throughout these nominal seeks.</p>
+<details><summary>Measure the same quantities on each logged run</summary>
+<pre>% t in seconds, xh in metres, u after saturation
+info = stepinfo(xh,t,r,'SettlingTimeThreshold',tol);
+Ts_ms = 1000*info.SettlingTime;
+OS_pct = info.Overshoot;
+peak_V = max(abs(u));
+passed = info.SettlingTime &lt;= TsMax &amp;&amp; ...
+    OS_pct &lt;= OSmax &amp;&amp; peak_V &lt;= Vmax;</pre>
+<p>Overlay MATLAB and Simulink results for each design. Check the initial estimates, solver steps and sample timing if they disagree. Include one row per implementation in the final table.</p></details>
+<article id="frequency">
+<h3>How fast can the head follow a moving target?</h3>
+<p>Keep the controller connected. Imagine the target oscillates by ±1 μm around a fixed track. Once the transient dies away, the head oscillates at the same frequency. <b>Magnitude</b> tells us how far it moves. <b>Phase</b> tells us how far through the cycle it falls behind.</p>
+<p>Use the closed loop <b>r → xₕ</b> from step 6 with the limiter inactive. For a sinusoid at ω rad/s, evaluate T(s) at s = jω. The amplitude ratio is |T(jω)| and the Bode magnitude is 20 log₁₀|T(jω)| dB.</p>
+<figure>
+<div class="controls"><b style="color:#195e79">A · Feedback ━</b> &nbsp; <b style="color:#674498">B · Forward ┄</b></div>
+<svg id="responsePlot" viewBox="0 0 660 255" role="img" aria-label="Reference to head magnitude versus angular frequency. Both curves fall below minus three decibels near 100 radians per second and rise locally near 640."></svg>
+<label class="controls">ω (rad/s) <input id="omegaSeek" type="range" min="10" max="1000" value="100"><output id="omegaValue" for="omegaSeek"></output></label>
+<div class="stats" id="sineReadout"></div>
+<figcaption>At 100 rad/s, A follows with 0.742 μm amplitude and lags by 69°. B manages 0.667 μm and lags by 88°. Try 640 rad/s to see the higher-frequency mode.</figcaption>
+</figure>
+<script>
+(()=>{
+ // Nominal step 6 numerators, normalised to unity DC gain.
+ // T_A uses the denominator of Gc and T_B uses its numerator.
+ const nums=[[1,1642.5,950268.75,223634765.625,21435799492.189],
+             [331635.91862305,281946391.384529,80002706110.1112,11604591212500]]
+ function response(w,i){
+   let re=0,im=0,phase=0,gain=1
+   for(const c of nums[i]) [re,im]=[c-w*im,w*re]
+   for(const [a,b] of [[100,70],[100,-70],[110,695],[110,-695],[300,0],[440,0],[550,0],[650,0]]){
+     gain*=Math.hypot(a,b)/Math.hypot(a,w-b)
+     phase+=Math.atan2(w-b,a)
+   }
+   gain*=Math.hypot(re,im)/nums[i].at(-1)
+   return [gain,20*Math.log10(gain),((phase-Math.atan2(im,re))*180/Math.PI+360)%360]
+ }
+ const plot=document.getElementById('responsePlot'),slider=document.getElementById('omegaSeek')
+ const X=w=>54+284*Math.log10(w/10),Y=d=>25-5*d
+ let svg=''
+ for(const d of [0,-3,-10,-20,-30,-40])
+   svg+='<path stroke="'+(d===-3?'#407444':'#d7dde5')+'" d="M54 '+Y(d)+'h568"/><text x="46" text-anchor="end" y="'+(Y(d)+4)+'">'+d+'</text>'
+ for(const w of [10,20,50,100,200,500,1000])
+   svg+='<text text-anchor="middle" x="'+X(w)+'" y="245">'+w+'</text>'
+ svg+='<text x="18" y="13">dB</text><text x="307" y="222">rad/s</text>'
+ const colors=['#195e79','#674498']
+ for(const i of [0,1]){
+   let path=''
+   for(let j=0;j<=400;j++){
+     const w=10**(1+j/200)
+     path+=(j?'L':'M')+X(w)+' '+Y(response(w,i)[1])
+   }
+   svg+='<path fill="none" stroke="'+colors[i]+'" stroke-width="2.5" stroke-dasharray="'+(i?'7 4':'none')+'" d="'+path+'"/>'
+ }
+ plot.innerHTML=svg+'<g id="sineMarker"></g>'
+ function update(){
+   const w=Number(slider.value)
+   document.getElementById('omegaValue').value=w
+   let marker='<path stroke="#758695" d="M'+X(w)+' 14v211"/>',labels=''
+   for(const i of [0,1]){
+     const [amp,db,lag]=response(w,i)
+     marker+='<circle cx="'+X(w)+'" cy="'+Y(db)+'" r="4" fill="'+colors[i]+'"/>'
+     labels+='<span><b style="color:'+colors[i]+'">'+(i?'B':'A')+' · '+amp.toFixed(3)+' μm</b>'+db.toFixed(2)+' dB · '+lag.toFixed(1)+'° lag</span>'
+   }
+   document.getElementById('sineMarker').innerHTML=marker
+   document.getElementById('sineReadout').innerHTML=labels
+ }
+ slider.oninput=update
+ update()
+})()
+</script>
+<p><b>Bandwidth.</b> Both start at unity gain (0 dB). Read the first crossing of the green −3 dB line, where the head reproduces about 71% of the target amplitude. B crosses at 93 rad/s and A at 107 rad/s. A tracks faster changes better around this frequency, consistent with its shorter seek. The step test still decides the 45 ms requirement.</p>
+<p><b>Local peak.</b> Near 640 rad/s both curves turn upward before falling again. A reaches −14.1 dB and B reaches −18.9 dB at their respective local peaks. Both attenuate this motion, but A passes more of it. The lightly damped pair in step 9 helps explain the bump. Neither peak exceeds the DC gain.</p>
+<p class="note"><b>What about sensor noise?</b> Add n to the measured position and hold r fixed. Both paths give u/n = −G꜀/(1 + GₚG꜀) in the linear model. They react identically to the same sensor noise despite their different tracking bandwidths. Check this channel again if you change the observer.</p>
+<details><summary>Reproduce magnitude and phase in MATLAB</summary>
+<pre>bode(Tfeedback,Tforward)
+grid on
+legend('Feedback','Forward')
+[bandwidth(Tfeedback), bandwidth(Tforward)]
+w = 500:0.1:800; % isolate the local bump
+for sys = {Tfeedback,Tforward}
+    [peak,j] = max(abs(squeeze(freqresp(sys{1},w))));
+    disp([w(j),20*log10(peak)])
+end
+Unoise = -feedback(Gc,Gp); % measurement noise (m) to voltage (V)</pre></details>
+</article>
+</section>
+<section id="closed-loop"><small>09 &nbsp; FINAL DESIGN CHECK · L09 &amp; L11</small>
+<h2>Entire closed-loop system</h2>
+<p>With the limiter inactive, both paths have the same eight poles. To see where they come from, set r = 0 and combine the four plant states with the four observer states. <a href="../../raw/EEEE4064%20-%20L11%20-%20Observers-Based%20Controllers.pdf#page=6">L11 slide 6</a> gives the characteristic equation.</p>
+<div class="math">det(sI − A + BK) × det(sI − A + KₑC) = 0</div>
+<figure>
+<h3>Closed-loop poles for A and B</h3>
+<p><b style="color:#195e79">× Regulator · A − BK</b> &nbsp; <b style="color:#674498">○ Observer · A − KₑC</b></p>
+<svg id="polePlane" role="img" aria-label="Four regulator poles at minus 100 plus and minus 70 j and minus 110 plus and minus 695 j. Four real observer poles at minus 300, minus 440, minus 550 and minus 650. All eight lie left of the imaginary axis."></svg>
+<p><b>Read across for decay, up or down for oscillation.</b> A pole at −σ ± jω contributes an oscillation at ω rad/s with envelope exp(−σt). The distance left of zero gives σ. All eight poles have negative real parts, so the nominal linear system is internally stable.</p>
+<div class="two">
+<div><b style="color:#195e79">Regulator poles</b>
+<div class="math">−100 ± 70j &nbsp; → &nbsp; τ = 10.00 ms<br>−110 ± 695j &nbsp; → &nbsp; τ = 9.09 ms</div>
+<p>The two pairs decay at similar rates. The 695 rad/s pair oscillates much faster and has low damping (ζ ≈ 0.16). Check the head plot for ringing even though the slower pair has ζ ≈ 0.82.</p></div>
+<div><b style="color:#674498">Observer poles</b>
+<div class="math">−300, −440, −550, −650<br>Slowest τ = 1/300 s ≈ 3.33 ms</div>
+<p>The four observer modes are real. The one closest to zero, −300, determines the slowest exponential decay in the estimation error dynamics.</p></div>
+</div>
+</figure>
+<figure id="tau" class="live" style="margin-top:16px">
+<h3>What is τ (tau)?</h3>
+<p><b>One time constant is how long it takes for a decaying amplitude to fall from 100% to 36.8%.</b> Each additional τ leaves 36.8% of what was left. For a pole with real part −σ, τ = 1/σ seconds.</p>
+<div class="controls" id="tauSteps"><button data-ms="3.3333333333333335">1τ · Observer</button><button data-ms="10">1τ · Regulator</button><button data-ms="40">4τ · Regulator</button></div>
+<div class="stats" aria-live="polite"><span>Time<b id="tauMs"></b></span><span style="color:#195e79">━ Regulator · 10 ms<b id="tauReg"></b></span><span style="color:#674498">┄ Observer · 3.33 ms<b id="tauObs"></b></span></div>
+<svg id="decayPlot" role="img" aria-label="Remaining amplitude versus time. The observer crosses 36.8 percent at 3.33 milliseconds and the regulator at 10 milliseconds."></svg>
+<label for="tauSlider">Move the time marker</label><input type="range" min="0" max="45" value="10" step="any" id="tauSlider">
+<p class="note" id="tauText"></p>
+<p>The slowest observer mode decays <b>3× faster</b> than the slowest regulator mode (10 / 3.33 ≈ 3), within the <a href="../../raw/EEEE4064%20-%20L09%20-%20Full-Order%20State%20Observers.pdf#page=10">L09 guideline</a>. These curves show decay envelopes. Check the actual head position in step 8 for settling time.</p>
+</figure>
+<details><summary>Verify the poles and speed ratio in MATLAB</summary>
+<p>Run this after defining A, B, C, K, Ke, Tfeedback and Tforward. Use the original −K sign convention in step 7. The upper row of blocks describes the plant and the lower row describes the observer-controller.</p>
+<pre>pK = eig(A-B*K);
+pE = eig(A-Ke*C);
+Acl = [A,    -B*K;
+       Ke*C, A-Ke*C-B*K];
+pAll = eig(Acl)
+assert(all(real(pAll) &lt; 0))
+speedRatio = min(-real(pE))/min(-real(pK))
+tau_ms = 1000./(-real(pAll))
+% Both reference paths should have the same eight poles
+pole(Tfeedback)
+pole(Tforward)
+% Compare the zeros and check unit final tracking
+zero(Tfeedback)
+zero(Tforward)
+dcgain(Tfeedback)
+dcgain(Tforward)</pre>
+<p>Use the full closed-loop matrix for the internal stability check. The controller block alone has only four states. Its poles are the eigenvalues of A − KₑC − BK.</p></details>
+<h3>Which design would I choose?</h3>
+<p>The two paths have different reference-to-head zeros. This changes how strongly the step excites each mode. Both have unit DC gain, and both meet all three targets in the nominal simulation.</p>
+<p class="note"><b>Choose A · Feedback for the faster seek.</b> It settles in 31.62 ms, 5.16 ms ahead of B. Its 1.01% overshoot and 5.41 V peak are within the 4% and 12 V limits. B uses 1.42 V less peak voltage and has slightly less overshoot (0.78%). Choose B if reducing peak voltage matters more than the extra seek time.</p>
+<p><b>What remains for CW2?</b> The nominal design and pole checks are complete. Reproduce the limited runs in MATLAB and Simulink, overlay the responses and compare the measured results with step 8. The linear pole test alone cannot certify behaviour during saturation.</p>
+<h3>Submission checklist</h3>
+<div class="bar"><span style="width:10%;background:#46596a">10%</span><span style="width:40%;background:#1d6a86">40%</span><span style="width:30%;background:#674498">30%</span><span style="width:20%;background:#397131">20%</span></div>
+<ol><li><b>10% · Requirements.</b> Define the seek, measured output and limits.</li>
+<li><b>40% · MATLAB.</b> Start with <a href="#setup">the plant and rank checks</a>. Show how gains follow from adjustable parameters.</li>
+<li><b>30% · Simulink.</b> Recreate the loops with labelled signals. Overlay each response with its MATLAB counterpart.</li>
+<li><b>20% · Analysis.</b> Compare settling, overshoot and peak absolute voltage in one table. Plot frequency responses, for example target → head with the limiter inactive. Explain bandwidth and resonant peaks, then justify your choice.</li></ol>
+<p class="note"><b>20 December 2026 · Moodle</b><br>Put your name in the first script comment. Test from a clean workspace and ZIP just the .m and R2025a-compatible .slx files. Export to Previous Version if needed. <a href="Coursework%202%20Guidelines.pdf">Brief</a> · <a href="EEEE4064%20Coursework%202%20Marking%20Rubric.pdf">Rubric</a></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+// The state of the L11 block uses the lecture's -K convention.
+// Internal positions in mm and velocities in mm/s. K acts on SI units.
+const K=[-42.5,288.412083333333,-4.958333333333,-.241225]
+const Ke=[160.97109375,1222.5,8547.158203125,-117206.25]
+const N=541.36498229185
+function run(mode){
+ const fb=mode==='A',a=[],dt=.00002
+ let x=Array(8).fill(0)
+ function signals(z){
+  const internal=-K.reduce((s,k,i)=>s+k*z[i+4],0)/1000
+  const cmd=internal+(fb?N*.01:0),u=Math.max(-12,Math.min(12,cmd))
+  const input=z[1]-(fb?0:10)
+  return {internal,cmd,u,input,correction:input-z[5]}
+ }
+ function motion(m,h,v,w,u){return [v,w,12500*(h-m)-512.5*v+60000*u,500000*(m-h)-205*w]}
+ function f(z){
+  const {u,internal,correction}=signals(z)
+  return motion(...z.slice(0,4),u).concat(motion(...z.slice(4),internal).map((v,j)=>v+Ke[j]*correction))
+ }
+ const add=(d,t)=>x.map((v,i)=>v+t*d[i])
+ for(let i=0;i<=6000;i++){
+  a.push({m:x[0],h:x[1],v:x[2],w:x[3],estimate:x[5],...signals(x)})
+  const b=f(x),c=f(add(b,dt/2)),d=f(add(c,dt/2)),e=f(add(d,dt))
+  x=x.map((v,j)=>v+dt*(b[j]+2*c[j]+2*d[j]+e[j])/6)
+ }
+ return a
+}
+let data,frame,markers=[]
+for(let r=40;r<120;r+=6)$('tracks').innerHTML+='<circle cx="130" cy="150" r="'+r+'"/>'
+function chart(id,lo,hi,ticks,series){
+ const el=$(id),w=el.clientWidth,h=id==='pos'?192:158
+ el.setAttribute('viewBox','0 0 '+w+' '+h)
+ const x=t=>38+(w-54)*t/120,y=v=>18+(hi-v)*(h-46)/(hi-lo)
+ const line=(l,v,r,z,c,d='')=>'<path d="M'+l+' '+v+'L'+r+' '+z+'" stroke="'+c+'" stroke-dasharray="'+d+'"/>'
+ const label=(l,v,s,a='middle')=>'<text x="'+l+'" y="'+v+'" text-anchor="'+a+'" style="font-size:12px">'+s+'</text>'
+ let svg='<defs><clipPath id="clip'+id+'"><rect x="38" y="18" width="'+(w-54)+'" height="'+(h-46)+'"/></clipPath></defs>'
+ if(id==='zoom')svg+='<rect x="38" y="'+y(10.2)+'" width="'+(w-54)+'" height="'+(y(9.8)-y(10.2))+'" fill="#d8efcf"/>'
+ for(const v of ticks)svg+=line(38,y(v),w-16,y(v),v===10.4||Math.abs(v)===12?'#bb4838':v===10?'#397131':'#d8e1e6')+label(32,y(v)+4,v,'end')
+ for(const t of [0,30,60,90,120])svg+=label(t===120?w-1:x(t),h-7,t===120?'120 ms':t,t===120?'end':'middle')
+ svg+=line(x(45),16,x(45),h-28,'#5d6b78','4 3')+label(x(45),12,'45 ms')
+ for(const [field,color,dash] of series){
+ let p=''
+ for(let i=0;i<data.length;i+=5)p+=(i?'L':'M')+x(i/50).toFixed(2)+' '+y(data[i][field]).toFixed(2)
+ svg+='<path clip-path="url(#clip'+id+')" d="'+p+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-dasharray="'+dash+'"/>'
+ }
+ el.innerHTML=svg+'<g id="cursor'+id+'">'+line(0,18,0,h-28,'#263849')+'<circle r="4" fill="'+series.at(-1)[1]+'"/></g>'
+ markers.push(t=>{
+ const g=$('cursor'+id),v=data[Math.round(t*50)][series.at(-1)[0]]
+ g.setAttribute('transform','translate('+x(t)+' 0)')
+ g.lastChild.setAttribute('cy',y(v))
+ g.lastChild.style.display=v<lo||v>hi?'none':''
+ })
+}
+function draw(){
+ markers=[]
+ chart('pos',0,12.5,[0,3,6,9,10.4],[['m','#1d6a86','5 4'],['h','#674498','']])
+ chart('volt',-14,14,[-12,0,6,12],[['cmd','#526272','4 4'],['u','#a55a12','']])
+ chart('zoom',9.5,10.8,[9.6,9.8,10,10.2,10.4,10.7],[['h','#674498','']])
+ inspect()
+}
+function inspect(){
+ const t=+$('time').value,{m,h,u}=data[Math.round(t*50)]
+ $('clock').textContent=t.toFixed(1)+' ms'
+ $('reading').textContent='Head '+h.toFixed(2)+' mm   ·   '+u.toFixed(2)+' V'
+ const angle=v=>50-6.13*v
+ $('arm').setAttribute('transform','rotate('+angle(m)+' 295 180)')
+ function point(v,r){let a=angle(v)*Math.PI/180;return [295-r*Math.cos(a),180-r*Math.sin(a)]}
+ const [x,y]=point(h,165),[l,b]=point(m,155)
+ $('head').setAttribute('cx',x);$('head').setAttribute('cy',y)
+ for(const [key,val] of Object.entries({x1:l,y1:b,x2:x,y2:y}))$('flex').setAttribute(key,val)
+ markers.forEach(fn=>fn(t))
+}
+function stop(){cancelAnimationFrame(frame);$('play').textContent='Play seek'}
+function select(k){
+ stop()
+ data=run(k)
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===String(k)))
+ $('gain').textContent='L11 · Example 3'
+ const peak=Math.max(...data.map(p=>p.h)),os=Math.max(0,(peak-10)*10),ts=(data.findLastIndex(p=>Math.abs(p.h-10)>.2)+1)/50
+ const stat=(name,val,pass)=>'<span>'+name+'<b class="'+(pass?'pass':'fail')+'">'+val+(pass?' ✓':' ✕')+'</b></span>'
+ $('stats').innerHTML=stat('Overshoot ≤ 4%',os.toFixed(2)+'%',os<=4)+stat('Settling ≤ 45 ms',ts.toFixed(2)+' ms',ts<=45)+stat('Peak |u| ≤ 12 V',Math.max(...data.map(p=>Math.abs(p.u))).toFixed(2)+' V',true)
+ $('why').textContent=k==='A'?'Feedback starts at Nr = 5.414 V. The reference reaches the plant immediately. The dashed and solid voltage traces coincide because the limiter stays inactive.':'Forward starts at 0 V. The tracking error immediately changes the controller state derivative. See the first millisecond in step 7.'
+ draw()
+}
+$('time').oninput=()=>{stop();inspect()}
+$('play').onclick=()=>{
+ if($('play').textContent==='Pause'){stop();return}
+ const start=performance.now(),from=+$('time').value>=120?0:+$('time').value
+ $('play').textContent='Pause'
+ function tick(now){
+ const t=from+Math.max(0,now-start)/60
+ $('time').value=t;inspect()
+ if(t<120)frame=requestAnimationFrame(tick);else stop()
+ }
+ frame=requestAnimationFrame(tick)
+}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choosePath(b.dataset.k))
+window.addEventListener('resize',draw)
+const plantA=[[0,0,1,0],[0,0,0,1],[-12500,12500,-512.5,0],[500000,-500000,0,-205]]
+const plantB=[0,0,60,0], baseline=run('A')
+let row=2
+function matrixLesson(){
+ const t=+$('sample').value,{m,h,v,w,u}=baseline[Math.round(t*50)]
+ const z=[m,h,v,w].map(x=>x/1000)
+ const cells=(arr,n)=>arr.map((x,i)=>'<span class="'+(Math.floor(i/n)===row?'active':'')+'">'+x+'</span>').join('')
+ $('matrixA').innerHTML=cells(plantA.flat(),4)
+ $('matrixB').innerHTML=cells(plantB,1)
+ $('moment').textContent=t.toFixed(1)+' ms'
+ $('state').textContent='x = ['+z.map(x=>x.toFixed(6)).join(', ')+']ᵀ in m and m/s. Applied u = '+u.toFixed(3)+' V.'
+ $('formula').textContent=['ẋₘ = vₘ','ẋₕ = vₕ','v̇ₘ = 12500(xₕ − xₘ) − 512.5vₘ + 60u','v̇ₕ = 500000(xₘ − xₕ) − 205vₕ'][row]
+ const terms=[[z[2]],[z[3]],[12500*(z[1]-z[0]),-512.5*z[2],60*u],[500000*(z[0]-z[1]),-205*z[3]]][row]
+ const num=x=>x.toFixed(row<2?6:3)
+ $('sub').textContent=terms.map((x,i)=>i?(x<0?' − ':' + ')+num(Math.abs(x)):num(x)).join('')+' ≈ '+num(terms.reduce((a,b)=>a+b))+(row<2?' m/s':' m/s²')
+ $('meaning').textContent=['The third state is the slope of the motor position curve.','The fourth state is the slope of the measured position curve.','Read left to right. Flexible coupling, velocity damping, then motor drive.','The head feels coupling and damping. There is no direct voltage term.'][row]
+ Array.from($('rows').children).forEach((b,i)=>b.setAttribute('aria-pressed',row===i))
+}
+Array.from($('rows').children).forEach((b,i)=>b.onclick=()=>{row=i;matrixLesson()})
+$('sample').oninput=matrixLesson
+matrixLesson()
+let mode,example
+function traceAtTime(){
+ const t=+$('traceTime').value,p=example[Math.round(t*50)],fb=mode==='A'
+ $('traceClock').textContent=t.toFixed(1)+' ms'
+ const mm=v=>(Math.abs(v)<.0005?0:v).toFixed(3)+' mm'
+ $('leftValue').textContent='ỹ = '+mm(p.estimate)
+ $('rightValue').textContent=(fb?'y':'y − r')+' = '+mm(p.input)
+ $('differenceValue').textContent=mm(p.correction)
+ $('traceValues').innerHTML='<span>Measured y<b>'+mm(p.h)+'</b></span><span>Target r<b>10 mm</b></span><span>Applied voltage<b>'+p.u.toFixed(3)+' V</b></span>'
+ $('traceNote').textContent=fb?'A · At 0 ms the motor gets Nr while the correction is zero. At 60 ms the head is near 10 mm, even though the two internal signals differ. Nr bypasses the controller.':'B · At 0 ms the mismatch is −10 mm. At 1 ms the internal estimate is about −6.35 mm. As the head approaches its target, the relative displacement and its estimate both approach zero.'
+ $('correctionExample').textContent='At '+t.toFixed(1)+' ms, the head correction is kₑ₂ × mismatch = 1222.5 × ('+(p.correction/1000).toFixed(7)+') ≈ '+(Ke[1]*p.correction/1000).toFixed(4)+' m/s.'
+ const svg=$('signalPlot'),w=svg.clientWidth,x=t=>36+t*(w-54)/60,y=v=>99-7*v
+ svg.setAttribute('viewBox','0 0 '+w+' 213')
+ let art=''
+ for(const v of [-10,-5,0,5,10])art+='<path stroke="#d7dde5" d="M36 '+y(v)+'H'+(w-18)+'"/><text x="30" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'
+ for(const n of [0,15,30,45,60])art+='<text text-anchor="'+(n===60?'end':'middle')+'" x="'+(n===60?w-1:x(n))+'" y="202">'+n+(n===60?' ms':'')+'</text>'
+ art+='<path stroke="#445566" d="M'+x(t)+' 14V181"/>'
+ for(const [key,color,dash] of [['input','#195e79','none'],['estimate','#674498','5 3']]){
+ let d=''
+ for(let i=0;i<=3000;i+=5)d+=(i?'L':'M')+x(i/50).toFixed(2)+' '+y(example[i][key]).toFixed(2)
+ art+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-dasharray="'+dash+'"/><circle cx="'+x(t)+'" cy="'+y(p[key])+'" r="4" fill="'+color+'"/>'
+ }
+ svg.innerHTML=art
+}
+function choosePath(k){
+ mode=k
+ select(k)
+ example=data
+ Array.from($('views').children).forEach((view,i)=>{
+ const selected=k===['A','B'][i]
+ view.hidden=!selected
+ $('paths').children[i].setAttribute('aria-pressed',selected)
+ $('mode'+['A','B'][i]).setAttribute('aria-pressed',selected)
+ })
+ $('inputName').textContent=k==='A'?'━ y':'━ y − r'
+ traceAtTime()
+}
+Array.from($('paths').children).forEach((b,i)=>b.onclick=()=>choosePath(['A','B'][i]))
+$('modeA').onclick=()=>choosePath('A')
+$('modeB').onclick=()=>choosePath('B')
+$('traceTime').oninput=traceAtTime
+Array.from($('instants').children).forEach(b=>b.onclick=()=>{$('traceTime').value=parseFloat(b.textContent);traceAtTime()})
+choosePath('A')
+window.addEventListener('resize',traceAtTime)
+$('results').innerHTML='<table><thead><tr><th>Design</th><th>Settling (ms)</th><th>Overshoot (%)</th><th>Peak |u| (V)</th></tr></thead><tbody>'+['A','B'].map(k=>{
+ const a=run(k)
+ return '<tr><td>'+(k==='A'?'A · Feedback':'B · Forward')+'</td><td>'+((1+a.findLastIndex(p=>Math.abs(p.h-10)>.2))/50).toFixed(2)+'</td><td>'+((Math.max(...a.map(p=>p.h))-10)*10).toFixed(2)+'</td><td>'+Math.max(...a.map(p=>Math.abs(p.u))).toFixed(2)+'</td></tr>'
+}).join('')+'</tbody></table>'
+if(location.hash==='#setup')$('setup').open=true
+document.querySelectorAll('a[href="#setup"]').forEach(el=>el.onclick=()=>{$('setup').open=true})
+function drawPolePlane(){
+ const el=$('polePlane'),w=el.clientWidth
+ if(!w)return
+ const compact=w<510,h=compact?302:330
+ const x=s=>42+(s+700)*(w-60)/700,y=v=>28+(800-v)*(h-79)/1600
+ el.setAttribute('viewBox','0 0 '+w+' '+h)
+ const line=(a,b,c,d,color='#d7dde5')=>'<path fill="none" stroke="'+color+'" d="M'+a+' '+b+'L'+c+' '+d+'"/>'
+ const label=(a,b,t,align='middle',color='#34485a')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+align+'" style="font-size:12px;fill:'+color+'">'+t+'</text>'
+ let art=label(4,14,'Imaginary part (rad/s)','start')
+ for(const s of compact?[-600,-400,-200,0]:[-700,-600,-500,-400,-300,-200,-100,0]){
+  art+=line(x(s),y(800),x(s),y(-800),s===0?'#445566':'#d7dde5')+label(x(s),h-32,s)
+ }
+ for(const v of [-700,-350,0,350,700])art+=line(x(-700),y(v),x(0),y(v),v===0?'#445566':'#d7dde5')+label(36,y(v)+4,v,'end')
+ for(const s of [-650,-550,-440,-300]){
+  art+='<circle cx="'+x(s)+'" cy="'+y(0)+'" r="5" fill="white" stroke="#674498" stroke-width="2.5"/>'
+  art+=label(x(s),y(0)+(compact&&[-550,-300].includes(s)?23:-12),s,'middle','#674498')
+ }
+ for(const [s,v] of [[-100,70],[-100,-70],[-110,695],[-110,-695]]){
+  const a=x(s),b=y(v)
+  art+='<path d="M'+(a-5)+' '+(b-5)+'l10 10m0 -10l-10 10" stroke="#195e79" stroke-width="2.5"/>'
+  art+=label(a-10,b+(Math.abs(v)===70?(v>0?-25:34):4),s+(v>0?' + ':' − ')+Math.abs(v)+'j','end','#195e79')
+ }
+ el.innerHTML=art+label(w/2,h-6,'Real part (s⁻¹)')
+}
+drawPolePlane()
+window.addEventListener('resize',drawPolePlane)
+function drawDecay(){
+ const svg=$('decayPlot'),w=svg.clientWidth,t=Number($('tauSlider').value)
+ if(!w)return
+ const x=ms=>48+(w-66)*ms/45,y=p=>215-1.96*p
+ const remaining=(ms,tau)=>100*Math.exp(-ms/tau)
+ const label=(a,b,v,anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" style="font-size:12px">'+v+'</text>'
+ const line=(a,b,c,d,color,dash='')=>'<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="'+color+'" stroke-dasharray="'+dash+'"/>'
+ svg.setAttribute('viewBox','0 0 '+w+' 264')
+ let chart=''
+ for(const p of [100,75,50,100/Math.E,0]){
+  const mark=p>36&&p<37
+  chart+=line(x(0),y(p),x(45),y(p),mark?'#397131':'#d7dde5',mark?'4 3':'')+label(43,y(p)+4,(mark?'36.8':p)+'%','end')
+ }
+ for(const tick of [0,10,20,30,40])chart+=label(x(tick),234,tick)
+ chart+=label((w+30)/2,256,'Time (ms)')+line(x(t),12,x(t),215,'#34485a')
+ for(const [tau,color,id,dash] of [[10,'#195e79','tauReg','none'],[10/3,'#674498','tauObs','6 3']]){
+  let d=''
+  for(let i=0;i<=450;i++)d+=(i?'L':'M')+x(i/10).toFixed(2)+' '+y(remaining(i/10,tau)).toFixed(2)
+  const cy=y(100/Math.E)
+  chart+=line(x(tau),cy,x(tau),215,color,'3 4')+'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.6" stroke-dasharray="'+dash+'"/><circle cx="'+x(tau)+'" cy="'+cy+'" r="4" fill="white" stroke="'+color+'" stroke-width="2"/><circle cx="'+x(t)+'" cy="'+y(remaining(t,tau))+'" r="5" fill="'+color+'"/>'
+  $(id).textContent=remaining(t,tau).toFixed(2)+'%'
+ }
+ svg.innerHTML=chart
+ $('tauMs').textContent=t.toFixed(2)+' ms'
+ for(const b of $('tauSteps').children)b.setAttribute('aria-pressed',Math.abs(t-Number(b.dataset.ms))<.001)
+ $('tauText').textContent=t>=39.13?'At 4τ only 1.83% remains. This is where the estimate of 4τ for 2% settling comes from.':Math.abs(t-10)<.001?'At 10 ms the regulator has gone through one time constant. The observer has already gone through three, leaving only 4.98%.':Math.abs(t-10/3)<.001?'The observer reaches 36.8% first. The regulator still has 71.65% of its starting amplitude.':'Elapsed time in time constants equals t / τ. The regulator has completed '+(t/10).toFixed(2)+'τ and the observer '+(t*0.3).toFixed(2)+'τ.'
+}
+$('tauSlider').oninput=drawDecay
+for(const b of $('tauSteps').children)b.onclick=()=>{$('tauSlider').value=b.dataset.ms;drawDecay()}
+drawDecay()
+window.addEventListener('resize',drawDecay)
+</script></html>
