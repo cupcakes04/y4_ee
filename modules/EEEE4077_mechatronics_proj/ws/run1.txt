@@ -1,0 +1,7 @@
+goal (12.50, 0.00, yaw 0.00) -> SUCCEEDED
+time: 32.8 s sim (49.5 s wall)
+nav2 believes  x +12.291  y +0.000  yaw +0.002
+gazebo truth   x +12.287  y -0.002  yaw +0.002
+pose error     0.4 cm, yaw +0.03 deg
+distance to goal (truth) 0.213 m
+

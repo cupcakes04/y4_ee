@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B6 ICA Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Same graph-paper bench as the A- and B-labs */
+:root{
+  --bg:#f3f6f7; --panel:#ffffff; --ink:#18222b; --muted:#5b6872; --rule:#d9e1e5; --grid:#e8eef1;
+  --in:#0f8a7e;      /* sources s */
+  --out:#d0661b;     /* outputs y / ICA */
+  --mix:#7b8794;     /* mixtures x */
+  --sig:#6b4fc8;     /* accent, whitened z */
+  --gauss:#c0392b;   /* Gaussian reference */
+  --ok:#1d8a3a; --warn:#b42318;
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#11171c; --panel:#182027; --ink:#e4ecf0; --muted:#93a3ad; --rule:#2a353e; --grid:#1f2930;
+  --in:#3cc7b8; --out:#f39a52; --mix:#9aa7b1; --sig:#a993f5; --gauss:#ff7b6b; --ok:#4cc46c; --warn:#ff7b6b; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;
+  padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--f-display);font-weight:600;font-size:1.7rem;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:600;font-size:1.2rem;margin:0 0 4px;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:600;font-size:.98rem;margin:0}
+.lede{max-width:75ch;margin:4px 0 0}
+.src{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);letter-spacing:.02em;margin:4px 0 0}
+.bar,.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.strip{display:flex;flex-direction:column;gap:6px}
+.eqline{font-family:var(--f-mono);font-size:.88rem;overflow-wrap:anywhere}
+.panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
+.panel>header{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
+@media (max-width:820px){.panel{grid-template-columns:minmax(0,1fr)}}
+.plot{position:relative;width:100%;aspect-ratio:16/9}
+.plot.sq{aspect-ratio:1;max-width:440px}
+.plot.short{aspect-ratio:16/6}
+.plot.tall{aspect-ratio:16/12}
+canvas{width:100%;height:100%;display:block;border-radius:6px;background:var(--bg);touch-action:none}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sliders{display:grid;grid-template-columns:auto minmax(100px,1fr) 9ch;gap:4px 10px;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.sliders output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sig)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row .lab{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);min-width:5.5em}
+button{font:inherit;font-size:.82rem;padding:5px 10px;border-radius:5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--sig);color:#fff;border-color:var(--sig)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.read{font-family:var(--f-mono);font-size:.84rem;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0}
+.read dt{color:var(--muted)} .read dd{margin:0;overflow-wrap:anywhere}
+.note{font-size:.9rem;max-width:72ch;margin:0}
+.muted{color:var(--muted)}
+.predict{border-left:3px solid var(--sig);padding:6px 10px;font-size:.9rem;background:var(--bg);border-radius:0 6px 6px 0}
+.predict summary{cursor:pointer;color:var(--sig);font-size:.85rem;margin-top:4px}
+.tag{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);border:1px dashed var(--rule);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.cap{font-size:.8rem;color:var(--muted);margin:0}
+.mono{font-family:var(--f-mono);font-size:.84rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+table.t{border-collapse:collapse;font-family:var(--f-mono);font-size:.8rem;font-variant-numeric:tabular-nums;width:100%}
+table.t th,table.t td{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t tr.sel td{background:var(--bg);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.cin{color:var(--in);font-weight:600} .cout{color:var(--out);font-weight:600} .cmix{color:var(--mix);font-weight:600} .csig{color:var(--sig);font-weight:600}
+.deriv{border-left:3px dotted var(--rule);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.deriv[open]{gap:6px}
+.skip{align-self:flex-start;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.04em;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:normal;max-width:100%;cursor:pointer;list-style:none}
+.deriv p,.deriv div{margin:4px 0}
+.memo{border:1px solid var(--sig);border-radius:6px;padding:8px 12px;font-family:var(--f-mono);font-size:.86rem;background:var(--bg)}
+.steps{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.9rem;margin:0}
+.steps dt{font-family:var(--f-mono);color:var(--sig);font-weight:600}
+.steps dd{margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.card{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;font-size:.88rem;background:var(--bg)}
+.card b{display:block;font-family:var(--f-display)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>B6 ICA lab: separating mixed signals</h1>
+    <p class="lede"><b>Plain version:</b> two microphones each record a blend of two voices. ICA (<b>Independent Component Analysis</b>) gets the two voices back <i>without knowing the voices or the blend</i>. It works because of one fact: <b>a blend looks more bell-shaped (more Gaussian) than the things that went into it</b>. So ICA turns the recordings until each output looks as <i>un</i>-bell-shaped as possible, and those outputs are the voices.</p>
+    <p class="lede"><b>From your world</b> <span class="tag">added</span>: a drone mixer turns (throttle, roll, pitch, yaw) into 4 motor speeds with a fixed matrix. Now suppose you can only log the motor speeds and nobody gives you the mixer. ICA is a way to find the un-mixer from the logs alone, provided the original commands were independent of each other.</p>
+    <p class="src">Source: EEEE3116 B6 “Independent Component Analysis (ICA)” (2026 revised), sl.1–10. Anything not from the slides is tagged <span class="tag">added</span>. The sources in panels 2–4 are random samples I made <span class="tag">invented</span>; panel 5 rebuilds sl.8 exactly.</p>
+  </header>
+
+  <!-- ============ KEY EQUATIONS ============ -->
+  <section class="bar strip" aria-label="Key equations">
+    <h3>What to memorise (the whole lecture in 6 lines)</h3>
+    <div class="eqline"><b>Model</b>: x = A s. Sources s and mixing A both unknown (“blind”). Find W so that y = W x ≈ s <span class="tag">sl.2</span></div>
+    <div class="eqline"><b>Independent</b>: p(s₁, s₂) = p₁(s₁) p₂(s₂) ⇒ E{g(s₁)h(s₂)} = E{g(s₁)}E{h(s₂)} for any g, h. Independent ⇒ uncorrelated, not the reverse <span class="tag">sl.4</span></div>
+    <div class="eqline"><b>CLT</b>: sums of independent things look more Gaussian ⇒ mixtures are more Gaussian than sources ⇒ search for the <b>least Gaussian</b> direction <span class="tag">sl.5</span></div>
+    <div class="eqline"><b>Kurtosis</b> (zero-mean y): kurt(y) = E{y⁴}/(E{y²})² − 3. Gaussian 0, flat &lt; 0 (sub-Gaussian), peaky &gt; 0 (super-Gaussian) <span class="tag">sl.6</span></div>
+    <div class="eqline"><b>3 steps</b>: ① centre ② whiten z = D<sup>−1/2</sup>Eᵀx (cov(z) = I) ③ rotate: w = (cos θ, sin θ), pick θ with largest |kurt(wᵀz)| <span class="tag">sl.7</span></div>
+    <div class="eqline"><b>FastICA</b>: w ← E{z (wᵀz)³} − 3w, then w ← w/‖w‖. <b>Can't recover</b> order, sign, scale; at most one Gaussian source <span class="tag">sl.7</span></div>
+    <details><summary class="cap" style="cursor:pointer">Words: slide term → what it means</summary>
+      <dl class="read" style="margin-top:6px">
+        <dt>source s</dt><dd>the original signals (the voices). Unknown</dd>
+        <dt>mixture x</dt><dd>what the sensors record: each one is a weighted sum of sources. x = A s</dd>
+        <dt>mixing matrix A</dt><dd>the weights. Row i = how much of each source mic i hears. Unknown</dd>
+        <dt>unmixing matrix W</dt><dd>what ICA finds. y = W x. Ideally W = A⁻¹ (up to order, sign, scale)</dd>
+        <dt>blind</dt><dd>neither s nor A is known; only x</dd>
+        <dt>blind source separation</dt><dd>getting s back from x when it's blind. ICA is one way to do it</dd>
+        <dt>uncorrelated</dt><dd>cov = 0: no <i>straight-line</i> link. What PCA (B4) can see</dd>
+        <dt>independent</dt><dd>no link of <i>any</i> shape: knowing s₁ tells you nothing about s₂</dd>
+        <dt>Gaussian</dt><dd>the bell curve (normal distribution)</dd>
+        <dt>CLT</dt><dd>Central Limit Theorem: adding independent things gives something closer to a bell curve</dd>
+        <dt>kurtosis</dt><dd>one number for “how un-bell-shaped”: 0 = bell, negative = flat-topped, positive = sharp peak + long tails</dd>
+        <dt>sub- / super-Gaussian</dt><dd>kurtosis &lt; 0 / &gt; 0</dd>
+        <dt>negentropy J</dt><dd>another “how un-bell-shaped” score, ≥ 0, more robust to outliers than kurtosis</dd>
+        <dt>entropy H</dt><dd>how spread-out/unpredictable a distribution is. The Gaussian has the most for a given variance</dd>
+        <dt>whitening</dt><dd>B4's last step: rotate to PCs and divide each by √λ, so cov = I (a round cloud)</dd>
+        <dt>E, D</dt><dd>eigenvectors (columns of E) and eigenvalues (diagonal D) of cov(x). B4's notation was A and λ</dd>
+        <dt>FastICA</dt><dd>a fast repeat-until-settled rule for finding w, instead of trying every angle</dd>
+        <dt>blind deconvolution</dt><dd>the same problem when the mixing is a filter over time (x = h ∗ s), not a matrix</dd>
+      </dl></details>
+  </section>
+
+  <!-- ============ STORYLINE ============ -->
+  <section class="bar strip" aria-label="Storyline">
+    <h3>Where B6 sits: PCA does half the job</h3>
+    <p class="note">B4's whitening (centre → rotate to PCs → divide by √λ) turns the mixed cloud round, so cov = I. After that, <b>the only mixing left is a rotation</b> (panel 4 shows why). PCA can't pick that rotation: every rotation of a round cloud still has cov = I. ICA picks it using kurtosis instead of variance. <span class="tag">sl.3, 7</span></p>
+    <table class="t" style="max-width:780px">
+      <tr><th></th><th style="text-align:left">PCA (B4)</th><th style="text-align:left">ICA (B6)</th></tr>
+      <tr><td>Goal</td><td style="text-align:left">uncorrelated components (2nd-order statistics: variance, cov)</td><td style="text-align:left">independent components (higher-order: E{y⁴} etc.)</td></tr>
+      <tr><td>Directions</td><td style="text-align:left">orthogonal, ranked by variance</td><td style="text-align:left">not ranked; order, sign and scale are arbitrary</td></tr>
+      <tr><td>Role in ICA</td><td style="text-align:left">step 1–2: centre and whiten</td><td style="text-align:left">step 3: rotate to the most non-Gaussian axes</td></tr>
+    </table>
+    <p class="cap">Table: sl.3, verbatim apart from “step 1–2” (sl.3 calls whitening step 1; sl.7 counts centring separately).</p>
+  </section>
+
+  <!-- ============ PANEL 1 ============ -->
+  <section class="panel" aria-labelledby="h1p">
+    <header>
+      <h2 id="h1p">1 · The cocktail party: what mixing does</h2>
+      <p class="note">Two sources: a <b>4 Hz sine</b> and a <b>3 Hz sawtooth</b>, 2000 samples over 1 s (sl.8). Each “microphone” records x<sub>i</sub> = a<sub>i1</sub>s₁ + a<sub>i2</sub>s₂. The slides use <b>A = [1 0.7; 0.5 1]</b>. Move the cross-talk weights and watch the <b>kurtosis</b> number of each trace (panel 3 explains it; for now: further below 0 = flatter, less bell-like). <span class="tag">sl.2, 8</span></p>
+    </header>
+    <div class="side">
+      <div class="plot tall"><canvas id="c1" aria-label="Sources and mixtures against time"></canvas></div>
+      <div class="legend"><span><span class="sw" style="background:var(--in)"></span>sources s (unknown in real life)</span><span><span class="sw" style="background:var(--mix)"></span>mixtures x = A s (what you record)</span></div>
+    </div>
+    <div class="side">
+      <div class="sliders">
+        <label for="s1b">a₁₂ (mic 1 hears s₂)</label><input id="s1b" type="range" min="0" max="1" step="0.05" value="0.7"><output id="o1b"></output>
+        <label for="s1c">a₂₁ (mic 2 hears s₁)</label><input id="s1c" type="range" min="0" max="1" step="0.05" value="0.5"><output id="o1c"></output>
+      </div>
+      <p class="mono" id="p1A"></p>
+      <table class="t" id="t1"></table>
+      <div class="predict">Default A. The sources have kurtosis −1.50 and −1.20. Will the mixtures be <b>further from 0</b> or <b>closer to 0</b>?
+        <details><summary>check</summary><p class="note">Closer: −0.80 and −0.70 (the slide's numbers; this page recomputes them). Mixing pushes kurtosis towards 0, the Gaussian value. That's the CLT (panel 3) and it's the whole trick of ICA: <b>undo the mixing by going the other way, away from 0</b>.</p></details></div>
+      <div class="predict">Set both weights to 0. What is A, and what are the mixtures?
+        <details><summary>check</summary><p class="note">A = I, so x = s: no mixing, kurtosis unchanged. ICA would have nothing to do.</p></details></div>
+      <div class="predict">Set both weights to 1. Can anything unmix this? <span class="tag">added</span>
+        <details><summary>check</summary><p class="note">No. A = [1 1; 1 1] has det = 0, so both mics record the <b>same</b> signal s₁ + s₂. Two identical recordings hold only one signal's worth of information; there's no A⁻¹. ICA needs A invertible (in practice: the mics must hear the sources in different proportions).</p></details></div>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 2 ============ -->
+  <section class="panel" aria-labelledby="h2p">
+    <header>
+      <h2 id="h2p">2 · Independent is stronger than uncorrelated</h2>
+      <p class="note"><b>Independent</b> = knowing s₁ tells you <i>nothing</i> about s₂. In maths: the joint pdf splits, <b>p(s₁, s₂) = p₁(s₁) p₂(s₂)</b>, and then <b>E{g(s₁) h(s₂)} = E{g(s₁)} E{h(s₂)}</b> for <i>any</i> functions g, h. <b>Uncorrelated</b> only checks one pair, g(s) = h(s) = s. So independent ⇒ uncorrelated, but not the other way round. <span class="tag">sl.4</span></p>
+      <p class="note">Slide example: s₁ uniform on [−1, 1], s₂ = s₁². The cloud is a parabola, so s₂ is completely decided by s₁, yet cov = 0 (the left half's “down” trend cancels the right half's “up”). Use the <b>slice</b> slider: look only at points with s₁ near c, and see whether s₂'s range changes.</p>
+    </header>
+    <div class="side">
+      <div class="plot sq"><canvas id="c2" aria-label="Scatter of s1 against s2"></canvas></div>
+      <div class="row"><span class="lab">pair</span><span class="row" id="b2"></span></div>
+      <div class="sliders">
+        <label for="s2c">slice s₁ ≈ c</label><input id="s2c" type="range" min="-0.95" max="0.95" step="0.05" value="0.8"><output id="o2c"></output>
+      </div>
+    </div>
+    <div class="side">
+      <table class="t" id="t2"></table>
+      <p class="mono" id="p2slice"></p>
+      <p class="cap">E{·} = average over the 1500 points (sample), so expect ±0.01 wobble. Exact values for the s₂ = s₁² case (sl.4): cov = E{s₁³} − E{s₁}E{s₁²} = 0 − 0 = 0; E{s₁²s₂} = E{s₁⁴} = 1/5; E{s₁²}E{s₂} = (1/3)(1/3) = 1/9.</p>
+      <div class="predict">Pair “s₂ = s₁²”. PCA only looks at the covariance matrix. What does it see?
+        <details><summary>check</summary><p class="note">cov(s₁, s₂) = 0, so the covariance matrix is already diagonal: PCA says “nothing to rotate, already uncorrelated”. But the g = h = (·)² test gives 1/5 ≠ 1/9, so they're <b>dependent</b>. Slide's line: “PCA cannot see this; ICA can.”</p></details></div>
+      <div class="predict">Pair “independent”. Move the slice from c = 0 to c = 0.9. Does s₂'s spread in the slice change?
+        <details><summary>check</summary><p class="note">No: s₂ still covers about [−1, 1] whatever c is. That's independence in one picture: <b>fixing s₁ doesn't narrow down s₂</b>. For s₂ = s₁², the slice at c = 0.9 pins s₂ to ≈ 0.81.</p></details></div>
+      <details class="deriv"><summary class="skip">derivation · skippable · the 1/5 and 1/9</summary>
+        <p>Uniform on [−1, 1] has pdf ½, so E{s₁ⁿ} = ½∫₋₁¹ sⁿ ds = 1/(n+1) for even n, 0 for odd n.</p>
+        <p>E{s₁²} = 1/3, E{s₁³} = 0, E{s₁⁴} = 1/5. With s₂ = s₁²: E{s₂} = 1/3.</p>
+        <p>cov = E{s₁s₂} − E{s₁}E{s₂} = E{s₁³} − 0 · (1/3) = 0. &nbsp; g = h = (·)²: E{s₁² s₂} = E{s₁⁴} = 1/5, &nbsp; E{s₁²}E{s₂} = 1/9.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 3 ============ -->
+  <section class="panel" aria-labelledby="h3p">
+    <header>
+      <h2 id="h3p">3 · CLT and kurtosis: “how bell-shaped is it?”</h2>
+      <p class="note"><b>CLT (Central Limit Theorem):</b> add up many independent random things and the total looks Gaussian, whatever each one looked like. So <b>mixtures look more Gaussian than their sources</b>. <span class="tag">sl.5</span></p>
+      <p class="note"><b>Kurtosis</b> is the score ICA uses. For zero-mean y: <b>kurt(y) = E{y⁴} / (E{y²})² − 3</b>. The ratio E{y⁴}/(E{y²})² is 3 for a Gaussian, so the “− 3” makes the Gaussian score 0. Flat-topped, short-tailed shapes score &lt; 0 (<b>sub-Gaussian</b>); a sharp peak with long tails, like speech, scores &gt; 0 (<b>super-Gaussian</b>). The score doesn't change if you scale y, so only the <i>shape</i> counts. <span class="tag">sl.6</span></p>
+    </header>
+    <div class="side">
+      <div class="plot"><canvas id="c3" aria-label="Histogram of the sum with a Gaussian curve"></canvas></div>
+      <div class="legend"><span><span class="sw" style="background:var(--in)"></span>histogram of y (scaled to variance 1)</span><span><span class="sw" style="background:var(--gauss)"></span>Gaussian, same variance</span></div>
+      <div class="row"><span class="lab">signal</span><span class="row" id="b3"></span></div>
+      <div class="sliders">
+        <label for="s3n">n (add n copies)</label><input id="s3n" type="range" min="1" max="8" step="1" value="1"><output id="o3n"></output>
+      </div>
+      <p class="cap">y = sum of n independent copies of the chosen signal, 20 000 samples. A “copy” of the sine is the sine at a random phase.</p>
+    </div>
+    <div class="side">
+      <dl class="read" id="r3"></dl>
+      <table class="t">
+        <tr><th>Signal (sl.6 table)</th><th>Kurtosis</th></tr>
+        <tr><td>square wave</td><td>−2.0</td></tr>
+        <tr><td>sine wave</td><td>−1.5</td></tr>
+        <tr><td>uniform / sawtooth</td><td>−1.2</td></tr>
+        <tr><td>Gaussian noise</td><td>0</td></tr>
+        <tr><td>Laplacian (speech)</td><td>+3.0</td></tr>
+      </table>
+      <div class="predict">Uniform, n = 1 → 2 → 4. The slide's histograms say −1.2, −0.6, −0.3. Spot the pattern before you slide.
+        <details><summary>check</summary><p class="note">It's <b>−1.2 / n</b>. Adding n independent copies divides the kurtosis by n (derivation below, added). That's the CLT as a number: kurtosis heads to 0 as n grows.</p></details></div>
+      <div class="predict">Laplacian (+3). Does adding copies push it up or down?
+        <details><summary>check</summary><p class="note">Down, to +3/n: +1.5, +0.75 … Kurtosis always heads <b>to 0</b>, from either side. That's why ICA maximises <b>|kurt|</b>, not kurt: a speech source sits above 0, a sine below.</p></details></div>
+      <div class="predict">Gaussian. What does n do?
+        <details><summary>check</summary><p class="note">Nothing: a sum of Gaussians is still Gaussian, kurtosis stays 0. Mixing two Gaussians gives no clue about how they were mixed. That's the root of “at most one source may be Gaussian” (panel 4 shows it).</p></details></div>
+      <details class="deriv"><summary class="skip">derivation · skippable · sine −1.5, uniform −1.2</summary>
+        <p><b>Sine</b> (sl.6): over a whole period, sin²θ = (1 − cos 2θ)/2 averages to <b>1/2</b>. sin⁴θ = (sin²θ)² = (1 − 2cos 2θ + cos² 2θ)/4, and cos² 2θ averages to 1/2, so E{sin⁴} = (1 + ½)/4 = <b>3/8</b>. kurt = (3/8)/(1/2)² − 3 = 3/2 − 3 = <b>−1.5</b>.</p>
+        <p><b>Uniform on [−a, a]</b> (sl.6): E{y²} = a²/3, E{y⁴} = a⁴/5. kurt = (a⁴/5)/(a⁴/9) − 3 = 9/5 − 3 = <b>−1.2</b>. a cancels: scale doesn't matter.</p>
+        <p><b>Square wave</b> <span class="tag">added</span>: y = ±a, so E{y⁴} = a⁴ = (E{y²})². kurt = 1 − 3 = <b>−2</b>, the lowest possible.</p>
+      </details>
+      <details class="deriv"><summary class="skip">derivation · skippable · why the sum of n copies has kurt/n <span class="tag">added</span></summary>
+        <p>Take independent, zero-mean, variance-1 sources u₁, u₂ with kurtosis k₁, k₂, and y = a u₁ + b u₂. Expand (a u₁ + b u₂)⁴. Independence and zero mean kill every term with an odd power of u₁ or u₂, leaving</p>
+        <p>E{y⁴} = a⁴E{u₁⁴} + 6a²b² + b⁴E{u₂⁴} &nbsp;and&nbsp; E{y²} = a² + b².</p>
+        <p>Since E{u⁴} = k + 3: &nbsp;<b>kurt(y) = (a⁴k₁ + b⁴k₂) / (a² + b²)²</b>.</p>
+        <p>n equal copies (all a = 1, all k equal): kurt = n·k / n² = <b>k/n</b>. The weights are squared twice on top and the denominator is the square of a sum, so a mixture always sits closer to 0 than the most extreme source.</p>
+      </details>
+      <details class="deriv"><summary class="skip">aside · skippable · negentropy (sl.6, “more robust”)</summary>
+        <p><b>Entropy H</b> measures spread/unpredictability. For a fixed variance the Gaussian has the <b>largest</b> H. So <b>negentropy J(y) = H(y<sub>gauss</sub>) − H(y) ≥ 0</b>, and J = 0 only for a Gaussian. Same job as |kurtosis|.</p>
+        <p>In practice (sl.6): J(y) ∝ [E{G(y)} − E{G(ν)}]², G(u) = log cosh u, ν a unit Gaussian. E{G(ν)} = 0.3746 <span class="tag">added, numerical</span>. log cosh grows like |u|, not u⁴, so one outlier can't swamp it. That's what “more robust” means. The J column in the readout uses this formula.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 4 ============ -->
+  <section class="panel" aria-labelledby="h4p">
+    <header>
+      <h2 id="h4p">4 · The 3 steps as pictures: centre, whiten, rotate</h2>
+      <p class="note">Each dot is one time-sample (s₁, s₂). Two independent <b>uniform</b> sources fill a square (sl.3 panel 1). Mixing shears it into a parallelogram (panel 2). Whitening (B4's chain: centre, rotate to PCs, divide by √λ) makes cov = I, which turns it into a <b>tilted square, a diamond</b> (panel 3). One rotation by the right θ squares it back up (panel 4). Steps: <span class="tag">sl.3, 7</span> &nbsp; mixing A = [1 0.7; 0.5 1] taken from sl.8 <span class="tag">added: sl.3 doesn't give its A</span></p>
+      <dl class="steps">
+        <dt>① centre</dt><dd>x ← x − mean(x). Same as PCA.</dd>
+        <dt>② whiten</dt><dd>z = D<sup>−1/2</sup> Eᵀ x, so cov(z) = I. E, D = eigenvectors (columns) and eigenvalues of cov(x). Eᵀ rotates onto the PCs, D<sup>−1/2</sup> divides each by √λ.</dd>
+        <dt>③ rotate</dt><dd>find a unit w maximising |kurt(wᵀz)|. In 2-D just try every angle: w = (cos θ, sin θ), y₁ = wᵀz = cos θ·z₁ + sin θ·z₂. The second output is the perpendicular direction.</dd>
+      </dl>
+    </header>
+    <div class="side">
+      <div class="row"><span class="lab">step</span><span class="row" id="b4step"></span></div>
+      <div class="plot sq"><canvas id="c4" aria-label="Scatter at the chosen step"></canvas></div>
+      <div class="row"><span class="lab">source 1</span><span class="row" id="b4s1"></span></div>
+      <div class="row"><span class="lab">source 2</span><span class="row" id="b4s2"></span></div>
+    </div>
+    <div class="side">
+      <dl class="read" id="r4"></dl>
+      <div class="plot short"><canvas id="c4k" aria-label="Kurtosis of the rotated output against angle"></canvas></div>
+      <div class="sliders">
+        <label for="s4t">θ (step ④)</label><input id="s4t" type="range" min="0" max="180" step="0.5" value="0"><output id="o4t"></output>
+      </div>
+      <div class="row"><button id="b4fast">FastICA step</button><button id="b4best">jump to best θ</button></div>
+      <p class="cap">Curve: kurt(y₁) = kurt(cos θ·z₁ + sin θ·z₂) for every θ, computed on the whitened cloud. The purple arrow in the scatter is w.</p>
+      <div class="predict">Step ③: the diamond. Roughly how far must you rotate it to make it an upright square? And where will the curve's |kurt| be largest?
+        <details><summary>check</summary><p class="note">About 45° (or 135°: a square has symmetry every 90°). The best-|kurt| points sit exactly where the cloud's edges line up with the axes, i.e. where each output is one pure source. Use “jump to best θ”, then view step ④.</p></details></div>
+      <div class="predict">Make <b>both</b> sources Gaussian. What does the whitened cloud look like, and the curve?
+        <details><summary>check</summary><p class="note">A round blob, and a flat curve near 0. Every rotation looks the same, so there's no “right” θ. That's why <b>at most one source may be Gaussian</b> (sl.7). With one Gaussian and one uniform it still works: the curve still has a clear best θ for the uniform one, and the Gaussian is whatever is left at 90°.</p></details></div>
+      <div class="predict">Make both sources <b>Laplacian</b> (speech-like). Is the best θ now a dip or a peak of the curve?
+        <details><summary>check</summary><p class="note">A peak (kurt &gt; 0). For the uniform sources it was a dip (kurt &lt; 0). Taking |kurt| covers both cases.</p></details></div>
+      <details class="deriv"><summary class="skip">derivation · skippable · why whitening leaves only a rotation</summary>
+        <p>Take the sources to have cov(s) = I (we can't know their scale anyway, so set it to 1). Whitened: z = M x = (M A) s with M = D<sup>−1/2</sup>Eᵀ. Call Q = M A.</p>
+        <p>cov(z) = Q cov(s) Qᵀ = Q Qᵀ. Whitening made cov(z) = I, so <b>Q Qᵀ = I: Q is orthogonal</b>, a rotation (or reflection). So after whitening, z is just the sources rotated. The unknown 4 numbers of A are down to 1 unknown angle. ICA only has to find that angle.</p>
+        <p>And cov(z) = I itself: cov(z) = D<sup>−1/2</sup> Eᵀ C E D<sup>−1/2</sup> = D<sup>−1/2</sup> D D<sup>−1/2</sup> = I, using C = E D Eᵀ (B4).</p>
+      </details>
+      <details class="deriv"><summary class="skip">aside · skippable · what the FastICA button does</summary>
+        <p>sl.7's rule: <b>w ← E{z (wᵀz)³} − 3w</b>, then divide by ‖w‖. One press = one update. Starting from your current θ, it usually lands on the best θ within 2–3 presses; trying every angle is the 2-D shortcut. <span class="tag">added</span>: w can come out flipped (θ + 180°): same line, same source, opposite sign. The angle shown is taken mod 180°.</p>
+        <p>Where it comes from <span class="tag">added</span>: E{z(wᵀz)³} is (¼ of) the gradient of E{(wᵀz)⁴}. With whitened z, kurt(wᵀz) = E{(wᵀz)⁴} − 3 for a unit w. Setting “new w ∝ gradient − 3w” is a fixed-point form of “stop when w is parallel to the gradient”. Exam-wise, use the rule, not this.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 5 ============ -->
+  <section class="panel" aria-labelledby="h5p">
+    <header>
+      <h2 id="h5p">5 · The slide's worked example: unmix the sine and the sawtooth</h2>
+      <p class="note">sl.8, rebuilt. Sources s₁ = sin(2π·4t), s₂ = 3 Hz sawtooth, 2000 samples. A = [1 0.7; 0.5 1], <i>unknown to ICA</i>. ICA sees only x, centres it, whitens it, then scans θ. Each point on the curve: rotate z by θ, take the first row y₁ = cos θ·z₁ + sin θ·z₂, compute its kurtosis. Choose the θ with the largest |kurt|. <span class="tag">sl.8</span></p>
+    </header>
+    <div class="side">
+      <div class="plot tall"><canvas id="c5" aria-label="Outputs y1 and y2 against time, with the true sources faded"></canvas></div>
+      <div class="legend"><span><span class="sw" style="background:var(--out)"></span>ICA outputs y = W x</span><span><span class="sw" style="background:var(--in);opacity:.45"></span>true sources (scaled to variance 1, for comparison only)</span></div>
+      <div class="plot short"><canvas id="c5k" aria-label="Kurtosis of y1 against angle"></canvas></div>
+      <div class="sliders">
+        <label for="s5t">θ</label><input id="s5t" type="range" min="0" max="180" step="0.5" value="0"><output id="o5t"></output>
+      </div>
+      <div class="row"><button id="b5fast">FastICA step</button><button id="b5best">slide's answer θ = 135°</button><button id="b5zero">reset θ = 0</button></div>
+    </div>
+    <div class="side">
+      <table class="t" id="t5"></table>
+      <dl class="read" id="r5"></dl>
+      <div class="predict">At θ = 0, y = z (just whitened). Are the outputs separated yet? Look at their kurtosis and the waveforms.
+        <details><summary>check</summary><p class="note">No. kurt ≈ −0.75 and −0.60, both nearer 0 than the sources, and the waveforms still have both the jumps and the wiggles. <b>Whitening decorrelates but doesn't separate</b>: the job isn't done until the rotation.</p></details></div>
+      <div class="predict">Press “slide's answer”. y₁'s correlation with s₁ is −0.998. Did ICA fail?
+        <details><summary>check</summary><p class="note">No. y₁ is the sine <b>upside down</b>. kurt(−y) = kurt(y) (only even powers), so ICA can't tell the sign. Same for scale (kurtosis ignores it) and order. sl.7: “ICA cannot recover the order, sign or scale of the sources.”</p></details></div>
+      <div class="predict">Now go to θ = 41.5° (the curve's other dip). What's different from 135°?
+        <details><summary>check</summary><p class="note">The outputs swap: y₁ is now the sawtooth (kurt ≈ −1.20) and y₂ the sine. 41.5° and 135° are close to 90° apart: the two sources sit on perpendicular lines in the whitened plane. Order ambiguity, live.</p></details></div>
+      <details class="deriv"><summary class="skip">note · skippable · two things on this curve that the slide doesn't explain <span class="tag">added</span></summary>
+        <p><b>The 135° depends on the eigenvector signs.</b> eig() may return any column of E as −e instead of e. This page uses numpy's choice, which reproduces the slide's 135°. Another choice shifts the curve by 90° or mirrors it, but gives the same two sources up to order and sign.</p>
+        <p><b>The curve is lopsided</b> (the top bump is at 85°, not halfway). For truly independent sources the curve would be (cos⁴φ·k₁ + sin⁴φ·k₂) with φ measured from a source, which is symmetric. The 4 Hz sine and the 3 Hz sawtooth share a 12 Hz component (sin³ makes 12 Hz; the sawtooth has every multiple of 3 Hz), so E{u₁³u₂} = 0.096, not 0: they're not perfectly independent. That's also why the mixtures are at −0.80, not the −0.93 the independence formula predicts. The answer isn't affected: the outputs still match with correlation 0.998.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ APPLICATIONS ============ -->
+  <section class="bar strip" aria-label="Where it is used">
+    <h3>Where ICA and blind deconvolution are used <span class="tag">sl.2, 9</span></h3>
+    <p class="note"><b>Blind deconvolution</b> is the same problem when the mixing is a filter over time, x = h ∗ s with h unknown (∗ = convolution, e.g. a room's echo). Same idea: choose the inverse filter that makes the output <b>as non-Gaussian as possible</b>.</p>
+    <div class="cards">
+      <div class="card"><b>1 · Brain signals (EEG)</b>EEG = electroencephalography, scalp electrodes. Separate eye-blink and muscle artefacts from brain activity, then remove them.</div>
+      <div class="card"><b>2 · Fetal ECG</b>ECG = electrocardiogram. Extract the baby's heartbeat from electrodes on the mother's abdomen, where the mother's ECG dominates.</div>
+      <div class="card"><b>3 · Machine diagnosis</b>Minimum entropy deconvolution: choose the inverse filter that maximises kurtosis, revealing bearing-fault impacts (sharp clicks = super-Gaussian).</div>
+      <div class="card"><b>4 · Audio and comms</b>Separate speakers recorded by several microphones; blind channel equalisation.</div>
+    </div>
+    <p class="note"><b>Common thread (sl.9):</b> real sources are non-Gaussian, and mixing or filtering makes them look more Gaussian.</p>
+    <p class="cap">sl.10 “Summary” is mostly the B4 PCA summary (compression, eigenvectors, fish, applications). Only its last bullet is B6: “ICA: whiten with PCA, then maximise non-Gaussianity to separate independent sources (blind source separation).”</p>
+  </section>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=(v,d=2)=>{if(Math.abs(v)<5e-10)v=0;let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace("-","−")};
+const TAU=2*Math.PI, RAD=Math.PI/180;
+
+/* ---------- maths ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*r());}
+const mean=a=>{let s=0;for(const v of a)s+=v;return s/a.length;};
+function centre(a){const m=mean(a);return a.map(v=>v-m);}
+function moments(a){const m=mean(a);let m2=0,m4=0;for(const v of a){const d=v-m,d2=d*d;m2+=d2;m4+=d2*d2;}m2/=a.length;m4/=a.length;return{m,m2,m4,k:m4/(m2*m2)-3};}
+const kurt=a=>moments(a).k;
+function corr(a,b){const ma=mean(a),mb=mean(b);let sab=0,saa=0,sbb=0;for(let i=0;i<a.length;i++){const p=a[i]-ma,q=b[i]-mb;sab+=p*q;saa+=p*p;sbb+=q*q;}return sab/Math.sqrt(saa*sbb);}
+function cov2(x1,x2){const a=centre(x1),b=centre(x2),n=a.length;let c11=0,c12=0,c22=0;for(let i=0;i<n;i++){c11+=a[i]*a[i];c12+=a[i]*b[i];c22+=b[i]*b[i];}return[[c11/n,c12/n],[c12/n,c22/n]];}
+/* eigen of symmetric 2x2, ascending (numpy eigh order). Sign rule reproduces numpy's E for sl.8:
+   col1 first entry >= 0, col2 = (col1[1], -col1[0]). */
+function eig2(C){const a=C[0][0],b=C[0][1],c=C[1][1];const m=(a+c)/2,r=Math.hypot((a-c)/2,b);const l1=m-r,l2=m+r;
+  let v;if(Math.abs(b)>1e-12)v=[b,l1-a];else v=a<=c?[1,0]:[0,1];
+  const n=Math.hypot(v[0],v[1]);v=[v[0]/n,v[1]/n];if(v[0]<0||(v[0]===0&&v[1]<0))v=[-v[0],-v[1]];
+  return{d:[l1,l2],E:[[v[0],v[1]],[v[1],-v[0]]]};}  /* E[row][col] */
+function whiten(x1,x2){const a=centre(x1),b=centre(x2),C=cov2(a,b),{d,E}=eig2(C);
+  const M=[[E[0][0]/Math.sqrt(d[0]),E[1][0]/Math.sqrt(d[0])],[E[0][1]/Math.sqrt(d[1]),E[1][1]/Math.sqrt(d[1])]]; /* D^-1/2 E^T */
+  const z1=a.map((v,i)=>M[0][0]*v+M[0][1]*b[i]),z2=a.map((v,i)=>M[1][0]*v+M[1][1]*b[i]);return{C,d,E,M,z1,z2,xc:[a,b]};}
+function rot(z1,z2,th){const c=Math.cos(th*RAD),s=Math.sin(th*RAD);return[z1.map((v,i)=>c*v+s*z2[i]),z1.map((v,i)=>-s*v+c*z2[i])];}
+function kcurve(z1,z2){const out=[];for(let t=0;t<=180;t+=0.5){const c=Math.cos(t*RAD),s=Math.sin(t*RAD);let m2=0,m4=0;for(let i=0;i<z1.length;i++){const y=c*z1[i]+s*z2[i],y2=y*y;m2+=y2;m4+=y2*y2;}m2/=z1.length;m4/=z1.length;out.push([t,m4/(m2*m2)-3]);}return out;}
+function bestTheta(cv){let b=cv[0];for(const p of cv)if(Math.abs(p[1])>Math.abs(b[1]))b=p;return b[0];}
+function fastStep(z1,z2,th){const w=[Math.cos(th*RAD),Math.sin(th*RAD)];let g1=0,g2=0;const n=z1.length;
+  for(let i=0;i<n;i++){const p=w[0]*z1[i]+w[1]*z2[i],p3=p*p*p;g1+=z1[i]*p3;g2+=z2[i]*p3;}
+  g1=g1/n-3*w[0];g2=g2/n-3*w[1];let a=Math.atan2(g2,g1)/RAD;a=((a%180)+180)%180;return Math.round(a*2)/2;}
+const mm=(P,Q)=>[[P[0][0]*Q[0][0]+P[0][1]*Q[1][0],P[0][0]*Q[0][1]+P[0][1]*Q[1][1]],[P[1][0]*Q[0][0]+P[1][1]*Q[1][0],P[1][0]*Q[0][1]+P[1][1]*Q[1][1]]];
+const Rm=th=>{const c=Math.cos(th*RAD),s=Math.sin(th*RAD);return[[c,s],[-s,c]];};
+const mstr=(M,d=3)=>"["+fmt(M[0][0],d)+"  "+fmt(M[0][1],d)+"; "+fmt(M[1][0],d)+"  "+fmt(M[1][1],d)+"]";
+
+/* ---------- canvas helpers ---------- */
+function setup(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);return{g,w:r.width,h:r.height};}
+function hline(g,x0,x1,y,col,dash){g.strokeStyle=col;g.lineWidth=1;if(dash)g.setLineDash(dash);g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();g.setLineDash([]);}
+function trace(g,data,x0,x1,ymid,sc,col,lw=1.6,alpha=1){const n=data.length,step=Math.max(1,Math.floor(n/700));g.globalAlpha=alpha;g.strokeStyle=col;g.lineWidth=lw;g.beginPath();
+  for(let i=0;i<n;i+=step){const X=x0+(x1-x0)*i/(n-1),Y=ymid-data[i]*sc;i?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();g.globalAlpha=1;}
+function label(g,txt,x,y,col){g.fillStyle=col||css("--muted");g.font="11px "+css("--f-mono");g.fillText(txt,x,y);}
+function buttons(el,items,cur,on){el.innerHTML="";items.forEach(([k,lab])=>{const b=document.createElement("button");b.textContent=lab;b.dataset.k=k;b.setAttribute("aria-pressed",k===cur);b.onclick=()=>{[...el.children].forEach(c=>c.setAttribute("aria-pressed",c===b));on(k);};el.appendChild(b);});}
+function drawCurve(cv,cvs,th,opts={}){const{g,w,h}=setup(cvs);const pl=44,pr=10,pt=10,pb=20;
+  let lo=Math.min(...cv.map(p=>p[1]),0),hi=Math.max(...cv.map(p=>p[1]),0);if(hi-lo<0.4){const m=(hi+lo)/2;lo=m-0.2;hi=m+0.2;}const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  const X=t=>pl+(w-pl-pr)*t/180,Y=v=>pt+(h-pt-pb)*(hi-v)/(hi-lo);
+  for(const t of[0,45,90,135,180]){g.strokeStyle=css("--grid");g.beginPath();g.moveTo(X(t),pt);g.lineTo(X(t),h-pb);g.stroke();label(g,t+"°",t===180?X(t)-26:X(t)-8,h-5);}
+  hline(g,pl,w-pr,Y(0),css("--gauss"),[4,4]);label(g,"0 = Gaussian",w-pr-80,Y(0)-3,css("--gauss"));
+  const ticks=[lo+pad,(lo+hi)/2,hi-pad];ticks.forEach(v=>label(g,fmt(v,2),2,Y(v)+4));
+  g.strokeStyle=css("--sig");g.lineWidth=2;g.beginPath();cv.forEach((p,i)=>{i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));});g.stroke();
+  const k=cv[Math.round(th*2)][1];g.fillStyle=css("--out");g.beginPath();g.arc(X(th),Y(k),5,0,TAU);g.fill();
+  label(g,"kurt(y₁) at θ = "+th+"°: "+fmt(k,3),pl+6,pt+12,css("--ink"));}
+
+/* ============ PANEL 1 ============ */
+const N5=2000,T5=[...Array(N5).keys()].map(k=>k/N5);
+const S1=T5.map(t=>Math.sin(TAU*4*t)), S2=T5.map(t=>2*((3*t)%1)-1);
+function draw1(){const b=+$("s1b").value,c=+$("s1c").value;$("o1b").textContent=fmt(b);$("o1c").textContent=fmt(c);
+  const X1=S1.map((v,i)=>v+b*S2[i]),X2=S1.map((v,i)=>c*v+S2[i]);const det=1-b*c;
+  $("p1A").innerHTML=`A = [1  ${fmt(b)}; ${fmt(c)}  1] &nbsp; det A = ${fmt(det,3)}`+(Math.abs(det)<1e-9?' <span style="color:var(--warn)">singular: no A⁻¹</span>':"");
+  const rows=[["source s₁ (sine)",S1,"cin"],["source s₂ (sawtooth)",S2,"cin"],["mixture x₁",X1,"cmix"],["mixture x₂",X2,"cmix"]];
+  $("t1").innerHTML="<tr><th>signal</th><th>kurtosis</th></tr>"+rows.map(r=>`<tr><td class="${r[2]}">${r[0]}</td><td>${fmt(kurt(r[1]))}</td></tr>`).join("");
+  const{g,w,h}=setup($("c1"));const lane=h/4,pad=8;
+  rows.forEach((r,j)=>{const mid=lane*(j+.5),sc=(lane/2-pad)/2;hline(g,40,w-6,mid,css("--grid"));
+    trace(g,r[1],40,w-6,mid,sc,css(r[2]==="cin"?"--in":"--mix"));label(g,r[0].split(" ")[0]+" "+r[0].split(" ")[1],2,mid-lane/2+13);
+    label(g,"kurt "+fmt(kurt(r[1])),w-80,mid-lane/2+13,css("--ink"));});
+  label(g,"t = 0 → 1 s",w/2-30,h-3);}
+["s1b","s1c"].forEach(id=>$(id).oninput=draw1);
+
+/* ============ PANEL 2 ============ */
+const P2={mode:"sq",N:1500};
+(function(){const r=rng(7);P2.u=[...Array(P2.N)].map(()=>2*r()-1);P2.v=[...Array(P2.N)].map(()=>2*r()-1);P2.g=[...Array(P2.N)].map(()=>gauss(r));})();
+function pair2(){const u=P2.u;if(P2.mode==="ind")return[u,P2.v];if(P2.mode==="sq")return[u,u.map(v=>v*v)];return[u,u.map((v,i)=>0.8*v+0.35*P2.g[i])];}
+function draw2(){const c=+$("s2c").value;$("o2c").textContent=fmt(c);const[a,b]=pair2(),n=a.length;
+  const ma=mean(a),mb=mean(b);let cv=0;for(let i=0;i<n;i++)cv+=(a[i]-ma)*(b[i]-mb);cv/=n;
+  const ea2b=mean(a.map((v,i)=>v*v*b[i])),ea2=mean(a.map(v=>v*v)),eb=mean(b);
+  const indep=Math.abs(ea2b-ea2*eb)<0.02&&Math.abs(cv)<0.03;
+  $("t2").innerHTML=`<tr><th>test</th><th>value</th></tr>
+   <tr><td>cov(s₁, s₂) &nbsp;(g = h = identity)</td><td>${fmt(cv,3)}</td></tr>
+   <tr><td>E{s₁² s₂}</td><td>${fmt(ea2b,3)}</td></tr>
+   <tr><td>E{s₁²} · E{s₂}</td><td>${fmt(ea2*eb,3)}</td></tr>
+   <tr class="sel"><td>verdict</td><td>${Math.abs(cv)<0.03?"uncorrelated":"correlated"}, ${indep?"looks independent":"dependent"}</td></tr>`;
+  const inS=[];for(let i=0;i<n;i++)if(Math.abs(a[i]-c)<0.05)inS.push(b[i]);
+  const lo=Math.min(...inS),hi=Math.max(...inS);
+  $("p2slice").textContent=`slice |s₁ − ${fmt(c)}| < 0.05: ${inS.length} points, s₂ from ${fmt(lo)} to ${fmt(hi)} (all points: ${fmt(Math.min(...b))} to ${fmt(Math.max(...b))})`;
+  const{g,w,h}=setup($("c2"));const R=P2.mode==="cor"?2:1.15,X=v=>w/2+v/R*(w/2-14),Y=v=>h/2-v/R*(h/2-14);
+  hline(g,0,w,Y(0),css("--rule"));g.strokeStyle=css("--rule");g.beginPath();g.moveTo(X(0),0);g.lineTo(X(0),h);g.stroke();
+  g.fillStyle=css("--sig");g.globalAlpha=.12;g.fillRect(X(c-0.05),0,X(c+0.05)-X(c-0.05),h);g.globalAlpha=1;
+  for(let i=0;i<n;i++){const s=Math.abs(a[i]-c)<0.05;g.fillStyle=s?css("--out"):css("--in");g.globalAlpha=s?1:.5;g.beginPath();g.arc(X(a[i]),Y(b[i]),s?2.6:1.6,0,TAU);g.fill();}
+  g.globalAlpha=1;label(g,"s₁ →",w-36,Y(0)-4);label(g,"s₂ ↑",X(0)+4,12);}
+buttons($("b2"),[["ind","independent"],["sq","s₂ = s₁² (sl.4)"],["cor","correlated"]],P2.mode,k=>{P2.mode=k;draw2();});
+$("s2c").oninput=draw2;
+
+/* ============ PANEL 3 ============ */
+const P3={kind:"uni",N:20000};
+const GEN={sq:r=>r()<.5?-1:1, sin:r=>Math.sin(TAU*r()), uni:r=>2*r()-1, gau:r=>gauss(r), lap:r=>{const u=r()-.5;return-Math.sign(u)*Math.log(1-2*Math.abs(u));}};
+const KEX={sq:-2,sin:-1.5,uni:-1.2,gau:0,lap:3};
+function draw3(){const n=+$("s3n").value;$("o3n").textContent=n;const r=rng(11+n*31+Object.keys(GEN).indexOf(P3.kind)*7),gen=GEN[P3.kind];
+  let y=[...Array(P3.N)].map(()=>{let s=0;for(let j=0;j<n;j++)s+=gen(r);return s;});
+  const m0=moments(y);y=y.map(v=>(v-m0.m)/Math.sqrt(m0.m2));const M=moments(y);
+  let eg=0;for(const v of y){const a=Math.abs(v);eg+=a+Math.log1p(Math.exp(-2*a))-Math.LN2;}eg/=y.length;const J=(eg-0.374567)**2;
+  const ex=KEX[P3.kind]/n;
+  $("r3").innerHTML=`<dt>E{y²}</dt><dd>${fmt(M.m2,3)} (scaled to 1)</dd><dt>E{y⁴}</dt><dd>${fmt(M.m4,3)}</dd>
+    <dt>kurt = E{y⁴}/(E{y²})² − 3</dt><dd><b>${fmt(M.k,2)}</b> (sampled)</dd><dt>exact k/n</dt><dd>${fmt(KEX[P3.kind])} / ${n} = ${fmt(ex,3)} <span class="tag">added</span></dd>
+    <dt>shape</dt><dd>${Math.abs(ex)<1e-9?"Gaussian":ex<0?"sub-Gaussian (flat)":"super-Gaussian (peaky)"}</dd>
+    <dt>negentropy J ∝</dt><dd>${(J*1000).toFixed(2)} ×10⁻³ (0 = Gaussian)</dd>`;
+  const{g,w,h}=setup($("c3"));const L=-4,Rr=4,nb=80,bw=(Rr-L)/nb,cnt=Array(nb).fill(0);
+  for(const v of y){const k=Math.floor((v-L)/bw);if(k>=0&&k<nb)cnt[k]++;}
+  const dens=cnt.map(c=>c/(y.length*bw)),top=Math.max(0.6,...dens)*1.08,X=v=>10+(w-20)*(v-L)/(Rr-L),Y=d=>h-18-(h-28)*d/top;
+  hline(g,0,w,h-18,css("--rule"));[-3,-2,-1,0,1,2,3].forEach(t=>label(g,fmt(t,0),X(t)-4,h-4));
+  g.fillStyle=css("--in");g.globalAlpha=.65;dens.forEach((d,k)=>{g.fillRect(X(L+k*bw),Y(d),X(L+(k+1)*bw)-X(L+k*bw)-.5,h-18-Y(d));});g.globalAlpha=1;
+  g.strokeStyle=css("--gauss");g.lineWidth=2;g.beginPath();for(let i=0;i<=200;i++){const v=L+i*(Rr-L)/200,d=Math.exp(-v*v/2)/Math.sqrt(TAU);i?g.lineTo(X(v),Y(d)):g.moveTo(X(v),Y(d));}g.stroke();
+  label(g,`sum of ${n} → kurt ${fmt(M.k,2)}`,14,14,css("--ink"));
+  if(P3.kind==="sq"&&n<=3)label(g,"(spikes: only "+(n+1)+" possible values; bars clipped)",14,28);}
+buttons($("b3"),[["sq","square"],["sin","sine"],["uni","uniform"],["gau","Gaussian"],["lap","Laplacian"]],P3.kind,k=>{P3.kind=k;draw3();});
+$("s3n").oninput=draw3;
+
+/* ============ PANEL 4 ============ */
+const P4={step:3,k1:"uni",k2:"uni",N:1500};
+const SRC={uni:r=>(2*r()-1)*Math.sqrt(3), gau:r=>gauss(r), lap:r=>{const u=r()-.5;return-Math.sign(u)*Math.log(1-2*Math.abs(u))/Math.SQRT2;}};
+function build4(){const r1=rng(101),r2=rng(202);P4.s1=[...Array(P4.N)].map(()=>SRC[P4.k1](r1));P4.s2=[...Array(P4.N)].map(()=>SRC[P4.k2](r2));
+  P4.x1=P4.s1.map((v,i)=>v+0.7*P4.s2[i]);P4.x2=P4.s1.map((v,i)=>0.5*v+P4.s2[i]);P4.W=whiten(P4.x1,P4.x2);P4.cv=kcurve(P4.W.z1,P4.W.z2);}
+function draw4(){const th=+$("s4t").value;$("o4t").textContent=th+"°";const W=P4.W;
+  let a,b,ttl;if(P4.step===1){a=P4.s1;b=P4.s2;ttl="① sources s";}else if(P4.step===2){a=P4.x1;b=P4.x2;ttl="② mixed x = A s";}
+  else if(P4.step===3){a=W.z1;b=W.z2;ttl="③ whitened z";}else{[a,b]=rot(W.z1,W.z2,th);ttl="④ rotated y, θ = "+th+"°";}
+  const C=cov2(a,b);
+  const ka=kurt(a),kb=kurt(b);
+  $("r4").innerHTML=`<dt>showing</dt><dd>${ttl}</dd><dt>cov</dt><dd>${mstr(C,2)}</dd><dt>kurt (axis 1, 2)</dt><dd>${fmt(ka)}, ${fmt(kb)}</dd>
+    <dt>true sources</dt><dd>${fmt(kurt(P4.s1))}, ${fmt(kurt(P4.s2))}</dd><dt>best θ on curve</dt><dd>${Math.max(...P4.cv.map(p=>Math.abs(p[1])))<0.15?"none: the curve is flat near 0 (wiggles are sampling noise)":bestTheta(P4.cv)+"°"}</dd>`;
+  const{g,w,h}=setup($("c4"));const lim=P4.step===2?4.5:3.6,X=v=>w/2+v/lim*(w/2-10),Y=v=>h/2-v/lim*(h/2-10);
+  hline(g,0,w,h/2,css("--rule"));g.strokeStyle=css("--rule");g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke();
+  const col=css(P4.step===1?"--in":P4.step===2?"--mix":P4.step===3?"--sig":"--out");g.fillStyle=col;g.globalAlpha=.55;
+  for(let i=0;i<a.length;i++){g.beginPath();g.arc(X(a[i]),Y(b[i]),1.7,0,TAU);g.fill();}g.globalAlpha=1;
+  if(P4.step===3){const c=Math.cos(th*RAD),s=Math.sin(th*RAD),L=3.2;g.strokeStyle=css("--sig");g.lineWidth=2.5;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(L*c),Y(L*s));g.stroke();
+    g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(X(-L*c),Y(-L*s));g.lineTo(X(0),Y(0));g.stroke();g.setLineDash([]);label(g,"w",X(0.8*L*c)+6,Y(0.8*L*s)-6,css("--sig"));}
+  label(g,ttl,8,14,css("--ink"));label(g,"axis 1 →",w-60,h/2+14);
+  drawCurve(P4.cv,$("c4k"),th);}
+buttons($("b4step"),[[1,"① sources"],[2,"② mixed"],[3,"③ whitened (+ w)"],[4,"④ rotated"]],P4.step,k=>{P4.step=+k;draw4();});
+const kinds=[["uni","uniform"],["lap","Laplacian"],["gau","Gaussian"]];
+buttons($("b4s1"),kinds,P4.k1,k=>{P4.k1=k;build4();draw4();});
+buttons($("b4s2"),kinds,P4.k2,k=>{P4.k2=k;build4();draw4();});
+$("s4t").oninput=draw4;
+$("b4fast").onclick=()=>{$("s4t").value=fastStep(P4.W.z1,P4.W.z2,+$("s4t").value);draw4();};
+$("b4best").onclick=()=>{$("s4t").value=bestTheta(P4.cv);draw4();};
+
+/* ============ PANEL 5 ============ */
+const P5={};
+(function(){P5.x1=S1.map((v,i)=>v+0.7*S2[i]);P5.x2=S1.map((v,i)=>0.5*v+S2[i]);P5.W=whiten(P5.x1,P5.x2);P5.cv=kcurve(P5.W.z1,P5.W.z2);
+  const n1=Math.sqrt(moments(S1).m2),n2=Math.sqrt(moments(S2).m2);P5.u1=centre(S1).map(v=>v/n1);P5.u2=centre(S2).map(v=>v/n2);})();
+function draw5(){const th=+$("s5t").value;$("o5t").textContent=th+"°";const W=P5.W;const[y1,y2]=rot(W.z1,W.z2,th);
+  const Wm=mm(Rm(th),W.M),WA=mm(Wm,[[1,.7],[.5,1]]);
+  const r11=corr(y1,S1),r12=corr(y1,S2),r21=corr(y2,S1),r22=corr(y2,S2);
+  $("t5").innerHTML=`<tr><th>signal</th><th>kurt 1</th><th>kurt 2</th></tr>
+    <tr><td class="cin">sources s</td><td>${fmt(kurt(S1))}</td><td>${fmt(kurt(S2))}</td></tr>
+    <tr><td class="cmix">mixtures x</td><td>${fmt(kurt(P5.x1))}</td><td>${fmt(kurt(P5.x2))}</td></tr>
+    <tr class="sel"><td class="cout">outputs y (θ = ${th}°)</td><td>${fmt(kurt(y1))}</td><td>${fmt(kurt(y2))}</td></tr>`;
+  $("r5").innerHTML=`<dt>cov(x)</dt><dd>${mstr(W.C,4)} (÷N)</dd><dt>eigenvalues D</dt><dd>${fmt(W.d[0],4)}, ${fmt(W.d[1],4)}</dd>
+    <dt>E (columns)</dt><dd>${mstr(W.E,4)}</dd><dt>D<sup>−1/2</sup>Eᵀ</dt><dd>${mstr(W.M,4)}</dd>
+    <dt>W = R(θ)D<sup>−1/2</sup>Eᵀ</dt><dd>${mstr(Wm,4)}</dd><dt>W A</dt><dd>${mstr(WA,3)} &nbsp;<span class="muted">(want: one big entry per row)</span></dd>
+    <dt>corr(y₁, s₁), (y₁, s₂)</dt><dd>${fmt(r11,3)}, ${fmt(r12,3)}</dd><dt>corr(y₂, s₁), (y₂, s₂)</dt><dd>${fmt(r21,3)}, ${fmt(r22,3)}</dd>`;
+  const{g,w,h}=setup($("c5"));const lane=h/2,pad=10;
+  [[y1,"y₁",r11,r12],[y2,"y₂",r21,r22]].forEach(([y,nm,ra,rb],j)=>{const mid=lane*(j+.5),sc=(lane/2-pad)/2.4;hline(g,30,w-6,mid,css("--grid"));
+    const best=Math.abs(ra)>Math.abs(rb)?[P5.u1,ra,"sine"]:[P5.u2,rb,"sawtooth"];const ref=best[1]<0?best[0].map(v=>-v):best[0];
+    if(Math.max(Math.abs(ra),Math.abs(rb))>0.9)trace(g,ref,30,w-6,mid,sc,css("--in"),5,.25);
+    trace(g,y,30,w-6,mid,sc,css("--out"));label(g,nm,4,mid+4,css("--ink"));
+    label(g,`kurt ${fmt(kurt(y))}`+(Math.max(Math.abs(ra),Math.abs(rb))>0.9?` · matches ${best[2]}${best[1]<0?" (upside down)":""}`:" · still mixed"),34,mid-lane/2+13,css("--ink"));});
+  drawCurve(P5.cv,$("c5k"),th);}
+$("s5t").oninput=draw5;
+$("b5fast").onclick=()=>{$("s5t").value=fastStep(P5.W.z1,P5.W.z2,+$("s5t").value);draw5();};
+$("b5best").onclick=()=>{$("s5t").value=135;draw5();};
+$("b5zero").onclick=()=>{$("s5t").value=0;draw5();};
+
+/* ---------- boot ---------- */
+build4();
+function all(){draw1();draw2();draw3();draw4();draw5();}
+all();let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(all,120);});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",all);
+
+/* ---------- self-test: open with ?selftest to print checks against numpy ---------- */
+if(location.search.includes("selftest")){const W=P5.W,cv=P5.cv;const k=t=>cv[t*2][1];
+  const[y1,y2]=rot(W.z1,W.z2,135);let lmin=[0,9];cv.forEach(p=>{if(p[0]<90&&p[1]<lmin[1])lmin=p;});let mx=cv.reduce((a,p)=>p[1]>a[1]?p:a,[0,-9]);
+  let fz=[];let t=30;for(let i=0;i<4;i++){t=fastStep(W.z1,W.z2,t);fz.push(t);}
+  const out={src:[kurt(S1),kurt(S2)],mix:[kurt(P5.x1),kurt(P5.x2)],C:W.C,d:W.d,E:W.E,M:W.M,best:bestTheta(cv),k135:k(135),k0:k(0),lmin,mx,
+    y:[kurt(y1),kurt(y2)],corr:[corr(y1,S1),corr(y2,S2)],fast_from30:fz,p4best:bestTheta(P4.cv),
+    p2sq:(()=>{const[a,b]=(P2.mode="sq",pair2());return[mean(a.map((v,i)=>v*v*b[i])),mean(a.map(v=>v*v))*mean(b)];})()};
+  const pre=document.createElement("pre");pre.id="selftest";pre.textContent=JSON.stringify(out);document.body.appendChild(pre);}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 To continue in a new session, say: *"adv math, continue from progress.md"* (and name the section: A or B).
 
-**Now on:** Section B, **B4 (PCA)**. The probe is answered and the lab and md are built (2026-11-24). Next: go through `B4_pca_lab.html` (panel 1: rotate and whiten; then panel 2) and explain it back. Then work `B4_pca.md` Parts 1–5 and E1 by hand. Still open from before: B2 + B3 together. The probe is done and the lab and md are built (2026-11-24). Next: work through `B23_basis_lab.html` (panels 1 and 5 first), explain it back, then work `B23_basis_gs.md` by hand. B1 still has its own to-dos: the lab (panel 4 first, then 3), explain it back, then work `B1_regression.md` by hand. Section A has open items: see *Section A → Next*.
+**Now on:** Section B, **B6 (ICA)**. No probe (student, 2026-12-17: content first); lab and md built 2026-12-17. Next: go through `B6_ica_lab.html` (panels 4 and 5 first: whiten, then rotate), explain it back, then work `B6_ica.md` Parts 3–6 by hand. Earlier: **B4 (PCA)**. The probe is answered and the lab and md are built (2026-11-24). Next: go through `B4_pca_lab.html` (panel 1: rotate and whiten; then panel 2) and explain it back. Then work `B4_pca.md` Parts 1–5 and E1 by hand. Still open from before: B2 + B3 together. The probe is done and the lab and md are built (2026-11-24). Next: work through `B23_basis_lab.html` (panels 1 and 5 first), explain it back, then work `B23_basis_gs.md` by hand. B1 still has its own to-dos: the lab (panel 4 first, then 3), explain it back, then work `B1_regression.md` by hand. Section A has open items: see *Section A → Next*.
 
 # Section A — matrices (A1–A5)
 
@@ -93,6 +93,7 @@ That last step is where Section A comes back: the best rotation is the eigenvect
 | B3 | Gram–Schmidt: u₂ = v₂ − αu₁, α = u₁·v₂ / u₁·u₁; QR via Gram–Schmidt (Q = the u's, R = QᵀA) | A2's QR, a third route after Givens and Householder |
 | B4 | PCA: rows of A = eigenvectors of S, Y = AX, S_y = A S_x Aᵀ = diag(λ); MATLAB `pca` / `cov` / `eig`; whitening; scree threshold | B1 Part 3 again (same 5 points, same 41.5°) + B2 compression; A3's X K Xᵀ |
 | B5 | fixed-basis transforms: X = Tx with T's rows = sampled cos/sin (real DFT), cas (Hartley), half-cycle cosines (DCT-II), sums/differences (Haar, Walsh–Hadamard); amplitude/phase; aliasing, leakage; wavelets = localised rows | B2's X = Bx with a fixed B instead of PCA's data-driven one; rows orthogonal but not unit, so x = Tᵀ D⁻¹ X |
+| B6 | ICA: x = As, blind; independent vs uncorrelated (E{g(s₁)h(s₂)} test); CLT ⇒ mixtures more Gaussian; kurtosis E{y⁴}/(E{y²})² − 3; centre → whiten z = D^(−1/2)Eᵀx → rotate to max \|kurt\|; FastICA; order/sign/scale ambiguity | B4's whitening is steps ①–②; after it only a rotation is left (A1's QQᵀ = I), chosen by kurtosis instead of variance |
 
 B2 and B3 are really one lecture (25 + 22 slides). B2 says *what* an orthonormal basis does for data, and B3 says *how to build one*.
 
@@ -107,6 +108,7 @@ B2 and B3 are really one lecture (25 + 22 slides). B2 says *what* an orthonormal
 | B3 | Gram–Schmidt (2D and 3D), QR via Gram–Schmidt, practical Q1 (CDMA) | ½ αu₁ = the shadow/perpendicular ✓, but thought ⟂ comes "like eigen" (it comes from the construction); ✗ CDMA leak | B23_basis_gs.md Parts 4–6, **to do** | lab panels 3–5 (4 = 3D GS, 5 = CDMA), **to do** |
 | B4 | PCA: cov (N−1), MATLAB outputs, S_y = A S_x Aᵀ, whitening, scree, 3D | probe 2026-11-24: ✓ 5/4 scales λ only, share unchanged; ✓ coeff = axes; ½ score (per point, not per PC); ✗ latent (= λ); ½ eig column (right column; reason: ascending order + sign flip); ✗ S_x vs S_y (thought S_x was diagonal); ✗ whitening step 4 (÷√λ), merged z-score with decorrelation; ✓ keep PC2 (99.5 %) | [`B4_pca.md`](B4_pca.md) Parts 1–7 + E1–E4 (invented), **to do** | `B4_pca_lab.html` panels 1–2, **to do** |
 | B5 | real DFT (8-pt T, X = Tx, a/b → A, φ, complex link), aliasing, Hartley, DCT-II, leakage, Haar, wavelets/filters, Walsh–Hadamard, PCA storage | no probe (student, 2026-12-01: content first) | [`B5_transforms.md`](B5_transforms.md) Parts 1–11 (8–10 invented numbers), **to do** | `B5_transforms_lab.html` panels 1–4, **to do** |
+| B6 | ICA: independence test, kurtosis by hand, CLT k/n, 3 steps (centre, whiten, rotate), W = R(θ)D^(−1/2)Eᵀ, FastICA step, ambiguities, sl.8 example | no probe (student, 2026-12-17: content first) | [`B6_ica.md`](B6_ica.md) Parts 1–7 + P1–P5 (2, 3c–e, 4b, 5, 6 invented numbers), **to do** | `B6_ica_lab.html` panels 1–5, **to do** |
 
 ### What clicked for B2/B3 (2026-11-24)
 - B's rows are the new axes (B₁, B₂). X₁ and X₂ are x's **coordinates** along them: the shadows, like A3's d. They are **not** eigenvalues.
@@ -140,6 +142,13 @@ B2 and B3 are really one lecture (25 + 22 slides). B2 says *what* an orthonormal
 |---|---|---|
 | sl.31, 32, 35 | B7 (sin 3rd) = [0 0.707 −1 0.707 0 −0.707 **−1** −0.707] | k = 6 entry should be **+1** (sin(18π/4) = sin(π/2)). The slide's X7 = −6.93 only comes out with +1; with −1 it'd be −11.12 and the row isn't orthogonal |
 | sl.11 | 2 PCs: "48 + 64 = 112" | 2 PCs × 16 samples = 32, so 32 + 64 = **96**. The 48 is the 3-PC basis count |
+
+### B6 facts checked (numpy/sympy, 2026-12-17)
+- sl.8 rebuilt: t = k/2000 (k = 0…1999), s₂ = 2·frac(3t) − 1. Sources −1.50, −1.20 ✓; mixtures −0.80, −0.70 ✓; best θ = 135° with kurt −1.51 ✓; outputs −1.51, −1.19 ✓; corr 0.998 with y₁ flipped ✓; other dip at 41.5° (−1.20) ✓. The 135° needs numpy's eigenvector signs (E = [0.6295 −0.7770; −0.7770 −0.6295]).
+- sl.4: E{s₁⁴} = 1/5, E{s₁²}E{s₂} = 1/9, cov = 0 ✓. sl.6: E{sin²} = 1/2, E{sin⁴} = 3/8 → −1.5 ✓; uniform −1.2 ✓; Laplacian +3 ✓. sl.5: −1.2/n = −1.2, −0.6, −0.3 ✓.
+- Added (not on the slides): kurt(a u₁ + b u₂) = (a⁴k₁ + b⁴k₂)/(a² + b²)² for independent unit-variance sources. sl.8's mixtures don't follow it (−0.80, not −0.93) because the sine and sawtooth share a 12 Hz component: E{u₁³u₂} = 0.096 ≠ 0.
+- No practical or example sheet for B6 in the repo. If one exists, it replaces the invented Parts.
+- sl.10 "Summary" is mostly B4's PCA summary; only the last bullet is about ICA. No slide errors found.
 
 ### B4 facts checked (numpy, 2026-11-24)
 - No practical for B4 exists in `drills/`. The slides mention PCA Tutorials #1 and #2 on Moodle, but they aren't in the repo.

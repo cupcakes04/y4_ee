@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>State-Space L12</title>
+<title>L12 · Discrete state-space design and Tutorial 12</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -240,15 +240,140 @@ pre.code{margin:0;background:var(--panel);border:1px solid var(--rule);border-ra
 .scroll svg .ydot{fill:var(--ink)}
 .wplots3.w4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:640px){.wplots3.w4{grid-template-columns:1fr}}
+#reference > summary{cursor:pointer;font:600 1.25rem var(--cond)}
+#reference > div{display:flex;flex-direction:column;gap:32px;padding-top:20px}
+#reference > div > *{min-width:0}
+.wrap a{color:var(--A)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <span class="eyebrow">EEEE4064 Advanced Control · L12 · read without the slides</span>
-  <h1>Discrete state-space design, L12</h1>
-  <p class="lede">Everything from L12 is on this page: the discrete state-space model, SS → TF, the two TF → SS routes, DC gain, the sampling-rate rules for the controller and the observer, the discrete integrator 1/(z − 1), "all the continuous theory still applies", and the table of discretisation methods with the slide's MATLAB exercise. The slides are short (seven content slides, rules with no worked example), so this page adds the steps they skip, worked on the exercise plant G(s) = 9/(s² + 2s + 9). Items tagged <span class="add">added</span> aren't on the slides; they're my framing, checked in sympy/scipy. There's a slider for the sampling time T, and practice with hidden answers.</p>
+  <span class="eyebrow">EEEE4064 · Advanced Control System Design · Lecture 12</span>
+  <h1>Discrete state-space design</h1>
+  <p class="lede">How do you describe a plant when a computer reads it once every T seconds? L12 introduces the sampled model and compares ways to discretise a continuous system. T12 asks you to check whether two descriptions predict the same output.</p>
+  <nav class="toc" aria-label="Tutorial">
+    <a href="#q1">Q1 · Tustin</a><a href="#q2">Q2 · State space</a>
+    <a href="#q3">Q3 · DC gain</a><a href="#q4">Q4 · MATLAB</a>
+    <a href="#reference">Lecture reference &amp; extras</a>
+  </nav>
+</header>
+
+<div class="idea">
+  <span class="eyebrow">Tutorial 12 · What are we comparing?</span>
+  <div class="two">
+    <div><span class="when">Q1 · Continuous plant</span>
+      <div class="m">\[G(s)=\frac{12}{s^2+3s+16}\]</div>
+      <p>Choose T from the given sampling rate. Use the bilinear transform to find G(z).</p>
+    </div>
+    <div><span class="when">Q2 · Already discrete</span>
+      <div class="m">\[x(k+1)=Ax(k)+Bu(k)\]\[y(k)=Cx(k)+Du(k)\]</div>
+      <p>Use the given matrices to find G(z) directly. Applying another discretisation here would change the problem.</p>
+    </div>
+  </div>
+  <p><b>Compare the coefficients</b> after making both denominators start with z². Then compare steady-state outputs in Q3 and the full responses in Q4.</p>
+  <p class="lede">Slide 9 uses a different plant, 9/(s² + 2s + 9), to compare several methods. Its MATLAB exercise and slider are in the lecture reference.</p>
+</div>
+
+<section class="lec" id="q1">
+  <div class="lec-head"><span class="num">T12 · Q1</span><h2>Convert G(s) to G(z) using Tustin</h2></div>
+  <div class="part">
+    <h3>How long is one sample?</h3>
+    <p>Compare the denominator with \(s^2+2\zeta\omega_n s+\omega_n^2\). The constant 16 gives \(\omega_n=4\) rad/s. The sheet specifies eight samples per natural period.</p>
+    <div class="m">\[\omega_s=8\omega_n=32\ \mathrm{rad/s},\qquad T=\frac{2\pi}{\omega_s}=\frac{\pi}{16}\approx0.19635\ \mathrm{s}.\]</div>
+    <p>One cycle spans 2π radians. That is why we divide 2π by 32 when the rate is given in rad/s.</p>
+  </div>
+  <div class="part">
+    <h3>Replace every s, including the one in s²</h3>
+    <p>Slide 8 calls the bilinear transform the <b>Tustin approximation</b>. Use \(a=2/T=32/\pi\) to keep the algebra short.</p>
+    <div class="m">\[s=a\frac{z-1}{z+1}\quad\Longrightarrow\quad
+    G_1(z)=\frac{12}{a^2\left(\frac{z-1}{z+1}\right)^2+3a\frac{z-1}{z+1}+16}.\]</div>
+    <p>Multiply top and bottom by \((z+1)^2\). The middle term becomes \(3a(z-1)(z+1)=3a(z^2-1)\), so it contributes no z term.</p>
+    <div class="m">\[G_1(z)=\frac{12(z+1)^2}{a^2(z-1)^2+3a(z^2-1)+16(z+1)^2}\]</div>
+    <div class="m">\[=\frac{12z^2+24z+12}{(a^2+3a+16)z^2+(32-2a^2)z+(a^2-3a+16)}.\]</div>
+    <p>Divide every coefficient by \(a^2+3a+16\approx150.31064\). Keep full precision for Q3.</p>
+    <div class="idea"><div class="m">\[G_1(z)\approx\frac{0.079835z^2+0.159669z+0.079835}{z^2-1.167620z+0.593405}\]</div></div>
+  </div>
+</section>
+
+<section class="lec" id="q2">
+  <div class="lec-head"><span class="num">T12 · Q2</span><h2>Recover G(z) from the given matrices</h2></div>
+  <div class="part">
+    <p>Read A and B from the state update, then C and D from the output equation. Here k counts samples.</p>
+    <div class="m">\[\class{mA}{A}=\begin{bmatrix}0&1\\-0.59&1.17\end{bmatrix},\quad
+    \class{mB}{B}=\begin{bmatrix}0\\1\end{bmatrix},\quad
+    \class{mC}{C}=\begin{bmatrix}0.03&0.25\end{bmatrix},\quad\class{mD}{D}=0.08.\]</div>
+    <p>With zero initial state, the one-step advance gives \(zX=AX+BU\). Solve for X and substitute into \(Y=CX+DU\) to get the slide 3 formula.</p>
+    <div class="m">\[G_2(z)=\class{mC}{C}(zI-\class{mA}{A})^{-1}\class{mB}{B}+\class{mD}{D}\]</div>
+    <h3>Find the denominator first</h3>
+    <div class="m">\[zI-A=\begin{bmatrix}z&-1\\0.59&z-1.17\end{bmatrix}\qquad
+    \Delta=\det(zI-A)=z^2-1.17z+0.59.\]</div>
+    <p>For the inverse, swap the diagonal entries, change the signs of the other two and divide by Δ. Multiplying by B picks out the second column.</p>
+    <div class="m">\[(zI-A)^{-1}B=\frac{1}{\Delta}\begin{bmatrix}z-1.17&1\\-0.59&z\end{bmatrix}
+    \begin{bmatrix}0\\1\end{bmatrix}=\frac{1}{\Delta}\begin{bmatrix}1\\z\end{bmatrix}.\]</div>
+    <h3>Include the direct input term</h3>
+    <p>C combines the two states. D lets the current input affect the output immediately. To put D over the same denominator, add \(0.08\Delta\) to the numerator.</p>
+    <div class="m">\[G_2(z)=\frac{0.03+0.25z}{\Delta}+0.08
+    =\frac{0.03+0.25z+0.08\Delta}{\Delta}.\]</div>
+    <div class="idea"><div class="m">\[G_2(z)=\frac{0.08z^2+0.1564z+0.0772}{z^2-1.17z+0.59}\]</div></div>
+    <p><b>Do they agree?</b> To two decimal places both numerators have coefficients (0.08, 0.16, 0.08) and both denominators have (1, −1.17, 0.59). That is the agreement T12 asks you to show. The supplied matrices already contain rounded values.</p>
+  </div>
+</section>
+
+<section class="lec" id="q3">
+  <div class="lec-head"><span class="num">T12 · Q3</span><h2>Where does a unit step settle?</h2></div>
+  <div class="part">
+    <p>At steady state a constant signal has zero derivative in continuous time and stays unchanged from one sample to the next in discrete time. That gives <b>s = 0</b> and <b>z = 1</b>. You can also see this by putting z = 1 into the Tustin substitution.</p>
+    <div class="two">
+      <div><b>Continuous plant</b><div class="m">\[G(0)=\frac{12}{16}=0.75\]</div><p>Unrounded Tustin gives exactly the same gain.</p></div>
+      <div><b>Given discrete model</b><div class="m">\[G_2(1)=\frac{0.3136}{0.42}\approx0.74667\]</div><p>The difference is about 0.44% of the continuous gain.</p></div>
+    </div>
+    <details class="ans"><summary>Check directly from state space using slide 4</summary><div>
+      <p>For u = 1, set x(k + 1) = x(k). The first row gives x₁ = x₂. The second gives x₂ = −0.59x₁ + 1.17x₂ + 1, so both states equal 1/0.42.</p>
+      <div class="m">\[D+C(I-A)^{-1}B=0.08+\frac{0.03+0.25}{0.42}=0.74666\ldots\]</div>
+    </div></details>
+    <p class="watch">Use the Q2 coefficients before rounding them for comparison. Rounding the numerator to (0.08, 0.16, 0.08) would give 0.32/0.42 ≈ 0.762 and change the answer.</p>
+  </div>
+</section>
+
+<section class="lec" id="q4">
+  <div class="lec-head"><span class="num">T12 · Q4</span><h2>Verify the models in MATLAB</h2></div>
+  <div class="part">
+    <p>Specify 'tustin' in c2d. The default zero-order hold (ZOH) solves a different problem. Pass T to ss so MATLAB treats the supplied matrices as discrete.</p>
+    <pre class="code">T = 2*pi/(8*sqrt(16));
+G = tf(12,[1 3 16]);
+G1 = c2d(G,T,'tustin')
+S = ss([0 1; -0.59 1.17],[0; 1],[0.03 0.25],0.08,T);
+G2 = tf(S)
+[dcgain(G) dcgain(G1) dcgain(S)]
+
+figure
+step(G,G1,S)
+grid on
+legend('Continuous','Tustin','Given SS')
+
+figure
+bode(G,G1,S,{0.1,0.99*pi/T})
+grid on
+legend('Continuous','Tustin','Given SS')</pre>
+    <h3>What to look for on the plots</h3>
+    <ul>
+      <li><b>Step response.</b> With zero initial state the continuous output starts at 0. The given model starts at 0.08 because y(0) = Du(0). The two discrete traces should nearly overlap and all three should settle close to 0.75.</li>
+      <li><b>Bode plot.</b> Expect close agreement at low frequencies. Tustin shifts the frequency scale, so the continuous and discrete curves separate at higher frequencies. The plot stops just below the Nyquist frequency π/T = 16 rad/s.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="part">
+  <h2>What else is in L12?</h2>
+  <p><b>Slides 3–7</b> also cover two routes from a transfer function to state space, sampling guidelines for controllers and observers, the discrete integrator and how earlier theory carries over. <b>Slides 8–9</b> compare discretisation methods. These topics go beyond the four T12 questions.</p>
+  <p class="lede">The reference marks extra explanations with <span class="add">added</span>. The matrix exponential derivation, pole placement example, slider and practice P1–P3 are optional extensions.</p>
+</div>
+<details id="reference">
+  <summary>Lecture reference, slide 9 exercise and extra practice</summary>
+  <div>
+  <p>This section uses the slide 9 plant G(s) = 9/(s² + 2s + 9). The worked examples use T = 0.25 s as an illustration. Here Φ and Γ stand for the discrete A and B from the slides.</p>
   <div class="legend" aria-label="Colour key">
     <span><i class="sw bgA"></i><b class="tA">A → Φ</b>&nbsp;dynamics (over one step)</span>
     <span><i class="sw bgB"></i><b class="tB">B → Γ</b>&nbsp;how a held u pushes the state</span>
@@ -262,27 +387,11 @@ pre.code{margin:0;background:var(--panel);border:1px solid var(--rule);border-ra
     <a href="#dc">4 DC gain</a>
     <a href="#samp">5 Choosing T</a>
     <a href="#int">6 Integral term</a>
-    <a href="#same">7 Everything else carries over</a>
+    <a href="#same">7 Continuous and discrete formulas</a>
     <a href="#methods">8 Discretisation methods</a>
     <a href="#slider">9 Slider</a>
     <a href="#practice">10 Practice</a>
   </nav>
-</header>
-
-<div class="idea">
-  <span class="eyebrow">The one idea behind L12 <span class="add">added</span></span>
-  <p><b>A computer controller only looks at the plant every T seconds and holds u constant in between. So instead of "how fast is x changing" (ẋ = Ax + Bu), you write "where will x be at the next tick" (x(k+1) = Φx(k) + Γu(k)).</b></p>
-  <p>After that there is almost nothing new to learn. Every tool from L02–L11 (TF, DC gain, controllability, K, K<sub>e</sub>, integrator, N) works the same way with <b>Φ, Γ in place of A, B</b>, <b>z in place of s</b>, the <b>unit circle |z| &lt; 1 in place of the left half-plane</b>, and <b>z = 1 in place of s = 0</b>. The only new jobs are (1) converting A, B into Φ, Γ (a "discretisation method", MATLAB <code>c2d</code>) and (2) picking T.</p>
-  <p>Analogy: cooking on a stove you only check every T seconds. At each check you set the knob and leave it there. Between checks the pot follows its own physics. Φ is how the pot drifts by itself over one gap; Γ is how much one gap of a held knob setting pushes it. Check too rarely and you miss the boil-over.</p>
-  <p style="font-size:.88rem;color:var(--muted)">Notation: the slides reuse the letters A, B for the discrete matrices. I write <b class="tA">Φ</b>, <b class="tB">Γ</b> on this page only so the continuous and discrete matrices don't get mixed up on the same line <span class="add">added</span>. In an exam answer, the slides' A, B are fine.</p>
-</div>
-
-<div class="strip" aria-label="Links back to earlier lectures">
-  <div><span class="q">L04 eigenvalues</span><span class="a">The discrete poles are the continuous ones mapped by z = e<sup>λT</sup> <span class="add">added</span>. Left half-plane → inside the unit circle.</span></div>
-  <div><span class="q">L08 integrator</span><span class="a">1/s becomes 1/(z − 1). Same job: it can only be at rest when r − y = 0.</span></div>
-  <div><span class="q">L11 N = DC gain</span><span class="a">The continuous D − CA⁻¹B becomes D + C(I − Φ)⁻¹Γ.</span></div>
-</div>
-
 <!-- ======================================================= 1 -->
 <section class="lec" id="ss">
   <div class="lec-head"><span class="num">L12 · 1</span><h2>The discrete state-space model</h2></div>
@@ -532,7 +641,7 @@ sysd.B   % = Γ</pre><p>ZOH is c2d's default method.</p></div>
     <tr><td>Impulse-invariant</td><td>Exact in the time domain for impulse-train inputs.</td><td>The discrete impulse response matches samples of the continuous one. Doesn't keep the DC gain.</td><td><code>'impulse'</code></td></tr>
     <tr><td>Tustin</td><td>Good frequency-domain match. Use when the model has important dynamics at a particular frequency.</td><td>Substitute s = (2/T)(z − 1)/(z + 1). It keeps the shape of the frequency response but squeezes the frequency axis; "pre-warping" makes it exact at one chosen frequency.</td><td><code>'tustin'</code></td></tr>
     <tr><td>Zero-pole matching</td><td>SISO models. Good frequency-domain match.</td><td>Map every pole and zero by z = e<sup>sT</sup>, then fix the gain.</td><td><code>'matched'</code></td></tr>
-    <tr><td>Least squares</td><td>SISO models. Good frequency-domain match. Captures fast dynamics but needs a larger sample time.</td><td>Fit the discrete frequency response to the continuous one numerically.</td><td><code>'least-squares'</code></td></tr>
+    <tr><td>Least squares</td><td>SISO models. Good frequency-domain match. Useful when fast dynamics matter and you must use a larger sample time.</td><td>Fit the discrete frequency response to the continuous one numerically.</td><td><code>'least-squares'</code></td></tr>
   </table>
   </div>
 
@@ -619,7 +728,7 @@ figure; bode(G,'k--'); hold on; for i = 1:numel(m), bode(Gd{i}); end; legend(['c
 <!-- ======================================================= 10 PRACTICE -->
 <section class="lec" id="practice">
   <div class="lec-head"><span class="num">L12 · 10</span><h2>Practice</h2></div>
-  <p class="lede">There's no Tutorial 12 in drills/, so these are my own questions <span class="add">added</span>, in the style of the slides. Answers are checked in sympy/scipy.</p>
+  <p class="lede">Optional practice <span class="add">added</span> · These three examples extend the lecture. The <a href="#q1">T12 walkthrough</a> uses a different plant.</p>
 
   <div class="ex">
     <div class="ex-head"><span class="tag exer">P1</span><h4>Choosing T</h4></div>
@@ -659,7 +768,7 @@ N = 1/dcgain(ss(sysd.A - sysd.B*K, sysd.B, sysd.C, 0, 0.25))</pre>
   </div>
 
   <div class="mem">
-    <h3>Can't rebuild: memorise</h3>
+    <h3>Lecture recap</h3>
     <ul>
       <li>x(k + 1) = Ax(k) + Bu(k), y(k) = Cx(k) + Du(k), with u held constant between steps. G(z) = C(zI − A)⁻¹B + D.</li>
       <li>DC gain: continuous D − CA⁻¹B or lim<sub>s→0</sub>; discrete D + C(I − A)⁻¹B or lim<sub>z→1</sub> (rebuild from "at rest").</li>
@@ -671,21 +780,28 @@ N = 1/dcgain(ss(sysd.A - sysd.B*K, sysd.B, sysd.C, 0, 0.25))</pre>
     </ul>
   </div>
 
-  <div class="fwd">
-    <span class="eyebrow">Where L12 sits</span>
-    <ul>
-      <li>L12 is the last content lecture in raw/. For revision it's a lens over L02–L11, not a new method: re-read §7's table next to each earlier page.</li>
-    </ul>
-  </div>
 </section>
+  </div>
+</details>
 
 <footer>
-  <p>Checked on 2026-12-15 with sympy/scipy (24 checks, all pass). They cover: G(s) from the physical SS; the closed form of e<sup>At</sup> (satisfies the ODE, equals I at 0, matches expm); Φ and Γ = A⁻¹(e<sup>AT</sup> − I)B against scipy ZOH; eig(Φ) = e<sup>λT</sup>; both DC gains and G(1) = 1; ZOH step samples equal the continuous step; the route-2 CCF gives the same G(z); the impulse, Tustin and FOH formulas used in the widget against scipy; Tustin by direct substitution = 9(z + 1)²/(89z² − 110z + 57); ZOH of 1/s = T/(z − 1); P3's K by Ackermann and by direct substitution, closed-loop poles, rank M, and N = 1 + k₁; P2's DC gain both ways; P1's bands; and controllability of the augmented discrete system. Overshoot and phase figures are from scipy step and frequency responses. The widget's numbers were checked against scipy in headless Chrome.</p>
-  <p>Sources: lecture slides L12 (slides 3–9). No Tutorial 12 in drills/. The worked examples, the choice T = 0.25 s and practice P1–P3 are mine.</p>
+  <p>Course materials · <a href="../../raw/EEEE4064%20-%20L12%20-%20Discrete%20State-Space%20Design.pdf">L12 slides 3–9</a> · <a href="../../drills/EEEE4064%20-%20T12%20-%20Discrete%20State-Space%20Design.pdf">Tutorial 12 questions</a></p>
+  <p>The worked solutions use the tutorial data. The transfer functions and gains were checked with SciPy. The MATLAB plots are described from the models.</p>
+  <p>Lecture reference · Checked on 2026-12-15 with sympy/scipy (24 checks, all pass). They cover: G(s) from the physical SS; the closed form of e<sup>At</sup> (satisfies the ODE, equals I at 0, matches expm); Φ and Γ = A⁻¹(e<sup>AT</sup> − I)B against scipy ZOH; eig(Φ) = e<sup>λT</sup>; both DC gains and G(1) = 1; ZOH step samples equal the continuous step; the route-2 CCF gives the same G(z); the impulse, Tustin and FOH formulas used in the widget against scipy; Tustin by direct substitution = 9(z + 1)²/(89z² − 110z + 57); ZOH of 1/s = T/(z − 1); P3's K by Ackermann and by direct substitution, closed-loop poles, rank M, and N = 1 + k₁; P2's DC gain both ways; P1's bands; and controllability of the augmented discrete system. Overshoot and phase figures are from scipy step and frequency responses. The widget's numbers were checked against scipy in headless Chrome.</p>
 </footer>
 </div>
 
 <script>
+function revealLectureSection(){
+  const target = document.getElementById(location.hash.slice(1));
+  const reference = document.getElementById('reference');
+  if (target && target !== reference && reference.contains(target) && !reference.open) {
+    reference.open = true;
+    target.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', revealLectureSection);
+revealLectureSection();
 /* L12 sampling-time widget. Plant: A=[0 1;-9 -2], B=[0;9], C=[1 0], D=0 (G = 9/(s^2+2s+9)).
    ZOH: expm([[A,B],[0,0]]T). FOH: expm([[A,B,0],[0,0,1/T],[0,0,0]]T) -> H(z)=C(zI-Φ)^-1[G1+G2(z-1)].
    Impulse (scaled by T, as scipy): Φ, TΦB, C, T·CB(=0). Tustin: s=(2/T)(z-1)/(z+1).
