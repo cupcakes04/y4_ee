@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where is u? · EEEE4138 concept pass</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#192f43;font:16px/1.58 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 18px 80px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,small,summary,a{color:#116681;font-weight:650}header,small{font-size:13px;letter-spacing:.06em}header,nav{padding:10px 0;border-bottom:1px solid #ccdbe3}nav{font-size:14px}
+h1,h2,h3{line-height:1.14;letter-spacing:-.035em;margin:12px 0}h1{font-size:clamp(36px,6vw,58px)}h2{font-size:clamp(25px,4vw,34px)}p{max-width:78ch;margin:12px 0 18px}section{margin-top:46px}
+figure,details,article{margin:14px 0;padding:18px;border-radius:12px;background:white;border:1px solid #d5e0e7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}.eq,output{font:600 15px/1.8 Consolas,monospace;color:#075c70;overflow-wrap:anywhere}.eq{background:#e5f1f4;padding:12px 15px;border-left:3px solid #11859a;margin:14px 0}
+svg{display:block;width:100%;font:15px system-ui;fill:#19354d}button,select{font:inherit;color:#174a63;background:white;border:1px solid #aac2cf;border-radius:7px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#145b75;color:white}button:hover{border-color:#145b75}
+input{width:100%;accent-color:#087e8b}summary{cursor:pointer}figcaption,.note{font-size:14px;color:#4c6173}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #d5e0e7}table{border-collapse:collapse;width:100%;font-size:15px}strong{color:#a54813}
+@media(max-width:700px){.grid{grid-template-columns:1fr;gap:10px}figure,details,article{padding:12px}td,th{font-size:13px;padding:6px 3px}.wide{overflow:auto}.wide svg{min-width:640px}}
+</style>
+<main><header id="top">EEEE4138 &nbsp; / &nbsp; CW 01 <span>S19 &nbsp; · &nbsp; X QUADROTOR</span></header>
+<h1>Where is <i>u</i> on a quadrotor?</h1>
+<p>In the HDD problem, you asked for a position and drove the actuator with voltage. Here you ask for a position and drive four motors. The familiar loop is still there. The interesting part is what happens between “go north” and “spin these two rotors faster”.</p>
+<nav><a href="#loop">01 Loop</a><a href="#down">02 Height</a><a href="#north">03 Tilt</a><a href="#plant">04 Plant</a><a href="#path">05 Tracking</a><a href="#sf">06 State feedback</a><a href="#tests">07 Checks</a></nav>
+<section id="loop"><small>01 &nbsp; / &nbsp; TOPIC 5 II · PDF 4–5, 28</small>
+<h2>Draw the box around the plant.</h2>
+<p>Pick a model. Watch where the controller ends and the plant begins. The blue region is what you’re asking to respond to <i>u</i>.</p>
+<figure><div class="row" id="choices"><button>Outer position loop</button><button>Hover model</button><button>Nonlinear aircraft</button></div>
+<div class="wide"><svg viewBox="0 0 860 228" role="img" aria-label="Position feedback loop with selectable plant boundary">
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#47667b"/></marker></defs>
+<rect id="box" y="55" height="104" rx="10" fill="#d3f0f4" stroke="#16889b" stroke-dasharray="5 4"/>
+<g stroke="#47667b" stroke-width="2" fill="none" marker-end="url(#arr)"><path d="M12 107H52"/><path d="M88 107H118"/><path d="M225 107H279"/><path d="M415 107H466"/><path d="M595 107H650"/><path d="M769 107H847"/><path d="M807 107V201H70V125"/></g>
+<circle cx="70" cy="107" r="17" fill="white" stroke="#47667b"/>
+<g text-anchor="middle"><text x="70" y="112">Σ</text><text x="53" y="142">−</text><text x="22" y="94">r</text><text x="102" y="94">e</text><text x="823" y="94">y</text>
+<g fill="white" stroke="#9fb4c2"><rect x="118" y="77" width="107" height="60" rx="6"/><rect x="279" y="77" width="136" height="60" rx="6"/><rect x="466" y="77" width="129" height="60" rx="6"/><rect x="650" y="77" width="119" height="60" rx="6"/></g>
+<text x="171" y="103">Position</text><text x="171" y="122">PD + plan</text><text x="347" y="103">Thrust + tilt</text><text x="347" y="122">attitude loop</text><text x="531" y="103">Allocation</text><text x="531" y="122">+ motors</text><text x="710" y="103">Forces +</text><text x="710" y="122">rigid body</text>
+<text x="252" y="94">a*</text><text x="440" y="94">T*, M*</text><text x="622" y="94">Ω</text>
+<text x="437" y="192">Position and velocity return to the outer loop</text>
+<g id="pointer" fill="#a54813"><text y="24" font-weight="700">u</text><path d="M0 31V68" stroke="#a54813" stroke-width="2"/><path d="M-5 63L0 72L5 63Z"/></g></g></svg></div>
+<div class="eq" id="model"></div><div id="meaning"></div>
+<figcaption>* marks a request. The sketch collapses the fast feedback path from attitude and body rates to attitude control. Total thrust goes straight to allocation alongside the requested moments.</figcaption></figure>
+<p><b>Why does thrust show up twice?</b> The controller works backwards from the loads it wants to the speeds it should request. Physics runs forwards from actual speeds to actual loads. With clipping or motor lag those loads can differ, even if the maths in both blocks is perfect.</p>
+</section>
+<section id="down"><small>02 &nbsp; / &nbsp; LAB 1 · TOPIC 5 I · PDF 13–17, 22–24</small><h2>Start with one axis and cancel gravity.</h2>
+<p>Use D for down, so climbing 1 m means D goes to −1 m. At level attitude, gravity pulls down and thrust pulls up. Ask what thrust would make the aircraft accelerate exactly as requested.</p>
+<div class="eq">m D̈ = mg − T &nbsp; → &nbsp; T* = m(g − a*<sub>D</sub>)<br>Substitute T = T* &nbsp; → &nbsp; D̈ = a*<sub>D</sub> &nbsp; → &nbsp; G(s) = 1/s²</div>
+<p>That last step assumes matched mass, ideal thrust, no drag and zero initial conditions for the transfer function. The two integrators are velocity and position. At zero requested acceleration the motors still supply mg.</p>
+<h3>Design the error you want to see</h3>
+<p>Let e = Dᵈ − D. For the HDD you chose poles to shape the transient. Here choose a second-order error response first, then solve for the acceleration that produces it.</p>
+<div class="eq">ë + 2ζωₙ ė + ωₙ² e = 0<br>D̈ᵈ − D̈ = −2ζωₙ ė − ωₙ² e<br> a*<sub>D</sub> = D̈ᵈ + ωₙ² e + 2ζωₙ ė</div>
+<p>There’s your PD. The P term pulls you toward the target. The D term brakes when you close too fast. The first term tells you how hard the target itself is accelerating.</p>
+<figure><div class="grid"><div><h3>Climb 1 m from rest</h3>
+<label>Natural frequency ωₙ <output id="wnv"></output><input id="wn" type="range" min=".6" max="3" step=".1" value="1"></label>
+<label>Damping ζ <output id="zv"></output><input id="z" type="range" min=".2" max="1.6" step=".1" value="1"></label>
+<label>Mass <select id="mass"><option value="1">Nominal</option><option value="1.2">Increased payload</option></select></label>
+<div class="eq" id="gains"></div><button id="reset">Restore Lab 3 gains and mass</button></div>
+<div><svg id="plot" viewBox="0 0 420 258" aria-label="Height response over twelve seconds"></svg><figcaption>Teal shows height. Orange marks the target. The vertical scale adapts.</figcaption></div></div>
+<p id="offset"></p><figcaption>Teaching simulation · level flight, fixed nominal compensation, clipped thrust, no drag or motor lag. A fixed setpoint with velocity feedback avoids differentiating a step. This is separate from the assessed paths.</figcaption></figure>
+<details><summary>How can the heavier aircraft settle below its target?</summary><p>At rest it needs 1.2 mᵦg. The controller supplies mᵦ(g − kₚe). Equate them and e = −0.2g/kₚ. A persistent height deficit supplies the extra thrust through P. D contributes nothing at rest. Raising kₚ reduces this deficit but also asks more of the motors.</p></details></section>
+<section id="north"><small>03 &nbsp; / &nbsp; LAB 3 · TOPIC 5 II · PDF 9–15, 19–22</small>
+<h2>Go north. Which motors speed up?</h2>
+<p>All four thrust arrows point up along the aircraft’s own axis. To get a northward component, tilt that axis north. Facing north, that means nose down. Facing east, north is to your left. The same world command now needs roll.</p>
+<figure><div class="grid"><div><h3>Freeze the first instant</h3><p>Level, stationary, already facing the selected heading. Move the target along North. Hold altitude and yaw.</p>
+<label>North error <output id="ev"></output><input id="err" type="range" min="-6" max="6" step=".5" value="2"></label>
+<label>Heading clockwise from North <output id="yv"></output><input id="yaw" type="range" min="0" max="360" step="15" value="0"></label>
+<div class="row"><button id="face">Face north</button><button id="east">Face east</button><button id="south">Face south</button></div></div>
+<div><svg id="quad" viewBox="0 0 380 320" aria-label="Top view of X aircraft with commanded rotor speeds"></svg><figcaption>Top view · Ω* in rad/s. <strong>Orange speeds up</strong>, teal slows down, grey stays at hover. The triangle marks the nose.</figcaption></div></div>
+<div id="steps"></div>
+<figcaption>Lab 3 channel gains · small angles, ideal motors. These are simultaneous requests evaluated at the initial state. Turn the heading slider to compare separate starting conditions.</figcaption></figure>
+<p><b>Follow the delay.</b> At the first instant the vehicle is still level. A pitch moment changes q̇, then q builds up, then θ changes, then thrust has a horizontal component. Only then can north velocity and position build up. This is why the outer loop needs the inner loop to be faster.</p>
+<div class="eq">Facing north near hover &nbsp; N̈ ≈ −gθ<br>θ* = −a*<sub>N</sub>/g &nbsp; → &nbsp; θ/θ* ≈ 36/(s² + 12s + 36)<br>N(s)/a*<sub>N</sub>(s) ≈ [36/(s² + 12s + 36)] · 1/s²</div>
+<p>At low frequency the bracket is close to one. That’s the justification for designing the outer loop around 1/s². Lab 3 uses 6 rad/s inside versus 0.70 rad/s outside. If the outer loop demands fast changes, the bracket adds lag and the shortcut gets worse.</p>
+<details><summary>Where do the heading terms and tilt compensation come from?</summary>
+<p>Project the NED horizontal request onto forward and right axes using actual yaw ψ. At ψ = 90°, forward is east and right is south.</p>
+<div class="eq">a<sub>f</sub> = cosψ a*<sub>N</sub> + sinψ a*<sub>E</sub><br>a<sub>r</sub> = −sinψ a*<sub>N</sub> + cosψ a*<sub>E</sub><br>θ* ≈ −a<sub>f</sub>/g &nbsp; · &nbsp; φ* ≈ a<sub>r</sub>/g</div>
+<p>Only T cosφ cosθ supports weight. Using actual angles, request T* = mᵦ(g − a*<sub>D</sub>)/(cosφ cosθ) within feasible tilt and thrust limits. This branch bypasses the attitude PD. Yaw error drives a separate yaw moment, with rate damping.</p></details></section>
+<section id="plant"><small>04 &nbsp; / &nbsp; TASK 1 · LAB 2 · TOPIC 4 PDF 23–25 · TOPIC 3 PDF 13, 21, 27–28</small>
+<h2>Run the physics in both directions.</h2>
+<p>Your X frame has arm length 0.270 m. Each lever arm projected onto an axis is d = 0.270/√2 m. Rotor 1 is front left. Its upward force lifts the left side and the nose, giving positive roll and pitch moments. Its spin gives a positive yaw reaction by the brief’s convention.</p>
+<div class="eq">T = T₁ + T₂ + T₃ + T₄ &nbsp; · &nbsp; Tᵢ = kT Ωᵢ²<br>Mₓ = d(T₁ − T₂ − T₃ + T₄)<br>Mᵧ = d(T₁ + T₂ − T₃ − T₄)<br>M𝓏 = 0.020(T₁ − T₂ + T₃ − T₄)</div>
+<p>Call these four rows H. Topic 4 writes the first row for body F𝓏 = −T. Lab 3 uses positive total T. Switching between them flips that row. The four sign patterns are mutually orthogonal and the scale factors are nonzero, so the four loads are independently assignable locally around hover.</p>
+<div class="grid"><article><small>CONTROLLER · INVERSE</small><h3>What speeds would do it?</h3> Solve H t* = [T*, Mₓ*, Mᵧ*, M𝓏*]ᵀ. Clip each requested thrust to [0, kT · 800²], then take Ωᵢ* = √(Tᵢ*/kT) using the clipped value. Record infeasible requests before clipping.</article>
+<article><small>PLANT · FORWARD</small><h3>What did we actually get?</h3>Apply the optional motor lag to limited speeds. Square actual Ωᵢ and multiply by kT. Use H t to recover achieved loads. A saturated motor can change several loads at once.</article></div>
+<details open><summary>Open the rigid body block · where the 12 states live</summary>
+<p>Let R rotate body vectors into North–East–Down, e₃ point down in the relevant frame, ω = [p,q,r]ᵀ and η = [φ,θ,ψ]ᵀ. Ωᵢ is rotor speed. Lowercase u in vᵦ is forward speed.</p>
+<div class="eq">Position &nbsp; Ṗ = R vᵦ<br>Velocity &nbsp; v̇ᵦ = Rᵀg e₃ − (T/m)e₃ + Fdrag/m − ω × vᵦ<br>Attitude &nbsp; η̇ = W(η)ω<br>Body rates &nbsp; ω̇ = J⁻¹(M − ω × Jω)</div>
+<p>Integrate each row to get three states. W converts body rates to ZYX angle rates. The cross terms account for rotating axes and angular momentum. For feedback compare Ṗ with the planned NED velocity. Using raw body velocity here would steer in the wrong direction as yaw changes.</p></details>
+</section>
+<section id="path"><small>05 &nbsp; / &nbsp; LAB 4 · TOPIC 6 I PDF 35–39 · II PDF 23–26</small>
+<h2>Zero error. Why keep accelerating?</h2>
+<p>Imagine perfect tracking halfway round Case A. The aircraft is exactly where it should be and moving at exactly the right speed. Both feedback terms vanish. Without inward acceleration it would fly off along the tangent.</p>
+<figure><div class="grid"><svg id="circle" viewBox="0 0 360 310" aria-label="Case A circle with velocity and acceleration vectors"></svg>
+<div><label>Time into the 120 s circle <output id="tv"></output><input id="time" type="range" min="0" max="120" value="60"></label>
+<div class="eq" id="pathvals"></div><button id="mid">Halfway</button><p>Teal is velocity. <strong>Orange is planned acceleration.</strong> Arrows have separate scales. The nose points inward.</p></div></div>
+<figcaption>Reference only · North up, East right. Start after the 60 s climb. The continuous heading starts at π and ends at 3π. Wrap the feedback error to [−π, π] before applying the yaw gain.</figcaption></figure>
+<details><summary>Derive the arrows from the timing law</summary><div class="eq">s = t/120 &nbsp; · &nbsp; S = 10s³ − 15s⁴ + 6s⁵ &nbsp; · &nbsp; α = 2πS<br>α̇ = 2π S′/120 &nbsp; · &nbsp; α̈ = 2π S″/120²<br>eᵣ = [cosα, sinα]ᵀ &nbsp; · &nbsp; eₜ = [−sinα, cosα]ᵀ<br>P = 25 eᵣ &nbsp; · &nbsp; V = 25 α̇ eₜ &nbsp; · &nbsp; a = 25 α̈ eₜ − 25 α̇² eᵣ</div>At halfway S″ is zero but α̇ is largest. The inward term remains. Differentiating only the scalar timing misses it.</details>
+<p><b>Case B</b> ramps vertical speed, so integrate it for height. The two 30 s ramps contribute 5 m together and the 570 s cruise adds 95 m. With α = 2πh/20 that’s five turns. Transfer out 5 m over 30 s, then repeat the circle. Carry yaw continuously across joins.</p>
+<p><b>Case C</b> uses the same climb as A, then four 50 m sides of 30 s each at zero yaw. Each side uses S for position. Zero velocity and acceleration at the corners let the direction change smoothly. Check every join and append the 10 s hold to all three paths.</p></section>
+<section id="sf"><small>06 &nbsp; / &nbsp; TASK 3 · LAB 5 · TOPIC 5 II PDF 28, 32–37, 42–44</small>
+<h2>Recognise the same gains inside K.</h2>
+<p>Take the vertical channel again. Around hover, let ξ = [δD, w]ᵀ and r be a constant desired down displacement. Lab 5 places both ideal poles at −1. Expand (s + 1)² and you get the same 1 and 2 as Lab 3.</p>
+<div class="eq">PD &nbsp; a*<sub>D</sub> = 1(r − δD) + 2(0 − w)<br>State feedback &nbsp; a*<sub>D</sub> = 1r − [1 &nbsp; 2] ξ<br>Load input &nbsp; δT = −mᵦ a*<sub>D</sub> &nbsp; → &nbsp; T* = mᵦg + δT</div>
+<p>That first r term plays the reference-gain role you saw in the HDD controller. For a moving target also restore desired velocity and acceleration. The negative mass factor changes the units and sign of the gain row. B changes with it.</p>
+<details open><summary>Build A and B by following four chains at zero yaw</summary>
+<p>Use x = [N,E,D,u,v,w,φ,θ,ψ,p,q,r]ᵀ in perturbations about stationary level hover. Here r in the state vector is yaw rate. Nominal mass, zero drag, no motor lag.</p>
+<div class="eq">Mᵧ/Jᵧ → q̇ &nbsp; · &nbsp; θ̇ = q &nbsp; · &nbsp; u̇ = −gθ &nbsp; · &nbsp; Ṅ = u<br>Mₓ/Jₓ → ṗ &nbsp; · &nbsp; φ̇ = p &nbsp; · &nbsp; v̇ = gφ &nbsp; · &nbsp; Ė = v<br>−δT/mᵦ → ẇ &nbsp; · &nbsp; Ḋ = w<br>M𝓏/J𝓏 → ṙ &nbsp; · &nbsp; ψ̇ = r</div>
+<p>Each state coefficient goes in A, each load coefficient in B. C picks rows 1, 2, 3 and 9 of the identity. Direct feedthrough is zero. Each input reaches a whole chain, and successive derivatives of each output reveal the chain in reverse. The lengths 4 + 4 + 2 + 2 explain both expected ranks of 12. Check numerically with the singular values and stated tolerances as in Lab 5. Ideal state feedback is available even though y has only four entries.</p></details>
+<details><summary>Unpack one intimidating row of K</summary>
+<p>For regulation at zero yaw, substitute the outer loop into the inner one.</p>
+<div class="eq">a*<sub>N</sub> = −0.49 N − 1.4 u<br>θ* = −a*<sub>N</sub>/g<br>Mᵧ = Jᵧ[36(θ* − θ) − 12q]<br>= Jᵧ[(36/g)(0.49 N + 1.4 u) − 36θ − 12q]</div>
+<p>Collect the coefficients and reverse their signs for δU = −Kδx. That’s row 3 in <a href="../../drills/Lab5_S20617556/practical5_linearise.m">practical5_linearise.m</a>. The separate channel poles are design choices. Check the actual coupled poles using eig(A − BK). For changing heading rotate the horizontal commands as above. A fixed zero-yaw mapping would fail halfway through a turn.</p></details>
+<p>Matching channel laws can produce overlapping plots. Check reference terms, heading conversion, tilt compensation and limits before attributing any difference to the design method.</p></section>
+<section id="tests"><small>07 &nbsp; / &nbsp; PREDICT → RUN → EXPLAIN</small><h2>What would convince you the loop works?</h2>
+<table><tr><th>Isolate</th><th>Prediction for S19</th></tr>
+<tr><td>Free fall / hover</td><td>At level rest, D̈ = +9.81 m/s² with motors off. Four equal 565.69 rad/s speeds give 24.574 N total and zero moments.</td></tr>
+<tr><td>Pitch / frame</td><td>Increase rear thrusts and reduce fronts equally. Expect negative q̇. Separately, yaw +90° maps forward speed to east.</td></tr>
+<tr><td>Payload</td><td>At unchanged hover speeds, D̈ = g(1 − 1/1.2) = +1.635 m/s². Keep J and rotor coefficients fixed.</td></tr>
+<tr><td>Drag</td><td>With level hover thrust and 2 m/s forward, initial u̇ = −0.25 × 2/2.505 ≈ −0.200 m/s². No drag at rest.</td></tr>
+<tr><td>Motor lag</td><td>After 20 ms of a speed step, expect 63.2% of the speed change. Thrust follows speed squared. Check 0.005 s versus 0.0025 s maximum solver step.</td></tr></table>
+<p>Next, verify small closed-loop commands. For both designs run nominal A, B, C and separate A payload and drag tests. Add A motor lag for PD only. Keep gains and nominal compensation fixed for the first comparisons.</p>
+<p>Use identical times including the hold. Compare position RMSE, worst distance, wrapped yaw RMSE, peak actual speed and percentage of samples with any limited command at a bound before lag. Split B by segment too. A short clipping event may explain a large peak even when the average looks fine.</p>
+<footer class="row"><a href="EEEE4138 Coursework Brief and Rubric.pdf">Brief</a><a href="../../raw/EEEE4138 Topic 5 Flight Control I.pdf#page=13">Flight Control I</a><a href="../../raw/EEEE4138 Topic 5 Flight Control II.pdf#page=5">Flight Control II</a><a href="#top">Back to top ↑</a></footer>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),num=id=>+$(id).value,fmt=(x,n=2)=>(Math.abs(x)<.5*10**(-n)?0:x).toFixed(n),pi=Math.PI,g=9.81,m=2.505,d=.27/Math.sqrt(2),J=.03*1.67/1.5*(.27/.25)**2,kT=m*g/1280000;
+function choose(i){
+ const x=[252,440,622][i];$('box').setAttribute('x',x+13);$('box').setAttribute('width',770-x);$('pointer').setAttribute('transform','translate('+x+' 0)');
+ Array.from($('choices').children).forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);b.onclick=()=>choose(j)});
+ $('model').innerHTML=['u = requested acceleration [m/s²] → y = position [m]','δU = [δT, Mₓ, Mᵧ, M𝓏]ᵀ → δy = [δN, δE, δD, δψ]ᵀ','u = four actual Ωᵢ [rad/s] → x = 12 states → y = position and yaw'][i];
+ $('meaning').textContent=['The outer loop sees everything downstream as its plant. If the fast loops deliver acceleration, each axis looks like two integrators.','Task 3 replaces the blue region by the local load-to-motion model. Assume perfect allocation and instantaneous motors. Subtract hover thrust at this boundary.','Task 1 starts after the motors. The aircraft computes loads from rotor speeds and integrates the equations of motion. All states are available for feedback.'][i]
+}
+choose(0);
+const line=(x,y,a,b,c='#d1dee6')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="2"/>',label=(x,y,t)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'">'+t+'</text>';
+function height(){
+ let w=num('wn'),z=num('z'),r=num('mass'),k=w*w,b=2*w*z,h=0,v=0,data=[0];
+ for(let i=1;i<=6000;i++){let a=Math.min(2*g,Math.max(0,g+k*(1-h)-b*v))/r-g;v+=.002*a;h+=.002*v;if(i%10===0)data.push(h)}
+ let lo=Math.min(-.25,Math.min(...data)-.1),hi=Math.max(1.3,Math.max(...data)+.1),Y=h=>209-179*(h-lo)/(hi-lo);
+ let s=label(71,17,'Height (m)')+label(367,252,'Time (s)');
+ for(let i=0;i<=12;i+=3)s+=line(52+i*29,27,52+i*29,209)+label(52+i*29,229,i);
+ for(let i=Math.ceil(lo);i<=hi;i++)s+=line(52,Y(i),400,Y(i),i===1?'#c56a30':'#d1dee6')+label(29,Y(i)+5,i);
+ $('plot').innerHTML=s+'<polyline fill="none" stroke="#087e8b" stroke-width="3" points="'+data.map((h,i)=>(52+i*.58)+','+Y(h)).join(' ')+'"/>';
+ $('wnv').value=w+' rad/s';$('zv').value=z;$('gains').innerHTML='kₚ = '+fmt(k)+' · kᵈ = '+fmt(b)+'<br>Initial T* = '+fmt(m*(g+k))+' N';
+ $('offset').textContent='Height at 12 s is '+fmt(h)+' m. Predicted steady height is '+fmt(1-(r-1)*g/k)+' m. '+(r>1?'Try increasing damping alone. Can it change the final offset?':'Try increasing payload with the same controller. Negative height is possible because ground contact is excluded.')
+}
+$('reset').onclick=()=>{for(let id of ['wn','z','mass'])$(id).value=1;height()};
+function tilt(){
+ let e=num('err'),y=num('yaw')*pi/180,a=.49*e,ph=-Math.sin(y)*a/g,th=-Math.cos(y)*a/g,X=36*J*ph,Y=36*J*th;
+ $('ev').value=e+' m';$('yv').value=num('yaw')+'°';
+ let s=label(26,25,'N ↑')+label(350,25,'E →'),circles='';
+ for(let i=0;i<4;i++){
+ let angle=y-pi/4+i*pi/2,x=190+110*Math.sin(angle),b=160-110*Math.cos(angle),t=m*g/4+([1,-1,-1,1][i]*X+[1,1,-1,-1][i]*Y)/(4*d),o=Math.sqrt(t/kT),c=Math.abs(t-m*g/4)<1e-7?'#e4eaf0':t>m*g/4?'#ffe0c8':'#c2eeeb';
+ s+=line(190,160,x,b,'#55758c');circles+='<circle cx="'+x+'" cy="'+b+'" r="36" fill="'+c+'" stroke="#9db3c1"/>'+label(x,b-5,'R'+(i+1))+label(x,b+15,fmt(o,1))
+ }
+ $('quad').innerHTML=s+circles+'<path transform="rotate('+num('yaw')+' 190 160)" fill="#173850" d="M190 124L209 180L190 172L171 180Z"/>';
+ $('steps').innerHTML='<table><tr><th>Signal</th><th>At this instant</th></tr><tr><td>Outer PD</td><td>a*ᴺ = 0.49 × '+e+' = '+fmt(a,3)+' m/s²</td></tr><tr><td>Tilt targets</td><td>φ* = '+fmt(ph*180/pi)+'° · θ* = '+fmt(th*180/pi)+'°</td></tr><tr><td>Inner PD at rest</td><td>36 × angle error in radians → roll and pitch accelerations '+fmt(36*ph)+', '+fmt(36*th)+' rad/s²</td></tr><tr><td>Multiply by inertia</td><td>Mₓ = '+fmt(X,3)+' · Mᵧ = '+fmt(Y,3)+' · M𝓏 = 0 N m</td></tr><tr><td>Thrust bypass</td><td>T* = mg = '+fmt(m*g,3)+' N while level</td></tr></table>'
+}
+for(let [id,v] of [['face',0],['east',90],['south',180]])$(id).onclick=()=>{$('yaw').value=v;tilt()};
+function path(){
+ let t=num('time'),s=t/120,a=2*pi*s**3*(10-15*s+6*s*s),w=2*pi*30*s*s*(1-s)**2/120,b=2*pi*60*s*(1-s)*(1-2*s)/14400,C=Math.cos(a),S=Math.sin(a),x=180+89*S,y=154-89*C;
+ function arrow(dx,dy,color){if(Math.hypot(dx,dy)<1)return '';return line(x,y,x+dx,y+dy,color)+'<path transform="translate('+(x+dx)+' '+(y+dy)+') rotate('+Math.atan2(dy,dx)*180/pi+')" fill="'+color+'" d="M0 0L-10 -5V5Z"/>'}
+ $('circle').innerHTML=label(180,22,'N')+label(332,159,'E')+'<circle cx="180" cy="154" r="89" fill="none" stroke="#9fbacc" stroke-width="2"/>'+line(180,154,x,y)+arrow(800*w*C,800*w*S,'#087e8b')+arrow(7000*(b*C-w*w*S),7000*(b*S+w*w*C),'#c36124')+'<path fill="#173850" transform="translate('+x+' '+y+') rotate('+a*180/pi+')" d="M0 12L-7 -7H7Z"/>';
+ $('tv').value=t+' s';$('pathvals').innerHTML='Speed '+fmt(25*w)+' m/s<br>Inward '+fmt(25*w*w,3)+' m/s²<br>Tangential '+fmt(25*b,3)+' m/s²<br>Yaw '+fmt(180+a*180/pi,1)+'°'
+}
+$('mid').onclick=()=>{$('time').value=60;path()};
+for(let id of ['wn','z','mass'])$(id).oninput=height;
+$('err').oninput=$('yaw').oninput=tilt;$('time').oninput=path;tilt();height();path();
+</script></html>

@@ -48,10 +48,9 @@
     /* 16:9 Presentation Stage */
     #deck-container {
       position: relative;
-      width: 100vw;
-      height: 56.25vw; /* 16:9 aspect */
-      max-height: 100vh;
-      max-width: 177.78vh; /* 16:9 aspect */
+      flex: none;
+      width: 1920px;
+      height: 1080px;
       background: var(--bg);
       box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.5);
       overflow: hidden;
@@ -63,7 +62,7 @@
       left: 0;
       width: 100%;
       height: 100%;
-      padding: 2.8% 4% 5% 4%; /* Bottom padding leaves room for footer */
+      padding: 36px 60px 76px; /* Bottom padding leaves room for footer */
       display: none;
       flex-direction: column;
       justify-content: space-between;
@@ -83,9 +82,9 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 1.8%;
+      margin-bottom: 24px;
       border-bottom: 2px solid var(--border);
-      padding-bottom: 1.2%;
+      padding-bottom: 18px;
       flex-shrink: 0;
     }
 
@@ -97,7 +96,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+      font-size: 1.22rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -109,7 +108,7 @@
     }
 
     .slide-title {
-      font-size: clamp(2rem, 3.1vw, 2.8rem);
+      font-size: 3.6rem;
       font-weight: 800;
       color: var(--text);
       line-height: 1.18;
@@ -117,7 +116,7 @@
     }
 
     .slide-subtitle {
-      font-size: clamp(1.1rem, 1.45vw, 1.4rem);
+      font-size: 1.62rem;
       color: var(--text-muted);
       margin-top: 5px;
       font-weight: 500;
@@ -125,7 +124,7 @@
 
     .header-right {
       text-align: right;
-      font-size: clamp(1rem, 1.3vw, 1.25rem);
+      font-size: 1.45rem;
       color: var(--text-light);
       font-weight: 700;
       flex-shrink: 0;
@@ -133,7 +132,7 @@
 
     .student-badge {
       font-family: var(--font-mono);
-      font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+      font-size: 1.22rem;
       background: #e2e8f0;
       padding: 5px 12px;
       border-radius: 8px;
@@ -146,7 +145,7 @@
     .slide-body {
       flex: 1;
       display: flex;
-      gap: 3.5%;
+      gap: 32px;
       align-items: stretch;
       justify-content: space-between;
       min-height: 0;
@@ -198,7 +197,7 @@
     }
 
     .stat-label {
-      font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+      font-size: 1.33rem;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -207,7 +206,7 @@
     }
 
     .stat-value {
-      font-size: clamp(2.4rem, 3.8vw, 3.6rem);
+      font-size: 4.18rem;
       font-weight: 800;
       color: var(--text);
       line-height: 1.08;
@@ -215,7 +214,7 @@
     }
 
     .stat-sub {
-      font-size: clamp(1rem, 1.25vw, 1.25rem);
+      font-size: 1.45rem;
       color: var(--text-light);
       margin-top: 8px;
       font-weight: 500;
@@ -233,8 +232,9 @@
     }
 
     .takeaway-item {
+      flex: 1;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 18px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -253,7 +253,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
+      font-size: 1.33rem;
       flex-shrink: 0;
       margin-top: 2px;
     }
@@ -261,14 +261,14 @@
     .takeaway-text strong {
       display: block;
       color: var(--text);
-      font-size: clamp(1.2rem, 1.55vw, 1.55rem);
+      font-size: 1.8rem;
       margin-bottom: 4px;
       line-height: 1.3;
     }
 
     .takeaway-text p {
       color: var(--text-muted);
-      font-size: clamp(1.02rem, 1.28vw, 1.28rem);
+      font-size: 1.48rem;
       line-height: 1.48;
     }
 
@@ -290,7 +290,7 @@
       padding: 12px 18px;
       border-radius: 10px;
       font-family: var(--font-math);
-      font-size: clamp(1.15rem, 1.45vw, 1.45rem);
+      font-size: 1.68rem;
       color: #0f172a;
       display: inline-block;
       margin: 6px 0;
@@ -298,6 +298,9 @@
     }
 
     /* Visual Media & Figures */
+    .col > .figure-frame { flex: 1; }
+    .col { min-width: 0; }
+
     .figure-frame {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -315,15 +318,17 @@
     }
 
     .figure-frame img {
-      max-width: 100%;
-      max-height: calc(100% - 28px);
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      height: 0;
       object-fit: contain;
       border-radius: 6px;
     }
 
     .figure-caption {
       margin-top: 6px;
-      font-size: clamp(0.88rem, 1.1vw, 1.05rem);
+      font-size: 1.39rem;
       font-weight: 600;
       color: var(--text-muted);
       text-align: center;
@@ -356,7 +361,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
-      font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+      font-size: 1.57rem;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.03);
     }
 
@@ -367,7 +372,7 @@
       text-align: left;
       padding: 16px 20px;
       border-bottom: 2px solid var(--border);
-      font-size: clamp(1.1rem, 1.4vw, 1.4rem);
+      font-size: 1.62rem;
     }
 
     .clean-table td {
@@ -392,7 +397,7 @@
       background: #dcfce7;
       color: #15803d;
       font-weight: 800;
-      font-size: clamp(0.9rem, 1.15vw, 1.15rem);
+      font-size: 1.33rem;
       padding: 6px 14px;
       border-radius: 8px;
       white-space: nowrap;
@@ -403,7 +408,7 @@
       background: #fef3c7;
       color: #b45309;
       font-weight: 800;
-      font-size: clamp(0.9rem, 1.15vw, 1.15rem);
+      font-size: 1.33rem;
       padding: 6px 14px;
       border-radius: 8px;
       white-space: nowrap;
@@ -435,7 +440,7 @@
     }
 
     .flow-step-num {
-      font-size: clamp(0.85rem, 1vw, 0.95rem);
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--primary);
       text-transform: uppercase;
@@ -444,7 +449,7 @@
     }
 
     .flow-step-title {
-      font-size: clamp(1.15rem, 1.4vw, 1.4rem);
+      font-size: 1.62rem;
       font-weight: 800;
       color: var(--text);
       margin-bottom: 8px;
@@ -452,7 +457,7 @@
     }
 
     .flow-step-spec {
-      font-size: clamp(0.95rem, 1.15vw, 1.15rem);
+      font-size: 1.33rem;
       color: var(--text-muted);
       line-height: 1.45;
     }
@@ -461,7 +466,7 @@
       margin-top: auto;
       padding-top: 10px;
       font-family: var(--font-mono);
-      font-size: clamp(0.92rem, 1.1vw, 1.1rem);
+      font-size: 1.28rem;
       font-weight: 700;
       color: var(--primary-dark);
     }
@@ -698,6 +703,57 @@
         display: none !important;
       }
     }
+
+    @media screen {
+      #deck-container { transform: scale(var(--scale, 1)); }
+    }
+
+    .load-share {
+      display: flex;
+      margin-top: 16px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 23px;
+      font-weight: 600;
+      color: white;
+      background: var(--text-muted);
+    }
+    .load-share div { padding: 22px 26px; }
+    .load-share div:first-child { width: 65%; background: var(--primary); }
+    .load-share strong { display: block; font-size: 38px; }
+    #slide-4 .stat-grid, #slide-7 .stat-grid { margin-top: 16px; }
+    #slide-4 .stat-value { font-size: 46px; }
+    #slide-7 td, #slide-7 th { padding: 15px; }
+    #slide-7 td:first-child { white-space: nowrap; }
+    #slide-8 .clean-table { font-size: 23px; }
+    #slide-8 td, #slide-8 th { padding: 12px 16px; }
+    #slide-8 .col-55 { flex: 1.32; }
+    #slide-9 .clean-table { font-size: 23px; }
+    .emissions { margin-top: 28px; font-size: 22px; font-weight: 600; }
+    .emissions div { display: flex; flex-wrap: wrap; justify-content: space-between; }
+    .emissions div + div { margin-top: 16px; }
+    .emissions div::after {
+      content: "";
+      margin-top: 7px;
+      width: 100%;
+      height: 14px;
+      border-radius: 4px;
+      background: var(--text-muted);
+    }
+    .emissions div:last-child::after {
+      background: linear-gradient(to right, var(--primary) 5.27%, var(--border) 5.27%);
+    }
+    .figure-frame img { cursor: zoom-in; }
+    #zoom {
+      margin: auto;
+      border: 0;
+      border-radius: 10px;
+      background: white;
+      cursor: zoom-out;
+    }
+    #zoom::backdrop { background: rgb(5 14 28 / 88%); }
+    #zoom img { display: block; width: 94vw; height: 92vh; object-fit: contain; }
+    @media print { #zoom { display: none; } }
   </style>
 </head>
 <body>
@@ -762,6 +818,10 @@
           <div class="figure-frame">
             <img src="../assets/lectures/cw2_fig1_load.png" alt="Figure 1: Case Study Power Requirements">
             <div class="figure-caption">Figure 1: Coursework power profile across 4-hour intervals over 24 hours</div>
+          </div>
+          <div class="load-share">
+            <div><strong>65% daylight</strong>14.0 kWh from solar</div>
+            <div><strong>35% night</strong>7.6 kWh stored</div>
           </div>
         </div>
       </div>
@@ -915,6 +975,18 @@
           <div class="figure-frame">
             <img src="../assets/api/gsa_monthly_hourly_solar.png" alt="GSA Hourly Solar Profiles">
             <div class="figure-caption">Global Solar Atlas: Predictable daily solar bell curves all 12 months</div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card highlight">
+              <div class="stat-label">Peak sun hours</div>
+              <div class="stat-value">6.78</div>
+              <div class="stat-sub">Hours per day at 22? tilt</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Wind speed</div>
+              <div class="stat-value">5.1 m/s</div>
+              <div class="stat-sub">At 10 m above ground</div>
+            </div>
           </div>
         </div>
 
@@ -1129,11 +1201,23 @@
             <img src="../assets/api/net_power_profile.png" alt="4-Hour Net Power Profile">
             <div class="figure-caption">4-Hour Load Demand vs. Solar Generation (<span class="math">P<sub>net</sub> = P<sub>solar</sub> &minus; P<sub>load</sub></span>)</div>
           </div>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">Nightly Drain</div>
+              <div class="stat-value">7.6 <span style="font-size:1.4rem; font-weight:700;">kWh</span></div>
+              <div class="stat-sub">Normal overnight requirement (16:00 – 08:00)</div>
+            </div>
+            <div class="stat-card highlight">
+              <div class="stat-label">Selected Capacity</div>
+              <div class="stat-value">16 <span style="font-size:1.4rem; font-weight:700;">kWh</span></div>
+              <div class="stat-sub">8 &times; 2 kWh Li-Ion units (2&times; healthcare safety buffer)</div>
+            </div>
+          </div>
         </div>
 
-        <!-- Right: Store vs Drain Table & Chemistry Selection -->
+        <!-- Right: Store vs Drain Table -->
         <div class="col col-55">
-          <table class="clean-table" style="margin-bottom: 16px;">
+          <table class="clean-table">
             <thead>
               <tr>
                 <th>Time Block</th>
@@ -1175,18 +1259,7 @@
             </tbody>
           </table>
 
-          <div class="stat-grid">
-            <div class="stat-card">
-              <div class="stat-label">Nightly Drain</div>
-              <div class="stat-value">7.6 <span style="font-size:1.4rem; font-weight:700;">kWh</span></div>
-              <div class="stat-sub">Normal overnight requirement (16:00 – 08:00)</div>
-            </div>
-            <div class="stat-card highlight">
-              <div class="stat-label">Selected Capacity</div>
-              <div class="stat-value">16 <span style="font-size:1.4rem; font-weight:700;">kWh</span></div>
-              <div class="stat-sub">8 &times; 2 kWh Li-Ion units (2&times; healthcare safety buffer)</div>
-            </div>
-          </div>
+
         </div>
       </div>
     </section>
@@ -1311,7 +1384,11 @@
           <div class="stat-card highlight" style="flex: 0.9; margin-bottom: 16px;">
             <div class="stat-label">20-Year CO₂ Saved</div>
             <div class="stat-value">141.9 <span style="font-size:1.5rem; font-weight:700;">Tonnes</span></div>
-            <div class="stat-sub">Solar Lifecycle: 7.9 t vs. Diesel: 149.8 t</div>
+            <div class="stat-sub">Lifecycle emissions over 20 years</div>
+            <div class="emissions">
+              <div>Diesel <span>149.8 t</span></div>
+              <div>Solar <span>7.9 t</span></div>
+            </div>
           </div>
           <div class="takeaway-list" style="flex: 1.1;">
             <div class="takeaway-item">
@@ -1492,7 +1569,33 @@
   </div>
 
   <!-- Speaker Notes Data from slides_md -->
+  <dialog id="zoom" aria-label="Enlarged figure"><img alt=""></dialog>
   <script>
+    // Match the submitted 16:9 page at every screen size.
+    const deck = document.getElementById('deck-container');
+    function fitDeck() {
+      const scale = Math.min(innerWidth / deck.offsetWidth, innerHeight / deck.offsetHeight);
+      deck.style.setProperty('--scale', scale);
+    }
+    window.addEventListener('resize', fitDeck);
+    fitDeck();
+
+    const zoom = document.getElementById('zoom');
+    zoom.addEventListener('click', () => zoom.close());
+    for (const figure of deck.querySelectorAll('.figure-frame img')) {
+      figure.tabIndex = 0;
+      figure.setAttribute('role', 'button');
+      figure.setAttribute('aria-label', 'Enlarge ' + figure.alt);
+      figure.addEventListener('click', () => {
+        zoom.firstElementChild.src = figure.src;
+        zoom.firstElementChild.alt = figure.alt;
+        zoom.showModal();
+      });
+      figure.addEventListener('keydown', event => {
+        if (event.key === 'Enter') figure.click();
+      });
+    }
+
     const speakerNotes = {
       1: {
         title: "Slide 1: Health Centre Load Profile",
@@ -1644,6 +1747,7 @@
 
     // Keyboard navigation
     window.addEventListener('keydown', (e) => {
+      if (zoom.open) return;
       if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
         e.preventDefault();
         updateSlide(currentSlide + 1);
