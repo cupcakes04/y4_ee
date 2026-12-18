@@ -44,3 +44,20 @@
 - **Minimum Array Sizing:** $P_{\text{arr\_stc}} = \frac{7,884}{2,474.7 \times 0.943 \times 0.95 \times 0.97 \times 0.95 \times 0.9136} = \mathbf{4,225\text{ Wp}}$.
 - **Module Configuration:** $\lceil 4,225 / 210 \rceil = \mathbf{21\text{ panels}}$ (3 parallel strings × 7 series modules = **4,410 Wp**).
 - **Inverter Match:** Fronius IG 40 rated DC input (4,410 W) matches array exactly; 3,500 W AC easily handles 2.0 kW peak load.
+
+---
+
+## All slides
+
+1. [Off-Grid Solar System for a Rural Health Centre](01_title_and_load_profile.md)
+2. [Location Selection & Local Climate](02_site_selection_and_climate.md)
+3. [Checking All Renewable Energy Sources at Our Location](03_renewable_resources_overview.md)
+4. [Comparing Solar PV (1st Choice) vs. Wind Power (2nd Choice)](04_solar_vs_wind_comparison.md)
+5. [Proposed Off-Grid Solar + Battery System Diagram](05_system_block_diagram.md)
+6. **[Sizing the Solar PV Array & Inverter](06_pv_array_sizing_L3.md)** (current slide)
+7. [Sizing the Battery Energy Storage System (BESS)](07_battery_sizing_L5.md)
+8. [System Cost Breakdown & Payback Time](08_cost_breakdown_and_payback.md)
+9. [CO₂ Emissions Savings & 5 System Comparisons](09_co2_savings_and_5_comparisons.md)
+10. [Critique of Generative AI & References](10_ai_critique_and_references.md)
+
+[← Previous](05_system_block_diagram.md) · [Next →](07_battery_sizing_L5.md)

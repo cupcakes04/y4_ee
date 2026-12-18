@@ -54,3 +54,19 @@
 - **4. $\text{CO}_2$ Footprint:** Solar performs better (7.9 t vs 149.8 t).
 - **5. Clinic Quiet & Reliability:** Solar performs better (0 dB silent vs 80 dB engine noise; no fuel convoy risk).
 
+---
+
+## All slides
+
+1. [Off-Grid Solar System for a Rural Health Centre](01_title_and_load_profile.md)
+2. [Location Selection & Local Climate](02_site_selection_and_climate.md)
+3. [Checking All Renewable Energy Sources at Our Location](03_renewable_resources_overview.md)
+4. [Comparing Solar PV (1st Choice) vs. Wind Power (2nd Choice)](04_solar_vs_wind_comparison.md)
+5. [Proposed Off-Grid Solar + Battery System Diagram](05_system_block_diagram.md)
+6. [Sizing the Solar PV Array & Inverter](06_pv_array_sizing_L3.md)
+7. [Sizing the Battery Energy Storage System (BESS)](07_battery_sizing_L5.md)
+8. [System Cost Breakdown & Payback Time](08_cost_breakdown_and_payback.md)
+9. **[CO₂ Emissions Savings & 5 System Comparisons](09_co2_savings_and_5_comparisons.md)** (current slide)
+10. [Critique of Generative AI & References](10_ai_critique_and_references.md)
+
+[← Previous](08_cost_breakdown_and_payback.md) · [Next →](10_ai_critique_and_references.md)

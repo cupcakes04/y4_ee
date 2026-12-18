@@ -45,3 +45,20 @@
 - **Hidden Assumptions:** Omitted Sudan remote transport ($1,800) and assumed 100% generator efficiency during 0.2 kW night load.
 - **Cost Correction:** Adjusted AI's raw 20-year estimate of $7,420 to verified turnkey cost of **$17,700**.
 - **Key References:** Global Solar Atlas, NASA POWER, IRENA (2024), NREL BESS (2025), UNDP Sudan (2024).
+
+---
+
+## All slides
+
+1. [Off-Grid Solar System for a Rural Health Centre](01_title_and_load_profile.md)
+2. [Location Selection & Local Climate](02_site_selection_and_climate.md)
+3. [Checking All Renewable Energy Sources at Our Location](03_renewable_resources_overview.md)
+4. [Comparing Solar PV (1st Choice) vs. Wind Power (2nd Choice)](04_solar_vs_wind_comparison.md)
+5. [Proposed Off-Grid Solar + Battery System Diagram](05_system_block_diagram.md)
+6. [Sizing the Solar PV Array & Inverter](06_pv_array_sizing_L3.md)
+7. [Sizing the Battery Energy Storage System (BESS)](07_battery_sizing_L5.md)
+8. [System Cost Breakdown & Payback Time](08_cost_breakdown_and_payback.md)
+9. [CO₂ Emissions Savings & 5 System Comparisons](09_co2_savings_and_5_comparisons.md)
+10. **[Critique of Generative AI & References](10_ai_critique_and_references.md)** (current slide)
+
+[← Previous](09_co2_savings_and_5_comparisons.md) · [Next →](01_title_and_load_profile.md)
